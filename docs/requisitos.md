@@ -1,0 +1,208 @@
+# CITYONN — Requisitos (1ª etapa)
+
+> **Fonte única de verdade do produto.** Salvar como `frontend/docs/requisitos.md`,
+> junto de `frontend/docs/design-8-telas.jpg`.
+> Processo, Git e segurança ficam nos `AGENTS.md`; tecnologia e comandos, no
+> `frontend/AGENTS.md`. Em conflito entre a imagem de referência e este
+> documento, **este documento vence**. O que estiver em "Fora do escopo" ou
+> "Futuro" não deve ser implementado, mesmo que apareça na imagem.
+
+## 1. Visão
+
+CITYONN — "Tudo em um só lugar": aplicativo de **divulgação de ofertas e
+comparação de preços** entre estabelecimentos de uma cidade. Não se compra
+nada dentro do app nesta etapa; a compra acontece na loja.
+
+- Lançamento somente em **Passos-MG**, com modelo de dados preparado para
+  várias cidades. Toda listagem pública filtra pela cidade selecionada.
+- Cidade escolhida por **seletor manual** nesta etapa (detecção por GPS é
+  futuro; latitude/longitude já ficam guardadas no cadastro da empresa).
+- **Consumidor navega sem conta.** Conta existe para lojista e administrador.
+  O papel `consumidor` existe no banco para o futuro, sem interface nesta etapa.
+- Anúncio das empresas é **gratuito** nesta etapa; não há cobrança no app.
+
+## 2. Fora do escopo (não implementar)
+
+Carrinho, checkout, pedidos, carteira, saldo, cashback, plano premium,
+endereços salvos, pagamento de compra, comissões, entregas, agendamento
+(de beleza, eventos ou retirada), cobrança das empresas, favoritos,
+notificações funcionais, avaliações enviadas por usuários, site
+institucional, publicação nas lojas (Play Store/App Store) e agente de IA
+de suporte. Suporte é por WhatsApp (botão/link).
+
+## 3. Consumidor
+
+1. Ver a cidade selecionada e somente os anúncios daquela cidade.
+2. Trocar a cidade manualmente.
+3. Navegar pelas 12 categorias, nesta ordem: Supermercados, Lojas, Serviços,
+   Farmácias, Restaurantes, Pet Shops, Construção, Moda, Eletrônicos, Móveis,
+   Beleza, Eventos.
+4. Buscar produtos, lojas e promoções.
+5. Comparar o preço de um mesmo produto entre estabelecimentos: preço e loja
+   de cada um, ordenado do mais barato ao mais caro, destaque "Mais barato"
+   no menor preço e opção de ver todas as lojas.
+6. Ver ofertas do dia e promoções, sempre com preço promocional e validade.
+   Promoção vencida não aparece para o consumidor.
+7. Ver cupons de desconto como divulgação (card do cupom); resgate/validação
+   de cupom não faz parte desta etapa.
+8. Ver a página de um estabelecimento e seus anúncios/ofertas.
+9. Tela Em Alta como vitrine de categorias e ofertas em destaque.
+10. Área de Beleza: profissionais e empresas anunciando, sem agendamento.
+11. Eventos da cidade publicados pelas empresas, sem agendamento nem venda
+    de ingresso.
+12. Tela de localização com mapa ilustrativo nesta fase do front-end;
+    mapa real com pontos dos comércios é etapa posterior.
+
+## 4. Lojista / estabelecimento
+
+1. Cadastro da empresa com: nome, categoria(s), cidade, endereço, WhatsApp,
+   nome do responsável, e-mail e senha. Autônomo/pessoa física pode anunciar;
+   documento (CPF/CNPJ) é opcional nesta etapa.
+2. Empresa pode pertencer a **mais de uma categoria**.
+3. Empresa nasce com status **pendente** e só aparece no app após aprovação
+   do administrador. Status possíveis: `pendente`, `aprovado`, `suspenso`.
+4. Login e área da empresa; lojista só edita o próprio estabelecimento,
+   seus anúncios e suas promoções.
+5. CRUD de anúncios: nome, descrição, imagem e preço.
+6. CRUD de promoções: preço promocional, início, fim e encerramento manual.
+7. Publicar cupons (divulgação) e eventos.
+8. A própria empresa mantém preços atualizados; o app exibe loja de origem
+   e validade para deixar claro de quem é cada preço.
+
+## 5. Administrador
+
+1. Login separado dos demais perfis.
+2. Painel para acompanhar e controlar cadastros e dados da plataforma.
+3. Aprovar, suspender e reativar empresas.
+4. Gerenciar estabelecimentos, anúncios, promoções, categorias e cidades.
+5. Categorias são dados editáveis pelo admin, não lista fixa no código.
+
+## 6. Regras de negócio e modelo de dados
+
+- **Produto de catálogo ≠ anúncio da loja.** O anúncio (`Listing`) pode ter
+  vínculo opcional com um produto de catálogo (`catalog_product_id`) e guarda
+  sempre o nome normalizado. A comparação agrupa anúncios ativos da mesma
+  cidade por esse vínculo ou, sem vínculo, pelo nome normalizado.
+- Entidades: `User` (papéis `admin`, `lojista`, `consumidor`), `City`,
+  `Category`, `Establishment` (dono, cidade, endereço, latitude, longitude,
+  WhatsApp, logo, status), `EstablishmentCategory`, `CatalogProduct`,
+  `Listing`, `Promotion`. Cupons, eventos e banners são tabelas simples
+  ligadas ao estabelecimento, quando entrarem.
+- "Ofertas do dia" = promoções vigentes hoje na cidade selecionada.
+- Banner da home nesta etapa é o institucional ("Compare preços e
+  economize!"); gestão de banners publicitários é futuro.
+- Upload de imagem: validar tipo e tamanho, gerar versão reduzida para
+  listagem e guardar a original.
+- Conteúdo inicial de desenvolvimento/teste é fictício (seed/mock);
+  conteúdo real entra pelo cadastro dos lojistas e do admin.
+
+## 7. Front-end — base visual (fase atual)
+
+Stack: React Native + Expo + TypeScript, conforme `frontend/AGENTS.md`.
+Nesta fase: somente dados mockados, sem back-end, sem autenticação real e
+sem chamada de rede. A camada de dados usa os tipos da seção 6 e interface
+pronta para trocar pela API depois sem alterar as telas.
+
+### Regras de conteúdo
+
+- Não inventar produto, loja, preço, avaliação, endereço, horário ou texto.
+  Usar somente os dados mockados abaixo.
+- Sem dado, mostrar estado vazio ("Nenhuma oferta no momento.").
+- Sem imagem externa e sem emoji. Foto vira bloco com gradiente e ícone;
+  avatar é círculo com iniciais. Interface toda em pt-BR.
+
+### Identidade visual
+
+- Fundo `#0A0A0A`, cards `#1A1A1A`, cantos bem arredondados.
+- Vermelho em gradiente `#E10600` → `#FF2A1F` (botões, banners, destaques).
+  Texto branco, secundário cinza claro.
+- Amarelo `#FFC400` só em cupom e no banner "Anuncie"; verde `#22C55E` só no
+  selo "Mais barato"; azul `#2563EB` só em "Comparar" e "Ver todas as lojas".
+- Tema em um único lugar; componentes reutilizáveis (cabeçalho, barra
+  inferior, grade de categorias, card de oferta, título de seção, linha de
+  preço), sem duplicar código entre telas.
+
+### As 8 telas (nenhuma a mais nesta fase)
+
+Barra inferior: **Início, Pesquisar, Ofertas, Localização, Mais**
+(na imagem é Favoritos/Carteira — substituído de propósito).
+
+1. **Splash** — logo CITYONN (CITY branco, ONN vermelho), "Tudo em um só
+   lugar!", "Compre • Compare • Economize", botão "Entrar no app" → Home.
+2. **Home (Início)** — topo com logo, "Passos - MG", avatar "V"; botões
+   Entrar/Cadastrar-se apenas visuais; banner "Compare preços e economize!"
+   + "Encontre o menor preço perto de você."; busca "O que você deseja
+   procurar?" filtrando as ofertas do mock; grade das 12 categorias (toque
+   → Em Alta); "Ofertas do Dia": Pizza R$ 29,90, Hambúrguer R$ 19,90,
+   Refrigerante R$ 6,99.
+3. **Ofertas e Cupons (Ofertas)** — abas Ofertas/Cupons funcionais; banner
+   "OFERTAS IMPERDÍVEIS" + "Até 70% OFF"; Pizza Grande R$ 22,90 (-50%),
+   Hambúrguer R$ 24,90 (-40%), Smart TV 55" R$ 1.999 (-45%); card "Cupons de
+   Desconto / Use cupons e economize ainda mais!" com "Ver cupons →".
+   Aba Cupons mostra só esse card, sem inventar cupom.
+4. **Comparação de Preço (Pesquisar)** — banner "Compare e economize de
+   verdade!"; busca "Digite o produto..."; Arroz 5kg + botão "Comparar";
+   Atacadão R$ 22,90 (selo verde "Mais barato"), Carrefour R$ 24,90,
+   Extra R$ 26,50; botão azul "Ver todas as lojas →"; "Compra nesse preço":
+   Detergente R$ 2,99 (-40%), Leite R$ 3,49 (-35%).
+5. **Em Alta** — chips Todos/Lojas/Serviços/Mais (estado visual); grade de
+   2 colunas: Supermercados, Farmácias, Restaurantes, Pet Shops, Construção,
+   Moda, Eletrônicos, Móveis; "Ofertas em Alta": Shampoo R$ 14,90 e banner
+   "Bar, Restaurante e Lanchonete — Pega já o seu!".
+6. **Beleza** — abas Profissionais/Empresas visuais; banner "Cuide de você!"
+   + "Beleza e bem-estar em um só lugar." + "Ver ofertas →"; Salão Bella
+   Style R$ 50,00 (4.8), Espaço da Beleza R$ 60,00 (4.7), Studio Estética
+   R$ 70,00 (4.9), com estrela amarela; banner roxo "Eventos — Shows,
+   Festas e Muito Mais!".
+7. **Minha Localização (Localização)** — mapa falso desenhado com Views
+   (grade de ruas, pins vermelhos, círculo azul), sem API de mapa; card
+   "Passos - MG / Você está aqui!"; evento Dourada FG, "Dia 05 de Dezembro",
+   "Show ao vivo!", "Ver detalhes →"; banner amarelo "Anuncie no CITYONN /
+   Divulgue sua empresa!" com "Anunciar Agora →".
+8. **Mais** — perfil "Visitante / Passos - MG"; lista: Anuncie sua empresa,
+   Cupons de Desconto, Notificações, Ajuda e Suporte, Sobre o CITYONN.
+   Itens apenas visuais nesta fase.
+
+### Interações permitidas (só estas)
+
+Trocar de tela pela barra inferior, voltar, tocar em categoria (→ Em Alta),
+abas Ofertas/Cupons, chips do Em Alta (estado visual), busca da Home
+filtrando o mock, "Entrar no app" da Splash. Qualquer outro botão é visual:
+sem ação, sem modal, sem tela nova.
+
+## 8. Requisitos não funcionais
+
+- Autenticação e permissões por perfil no back-end; o cliente nunca é a
+  única camada de segurança e não acessa banco privado diretamente.
+- Validação de entrada/saída e proteção das áreas administrativas.
+  Sem auditoria ou certificação de segurança nesta etapa.
+- LGPD: dados fictícios em desenvolvimento/teste; política de privacidade
+  e termos são pré-requisito para publicação nas lojas, fora do código.
+- Entrega de validação é APK/build de teste; publicação nas lojas é etapa
+  posterior, com contas de desenvolvedor e formulários próprios.
+- Repositórios tratados como privados para efeito de sigilo; nenhum segredo
+  versionado, conforme os `AGENTS.md`.
+- Não são requisitos nesta etapa: metas de desempenho/escala, offline,
+  idiomas além de pt-BR, backup/recuperação, monitoramento e SLA.
+
+## 9. Futuro (registrado, não implementar)
+
+Conta de consumidor com favoritos e notificações; mapa real e GPS; resgate
+de cupom com validação; banners publicitários gerenciáveis; cobrança das
+empresas e planos; site institucional com link para baixar o app;
+publicação nas lojas; novas cidades além de Passos-MG; agente de IA de
+suporte.
+
+## 10. Critérios de aceite
+
+- [ ] Exatamente 8 telas na base visual, nenhuma a mais
+- [ ] Nenhum item da seção 2 implementado em lugar nenhum
+- [ ] Somente produtos, lojas e preços da seção 7 nos dados mockados
+- [ ] Barra inferior: Início, Pesquisar, Ofertas, Localização, Mais
+- [ ] Nenhuma chamada de rede, imagem externa ou emoji nesta fase
+- [ ] Lojista cadastra empresa/anúncio/promoção e promoção vencida some
+      para o consumidor (quando o back-end entrar)
+- [ ] Mesmo produto em duas lojas aparece agrupado, mais barato destacado
+- [ ] Admin aprova/suspende empresa e ela aparece/some no app
+- [ ] Lojista não edita anúncio de outra loja
+- [ ] Validações do `frontend/AGENTS.md` executadas e relatadas

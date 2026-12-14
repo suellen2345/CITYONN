@@ -99,3 +99,13 @@ Sem segredos no repositório (`.env*` exceto `.env.example` são ignorados). Nã
 ## Fora de escopo
 
 Back-end, banco de dados, servidores locais e qualquer arquivo de configuração de outros agentes/ferramentas que não sejam do Codex.
+
+## Produto e design
+
+Os requisitos do produto (escopo da 1ª etapa, regras, as 8 telas,
+identidade visual e dados mockados) estão em `docs/requisitos.md`, e a
+imagem de referência em `docs/design-8-telas.jpg`. Leia os dois antes de
+criar ou alterar qualquer tela. Em conflito entre a imagem e os
+requisitos, os requisitos vencem — em especial, itens de compra que
+aparecem na imagem (carrinho, carteira, pedidos, cashback, premium)
+estão fora do escopo e não devem ser implementados.
