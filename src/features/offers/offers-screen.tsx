@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
+import { CatalogPhoto } from '@/components/catalog-photo';
 import { OfferCard } from '@/components/offer-card';
 import { SectionTitle } from '@/components/section-title';
+import { OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import { useLaunchCatalog } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
 
 const TABS = ['Ofertas', 'Cupons'] as const;
-const OFFER_SYMBOLS: Record<string, string> = { 'large-pizza': '◔', burger: '☰', 'smart-tv': '▣' };
 
 export function OffersScreen() {
   const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>('Ofertas');
@@ -43,9 +44,7 @@ export function OffersScreen() {
               </Text>
               <Text style={styles.bannerBadge}>Até 70% OFF</Text>
             </View>
-            <Text aria-hidden style={styles.bannerIcon}>
-              %
-            </Text>
+            <CatalogPhoto source={SHOWCASE_PHOTOS.store} style={styles.bannerPhoto} />
           </View>
           <View style={styles.offers}>
             {offers.length > 0 ? (
@@ -55,7 +54,7 @@ export function OffersScreen() {
                   title={offer.title}
                   priceInCents={offer.priceInCents}
                   discountPercent={offer.discountPercent}
-                  icon={<Text style={styles.offerIcon}>{OFFER_SYMBOLS[offer.id] ?? '◇'}</Text>}
+                  photo={OFFER_PHOTOS[offer.id]}
                 />
               ))
             ) : (
@@ -119,9 +118,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: tokens.spacing.md,
     paddingVertical: tokens.spacing.xs,
   },
-  bannerIcon: { ...tokens.typography.display, color: tokens.colors.text },
+  bannerPhoto: {
+    width: tokens.sizes.offerTile,
+    height: tokens.sizes.offerTile,
+    borderRadius: tokens.radii.card,
+  },
   offers: { gap: tokens.spacing.sm },
-  offerIcon: { ...tokens.typography.heading, color: tokens.colors.text },
   couponCard: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -109,8 +109,9 @@ pronta para trocar pela API depois sem alterar as telas.
   próprias das categorias podem usar ofertas, estabelecimentos e avaliações
   fictícios adicionais.
 - Sem dado, mostrar estado vazio ("Nenhuma oferta no momento.").
-- Sem imagem externa e sem emoji. Foto vira bloco com gradiente e ícone;
-  avatar é círculo com iniciais. Interface toda em pt-BR.
+- As fotos ilustrativas de produtos, categorias e eventos são empacotadas
+  com o app, sem carregamento externo. Quando não há foto, use um ícone.
+  Avatares usam círculos com iniciais. Interface toda em pt-BR e sem emoji.
 
 ### Identidade visual
 
@@ -205,7 +206,7 @@ suporte.
 - [ ] Dados da seção 7 preservados nas telas principais, com dados fictícios
       próprios nas demais páginas de categoria
 - [ ] Barra inferior: Início, Pesquisar, Ofertas, Localização, Mais
-- [ ] Nenhuma chamada de rede, imagem externa ou emoji nesta fase
+- [ ] Nenhuma chamada de rede, carregamento de imagem externa ou emoji nesta fase
 - [ ] Lojista cadastra empresa/anúncio/promoção e promoção vencida some
       para o consumidor (quando o back-end entrar)
 - [ ] Mesmo produto em duas lojas aparece agrupado, mais barato destacado

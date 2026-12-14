@@ -6,6 +6,7 @@ import { OfferCard } from '@/components/offer-card';
 import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
 import { VisualSelector } from '@/components/visual-selector';
+import { CATEGORY_PHOTOS, OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import { useLaunchCatalog } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
 
@@ -37,6 +38,7 @@ export function TrendingScreen() {
         <CategoryGrid
           categories={categories}
           columns={2}
+          photos={CATEGORY_PHOTOS}
           renderIcon={({ id }) => (
             <Text aria-hidden style={styles.categoryIcon}>
               {CATEGORY_SYMBOLS[id]}
@@ -52,11 +54,7 @@ export function TrendingScreen() {
               key={offer.id}
               title={offer.title}
               priceInCents={offer.priceInCents}
-              icon={
-                <Text aria-hidden style={styles.offerIcon}>
-                  ▯
-                </Text>
-              }
+              photo={OFFER_PHOTOS[offer.id]}
             />
           ))
         ) : (
@@ -66,7 +64,7 @@ export function TrendingScreen() {
       <ShowcaseBanner
         title="Bar, Restaurante e Lanchonete"
         description="Pega já o seu!"
-        symbol="◔"
+        photo={SHOWCASE_PHOTOS.restaurant}
       />
     </CatalogScreen>
   );
@@ -75,5 +73,4 @@ export function TrendingScreen() {
 const styles = StyleSheet.create({
   section: { gap: tokens.spacing.sm },
   categoryIcon: { ...tokens.typography.heading, color: tokens.colors.brandHighlight },
-  offerIcon: { ...tokens.typography.heading, color: tokens.colors.text },
 });

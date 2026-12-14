@@ -2,8 +2,10 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { BrandMark } from '@/components/brand-logo';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
+import { CatalogPhoto } from '@/components/catalog-photo';
 import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
+import { SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import { useLaunchCatalogData } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
 
@@ -35,11 +37,7 @@ export function LocationScreen() {
         {events.length > 0 ? (
           events.map((event) => (
             <View key={event.name} style={styles.event}>
-              <View aria-hidden style={styles.eventImage}>
-                <Text aria-hidden style={styles.eventIcon}>
-                  ♪
-                </Text>
-              </View>
+              <CatalogPhoto source={SHOWCASE_PHOTOS.concert} style={styles.eventImage} />
               <View style={styles.copy}>
                 <Text style={styles.name}>{event.name}</Text>
                 <Text style={styles.detail}>{event.dateLabel}</Text>
@@ -89,13 +87,9 @@ const styles = StyleSheet.create({
   eventImage: {
     width: tokens.sizes.brandMarkLarge,
     height: tokens.sizes.brandMarkLarge,
-    alignItems: 'center',
-    justifyContent: 'center',
     borderRadius: tokens.radii.card,
     backgroundColor: tokens.colors.events,
-    backgroundImage: tokens.gradients.events,
   },
-  eventIcon: { ...tokens.typography.display, color: tokens.colors.text },
   detail: { ...tokens.typography.body, color: tokens.colors.textMuted },
   detailsLabel: {
     ...tokens.typography.caption,

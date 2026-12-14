@@ -1,9 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
+import { CatalogPhoto } from '@/components/catalog-photo';
 import { OfferCard } from '@/components/offer-card';
 import { PriceRow } from '@/components/price-row';
 import { SectionTitle } from '@/components/section-title';
+import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
 import { useLaunchCatalog } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
 
@@ -12,6 +14,7 @@ import { comparePrices } from './compare-prices';
 export function PriceComparisonScreen() {
   const catalog = useLaunchCatalog();
   const product = catalog?.products[0];
+  const productPhoto = product && PRODUCT_PHOTOS[product.id];
   const prices = catalog && product ? comparePrices(catalog, product) : [];
   const highlights = catalog?.priceHighlights ?? [];
 
@@ -35,9 +38,7 @@ export function PriceComparisonScreen() {
 
       {product && (
         <View style={styles.product}>
-          <View aria-hidden style={styles.productImage}>
-            <Text style={styles.productIcon}>▤</Text>
-          </View>
+          {productPhoto && <CatalogPhoto source={productPhoto} style={styles.productImage} />}
           <Text style={styles.productName}>{product.name}</Text>
           <Text style={styles.action}>Comparar</Text>
         </View>
@@ -70,7 +71,7 @@ export function PriceComparisonScreen() {
                   priceInCents={offer.priceInCents}
                   discountPercent={offer.discountPercent}
                   variant="tile"
-                  icon={<Text style={styles.productIcon}>{offer.id === 'milk' ? '▣' : '▯'}</Text>}
+                  photo={OFFER_PHOTOS[offer.id]}
                 />
               </View>
             ))}
@@ -123,7 +124,6 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.background,
     backgroundImage: tokens.gradients.media,
   },
-  productIcon: { ...tokens.typography.heading, color: tokens.colors.text },
   productName: { ...tokens.typography.emphasis, flexGrow: 1, color: tokens.colors.text },
   action: {
     ...tokens.typography.emphasis,

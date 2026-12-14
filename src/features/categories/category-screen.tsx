@@ -5,6 +5,7 @@ import { PriceText } from '@/components/price-text';
 import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
 import { VisualSelector } from '@/components/visual-selector';
+import { CATEGORY_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import { useLaunchCatalog } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
 
@@ -37,6 +38,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
         description={banner.description}
         actionLabel="Ver ofertas →"
         symbol={banner.symbol}
+        photo={CATEGORY_PHOTOS[category.id]}
       />
       <View style={styles.list}>
         <SectionTitle title={sectionTitle ?? 'Empresas em destaque'} />
@@ -77,6 +79,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
         title={footer?.title ?? `Destaques de ${category.name}`}
         description={footer?.description ?? 'Conheça mais ofertas desta categoria.'}
         symbol="✧"
+        photo={footer ? SHOWCASE_PHOTOS.concert : undefined}
         tone="events"
       />
     </CatalogScreen>

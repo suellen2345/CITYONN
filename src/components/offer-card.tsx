@@ -1,16 +1,16 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 
 import { tokens } from '@/theme';
 
 import { PriceText } from './price-text';
+import { CatalogPhoto } from './catalog-photo';
 
 type OfferCardProps = {
   title: string;
   priceInCents: number;
   discountPercent?: number;
   validityLabel?: string;
-  icon?: ReactNode;
+  photo?: ImageSourcePropType;
   variant?: 'row' | 'tile';
 };
 
@@ -19,14 +19,18 @@ export function OfferCard({
   priceInCents,
   discountPercent,
   validityLabel,
-  icon,
+  photo,
   variant = 'row',
 }: OfferCardProps) {
   const tile = variant === 'tile';
   return (
     <View style={[styles.card, tile && styles.tile]}>
       <View style={[styles.media, tile && styles.tileMedia]} aria-hidden>
-        {icon ?? <Text style={styles.title}>◇</Text>}
+        {photo ? (
+          <CatalogPhoto source={photo} style={styles.photo} />
+        ) : (
+          <Text style={styles.title}>◇</Text>
+        )}
       </View>
       <View style={tile ? styles.tileDetails : styles.details}>
         <Text style={tile ? styles.tileTitle : styles.title}>{title}</Text>
@@ -56,7 +60,9 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.card,
     height: tokens.sizes.touchTarget,
     width: tokens.sizes.touchTarget,
+    overflow: 'hidden',
   },
+  photo: { width: '100%', height: '100%' },
   tile: {
     flex: 1,
     flexDirection: 'column',

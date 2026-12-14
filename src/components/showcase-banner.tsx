@@ -1,11 +1,14 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 
 import { tokens } from '@/theme';
+
+import { CatalogPhoto } from './catalog-photo';
 
 type ShowcaseBannerProps = {
   title: string;
   description: string;
-  symbol: string;
+  symbol?: string;
+  photo?: ImageSourcePropType;
   tone?: 'brand' | 'events' | 'advertise';
   actionLabel?: string;
 };
@@ -14,6 +17,7 @@ export function ShowcaseBanner({
   title,
   description,
   symbol,
+  photo,
   tone = 'brand',
   actionLabel,
 }: ShowcaseBannerProps) {
@@ -37,9 +41,13 @@ export function ShowcaseBanner({
         </Text>
         {actionLabel && <Text style={styles.action}>{actionLabel}</Text>}
       </View>
-      <Text aria-hidden style={[styles.symbol, tone === 'advertise' && styles.onAdvertise]}>
-        {symbol}
-      </Text>
+      {photo ? (
+        <CatalogPhoto source={photo} style={styles.photo} />
+      ) : symbol ? (
+        <Text aria-hidden style={[styles.symbol, tone === 'advertise' && styles.onAdvertise]}>
+          {symbol}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -61,6 +69,11 @@ const styles = StyleSheet.create({
   title: { ...tokens.typography.heading, color: tokens.colors.text },
   description: { ...tokens.typography.body, color: tokens.colors.text },
   symbol: { ...tokens.typography.display, color: tokens.colors.text },
+  photo: {
+    width: tokens.sizes.offerTile,
+    height: tokens.sizes.offerTile,
+    borderRadius: tokens.radii.card,
+  },
   action: {
     ...tokens.typography.emphasis,
     backgroundColor: tokens.colors.background,

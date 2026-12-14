@@ -9,6 +9,8 @@ import { CategoryGrid } from '@/components/category-grid';
 import { OfferCard } from '@/components/offer-card';
 import { ScreenHeader } from '@/components/screen-header';
 import { SectionTitle } from '@/components/section-title';
+import { ShowcaseBanner } from '@/components/showcase-banner';
+import { CATEGORY_PHOTOS, OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import { useLaunchCatalogData } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
 
@@ -26,12 +28,6 @@ const CATEGORY_SYMBOLS: Record<string, string> = {
   furniture: '▰',
   beauty: '✦',
   events: '✧',
-};
-
-const OFFER_SYMBOLS: Record<string, string> = {
-  'daily-pizza': '◔',
-  'daily-burger': '☰',
-  'daily-soda': '▯',
 };
 
 const SEARCH_LABEL = 'O que você deseja procurar?';
@@ -102,17 +98,11 @@ export function HomeScreen() {
           </View>
         </View>
 
-        <View style={styles.banner}>
-          <View style={styles.bannerCopy}>
-            <Text accessibilityRole="header" style={styles.bannerTitle}>
-              Compare preços e economize!
-            </Text>
-            <Text style={styles.bannerSubtitle}>Encontre o menor preço perto de você.</Text>
-          </View>
-          <View style={styles.percentBadge} aria-hidden>
-            <Text style={styles.percent}>%</Text>
-          </View>
-        </View>
+        <ShowcaseBanner
+          title="Compare preços e economize!"
+          description="Encontre o menor preço perto de você."
+          photo={SHOWCASE_PHOTOS.supermarket}
+        />
 
         <View style={styles.search}>
           <Text aria-hidden style={styles.searchIcon}>
@@ -139,6 +129,7 @@ export function HomeScreen() {
             <CategoryGrid
               categories={[TRENDING_TILE, ...catalog.categories]}
               featuredId={TRENDING_TILE.id}
+              photos={CATEGORY_PHOTOS}
               onCategoryPress={({ id }) => openCategory(id)}
               renderIcon={(category) => (
                 <Text aria-hidden style={styles.categoryIcon}>
@@ -164,7 +155,7 @@ export function HomeScreen() {
                     title={offer.title}
                     priceInCents={offer.priceInCents}
                     variant="tile"
-                    icon={<Text style={styles.offerIcon}>{OFFER_SYMBOLS[offer.id] ?? '◇'}</Text>}
+                    photo={OFFER_PHOTOS[offer.id]}
                   />
                 </View>
               ))}
@@ -213,28 +204,6 @@ const styles = StyleSheet.create({
   },
   signIn: { backgroundColor: tokens.colors.brand, backgroundImage: tokens.gradients.brand },
   actionLabel: { ...tokens.typography.emphasis, color: tokens.colors.text, textAlign: 'center' },
-  banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.spacing.md,
-    padding: tokens.spacing.lg,
-    borderRadius: tokens.radii.card,
-    backgroundColor: tokens.colors.brand,
-    backgroundImage: tokens.gradients.brand,
-  },
-  bannerCopy: { flex: 1, gap: tokens.spacing.xs },
-  bannerTitle: { ...tokens.typography.heading, color: tokens.colors.text },
-  bannerSubtitle: { ...tokens.typography.body, color: tokens.colors.text },
-  percentBadge: {
-    width: tokens.sizes.brandMarkLarge,
-    height: tokens.sizes.brandMarkLarge,
-    borderRadius: tokens.radii.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: tokens.colors.text,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  percent: { ...tokens.typography.display, color: tokens.colors.text },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -254,6 +223,5 @@ const styles = StyleSheet.create({
   categoryIcon: { ...tokens.typography.heading, color: tokens.colors.brandHighlight },
   offers: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
   offer: { flex: 1, flexBasis: tokens.sizes.offerTile },
-  offerIcon: { ...tokens.typography.heading, color: tokens.colors.text },
   empty: { ...tokens.typography.body, color: tokens.colors.textMuted },
 });
