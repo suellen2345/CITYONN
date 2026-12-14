@@ -10,25 +10,36 @@ import { tokens } from '@/theme';
 
 const RATING_FORMAT = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1 });
 
-export function BeautyScreen() {
+export function CategoryScreen({ slug }: { slug: string }) {
   const catalog = useLaunchCatalog();
-  const offers = catalog?.beautyOffers ?? [];
+  const page = catalog?.categoryPages.find((entry) => entry.slug === slug);
+
+  if (!page) {
+    return (
+      <CatalogScreen title="Categorias">
+        <CatalogEmpty loading={catalog === undefined} />
+      </CatalogScreen>
+    );
+  }
+
+  const { category, banner, offers, sectionTitle, footer } = page;
 
   return (
-    <CatalogScreen title="Beleza">
+    <CatalogScreen title={category.name}>
       <VisualSelector
-        label="Área de beleza"
+        key={category.id}
+        label={category.name}
         options={['Profissionais', 'Empresas']}
         variant="tabs"
       />
       <ShowcaseBanner
-        title="Cuide de você!"
-        description="Beleza e bem-estar em um só lugar."
+        title={banner.title}
+        description={banner.description}
         actionLabel="Ver ofertas →"
-        symbol="✦"
+        symbol={banner.symbol}
       />
       <View style={styles.list}>
-        <SectionTitle title="Empresas de Beleza" />
+        <SectionTitle title={sectionTitle ?? 'Empresas em destaque'} />
         {offers.length > 0 ? (
           offers.map(({ id, title, priceInCents, rating }) => {
             const initials = title
@@ -59,12 +70,12 @@ export function BeautyScreen() {
             );
           })
         ) : (
-          <CatalogEmpty loading={catalog === undefined} />
+          <CatalogEmpty loading={false} />
         )}
       </View>
       <ShowcaseBanner
-        title="Eventos"
-        description="Shows, Festas e Muito Mais!"
+        title={footer?.title ?? `Destaques de ${category.name}`}
+        description={footer?.description ?? 'Conheça mais ofertas desta categoria.'}
         symbol="✧"
         tone="events"
       />

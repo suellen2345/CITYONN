@@ -34,7 +34,7 @@ de suporte. Suporte é por WhatsApp (botão/link).
 
 1. Ver a cidade selecionada e somente os anúncios daquela cidade.
 2. Trocar a cidade manualmente.
-3. Navegar pelas 12 categorias, nesta ordem: Supermercados, Lojas, Serviços,
+3. Navegar pela grade, com Em Alta primeiro e depois as 12 categorias nesta ordem: Supermercados, Lojas, Serviços,
    Farmácias, Restaurantes, Pet Shops, Construção, Moda, Eletrônicos, Móveis,
    Beleza, Eventos.
 4. Buscar produtos, lojas e promoções.
@@ -105,8 +105,9 @@ pronta para trocar pela API depois sem alterar as telas.
 
 ### Regras de conteúdo
 
-- Não inventar produto, loja, preço, avaliação, endereço, horário ou texto.
-  Usar somente os dados mockados abaixo.
+- Usar somente os dados mockados abaixo nas telas principais. As páginas
+  próprias das categorias podem usar ofertas, estabelecimentos e avaliações
+  fictícios adicionais.
 - Sem dado, mostrar estado vazio ("Nenhuma oferta no momento.").
 - Sem imagem externa e sem emoji. Foto vira bloco com gradiente e ícone;
   avatar é círculo com iniciais. Interface toda em pt-BR.
@@ -122,7 +123,7 @@ pronta para trocar pela API depois sem alterar as telas.
   inferior, grade de categorias, card de oferta, título de seção, linha de
   preço), sem duplicar código entre telas.
 
-### As 8 telas (nenhuma a mais nesta fase)
+### As 8 telas principais e as páginas de categorias
 
 Barra inferior: **Início, Pesquisar, Ofertas, Localização, Mais**
 (na imagem é Favoritos/Carteira — substituído de propósito).
@@ -132,8 +133,8 @@ Barra inferior: **Início, Pesquisar, Ofertas, Localização, Mais**
 2. **Home (Início)** — topo com logo, "Passos - MG", avatar "V"; botões
    Entrar/Cadastrar-se apenas visuais; banner "Compare preços e economize!"
    - "Encontre o menor preço perto de você."; busca "O que você deseja
-     procurar?" filtrando as ofertas do mock; grade das 12 categorias (a
-     categoria Beleza abre sua própria tela, as demais abrem Em Alta);
+     procurar?" filtrando as ofertas do mock; grade com Em Alta primeiro,
+     seguido das 12 categorias, cada uma com sua própria página;
      "Ofertas do Dia": Pizza R$ 29,90, Hambúrguer R$ 19,90,
      Refrigerante R$ 6,99.
 3. **Ofertas e Cupons (Ofertas)** — abas Ofertas/Cupons funcionais; banner
@@ -166,7 +167,8 @@ Barra inferior: **Início, Pesquisar, Ofertas, Localização, Mais**
 
 ### Interações permitidas (só estas)
 
-Trocar de tela pela barra inferior, voltar, tocar em categoria (→ Beleza ou Em Alta),
+Trocar de tela pela barra inferior, voltar, abrir Em Alta pelo primeiro item
+da grade ou abrir a página própria de uma categoria,
 abas Ofertas/Cupons, chips do Em Alta (estado visual), busca da Home
 filtrando o mock, "Entrar no app" da Splash. Qualquer outro botão é visual:
 sem ação, sem modal, sem tela nova.
@@ -196,9 +198,11 @@ suporte.
 
 ## 10. Critérios de aceite
 
-- [ ] Exatamente 8 telas na base visual, nenhuma a mais
+- [ ] Oito telas principais e uma página para cada uma das 12 categorias,
+      incluindo Beleza, com o mesmo modelo visual
 - [ ] Nenhum item da seção 2 implementado em lugar nenhum
-- [ ] Somente produtos, lojas e preços da seção 7 nos dados mockados
+- [ ] Dados da seção 7 preservados nas telas principais, com dados fictícios
+      próprios nas demais páginas de categoria
 - [ ] Barra inferior: Início, Pesquisar, Ofertas, Localização, Mais
 - [ ] Nenhuma chamada de rede, imagem externa ou emoji nesta fase
 - [ ] Lojista cadastra empresa/anúncio/promoção e promoção vencida some

@@ -1,1 +1,5 @@
-export { BeautyScreen as default } from '@/features/beauty/beauty-screen';
+import { CategoryScreen } from '@/features/categories/category-screen';
+
+export default function BeautyRoute() {
+  return <CategoryScreen slug="beleza" />;
+}

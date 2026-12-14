@@ -8,6 +8,15 @@ export type OfferPreview = {
   validUntil?: string;
 };
 
+export type CategoryPage = {
+  category: Category;
+  slug: string;
+  banner: { title: string; description: string; symbol: string };
+  sectionTitle?: string;
+  footer?: { title: string; description: string };
+  offers: readonly (OfferPreview & { rating: number })[];
+};
+
 export type CityCatalog = {
   categories: readonly Category[];
   establishments: readonly Establishment[];
@@ -17,7 +26,7 @@ export type CityCatalog = {
   promotionalOffers: readonly OfferPreview[];
   priceHighlights: readonly OfferPreview[];
   trendingOffers: readonly OfferPreview[];
-  beautyOffers: readonly (OfferPreview & { rating: number })[];
+  categoryPages: readonly CategoryPage[];
   events: readonly { name: string; dateLabel: string; description: string }[];
 };
 

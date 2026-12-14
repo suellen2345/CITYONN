@@ -20,3 +20,15 @@ it('disponibiliza o catálogo de Passos com as três cotações do mesmo produto
 it('não retorna ofertas de Passos ao consultar outra cidade', async () => {
   await expect(mockCatalog.getCityCatalog('unknown')).resolves.toBeNull();
 });
+
+it('fornece uma página com ofertas para cada categoria do catálogo', async () => {
+  const catalog = await mockCatalog.getCityCatalog('passos-mg');
+  if (!catalog) throw new Error('Catálogo de Passos incompleto');
+
+  const { categories, categoryPages } = catalog;
+  expect(categories).toHaveLength(12);
+  expect(categoryPages.map(({ category }) => category.id)).toEqual(categories.map(({ id }) => id));
+  expect(new Set(categoryPages.map(({ slug }) => slug)).size).toBe(categories.length);
+  expect(categoryPages.every(({ offers }) => offers.length > 0)).toBe(true);
+  expect(categoryPages.find(({ slug }) => slug === 'beleza')?.offers).toHaveLength(3);
+});

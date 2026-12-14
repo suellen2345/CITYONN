@@ -1,24 +1,12 @@
 import type { City } from '@/types';
 
 import type { CatalogSource, CityCatalog } from './catalog-source';
+import { MOCK_CATEGORY_PAGES } from './category-pages';
 
 const PASSOS: City = { id: 'passos-mg', name: 'Passos', state: 'MG' };
 
 const PASSOS_CATALOG: CityCatalog = {
-  categories: [
-    { id: 'supermarkets', name: 'Supermercados' },
-    { id: 'stores', name: 'Lojas' },
-    { id: 'services', name: 'Serviços' },
-    { id: 'pharmacies', name: 'Farmácias' },
-    { id: 'restaurants', name: 'Restaurantes' },
-    { id: 'pet-shops', name: 'Pet Shops' },
-    { id: 'construction', name: 'Construção' },
-    { id: 'fashion', name: 'Moda' },
-    { id: 'electronics', name: 'Eletrônicos' },
-    { id: 'furniture', name: 'Móveis' },
-    { id: 'beauty', name: 'Beleza' },
-    { id: 'events', name: 'Eventos' },
-  ],
+  categories: MOCK_CATEGORY_PAGES.map(({ category }) => category),
   establishments: [
     { id: 'atacadao', cityId: PASSOS.id, name: 'Atacadão' },
     { id: 'carrefour', cityId: PASSOS.id, name: 'Carrefour' },
@@ -72,11 +60,7 @@ const PASSOS_CATALOG: CityCatalog = {
     { id: 'milk', title: 'Leite', priceInCents: 349, discountPercent: 35 },
   ],
   trendingOffers: [{ id: 'shampoo', title: 'Shampoo', priceInCents: 1490 }],
-  beautyOffers: [
-    { id: 'bella-style', title: 'Salão Bella Style', priceInCents: 5000, rating: 4.8 },
-    { id: 'espaco-da-beleza', title: 'Espaço da Beleza', priceInCents: 6000, rating: 4.7 },
-    { id: 'studio-estetica', title: 'Studio Estética', priceInCents: 7000, rating: 4.9 },
-  ],
+  categoryPages: MOCK_CATEGORY_PAGES,
   events: [{ name: 'Dourada FG', dateLabel: 'Dia 05 de Dezembro', description: 'Show ao vivo!' }],
 };
 

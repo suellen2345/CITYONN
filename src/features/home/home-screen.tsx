@@ -13,6 +13,7 @@ import { useLaunchCatalogData } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
 
 const CATEGORY_SYMBOLS: Record<string, string> = {
+  trending: '✦',
   supermarkets: '▤',
   stores: '▣',
   services: '⚒︎',
@@ -34,6 +35,7 @@ const OFFER_SYMBOLS: Record<string, string> = {
 };
 
 const SEARCH_LABEL = 'O que você deseja procurar?';
+const TRENDING_TILE = { id: 'trending', name: 'Em Alta' };
 
 function searchKey(value: string) {
   return value.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '');
@@ -51,6 +53,22 @@ export function HomeScreen() {
   const term = searchKey(query);
   const offers =
     catalog?.dailyOffers.filter((offer) => searchKey(offer.title).includes(term)) ?? [];
+
+  function openCategory(id: string) {
+    if (id === TRENDING_TILE.id) {
+      router.navigate('/em-alta');
+      return;
+    }
+
+    const page = catalog?.categoryPages.find(({ category }) => category.id === id);
+    if (!page) return;
+
+    if (page.slug === 'beleza') {
+      router.navigate('/beleza');
+    } else {
+      router.navigate({ pathname: '/categorias/[slug]', params: { slug: page.slug } });
+    }
+  }
 
   return (
     <SafeAreaView
@@ -119,10 +137,8 @@ export function HomeScreen() {
           <View style={styles.section}>
             <SectionTitle title="Categorias" />
             <CategoryGrid
-              categories={catalog.categories}
-              onCategoryPress={({ id }) =>
-                router.navigate(id === 'beauty' ? '/beleza' : '/em-alta')
-              }
+              categories={[TRENDING_TILE, ...catalog.categories]}
+              onCategoryPress={({ id }) => openCategory(id)}
               renderIcon={(category) => (
                 <Text aria-hidden style={styles.categoryIcon}>
                   {CATEGORY_SYMBOLS[category.id] ?? '◇'}
