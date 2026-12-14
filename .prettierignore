@@ -1,0 +1,7 @@
+dist
+.expo
+coverage
+.agents
+package-lock.json
+assets
+expo-env.d.ts

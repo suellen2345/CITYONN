@@ -1,0 +1,58 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+logs/
+
+# local editor settings (keep shared VS Code recommendations)
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# local operating system files
+.envrc
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# certificates and signing keys
+*.pem
+
+# env files (apenas .env.example é versionado)
+.env
+.env.*
+!.env.example
+
+# typescript
+*.tsbuildinfo
+
+# tests
+coverage/
+
+# generated native folders
+/ios
+/android
