@@ -110,7 +110,8 @@ pronta para trocar pela API depois sem alterar as telas.
   fictícios adicionais.
 - Sem dado, mostrar estado vazio ("Nenhuma oferta no momento.").
 - As fotos ilustrativas de produtos, categorias e eventos são empacotadas
-  com o app, sem carregamento externo. Quando não há foto, use um ícone.
+  com o app, sem carregamento externo. Nas grades de categorias, use ícones.
+  Quando não há foto, use um ícone.
   Avatares usam círculos com iniciais. Interface toda em pt-BR e sem emoji.
 
 ### Identidade visual

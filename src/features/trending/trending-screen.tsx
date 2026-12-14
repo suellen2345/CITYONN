@@ -6,7 +6,7 @@ import { OfferCard } from '@/components/offer-card';
 import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
 import { VisualSelector } from '@/components/visual-selector';
-import { CATEGORY_PHOTOS, OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
+import { OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import { useLaunchCatalog } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
 
@@ -38,7 +38,6 @@ export function TrendingScreen() {
         <CategoryGrid
           categories={categories}
           columns={2}
-          photos={CATEGORY_PHOTOS}
           renderIcon={({ id }) => (
             <Text aria-hidden style={styles.categoryIcon}>
               {CATEGORY_SYMBOLS[id]}

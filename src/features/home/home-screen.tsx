@@ -10,7 +10,7 @@ import { OfferCard } from '@/components/offer-card';
 import { ScreenHeader } from '@/components/screen-header';
 import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
-import { CATEGORY_PHOTOS, OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
+import { OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import { useLaunchCatalogData } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
 
@@ -129,7 +129,6 @@ export function HomeScreen() {
             <CategoryGrid
               categories={[TRENDING_TILE, ...catalog.categories]}
               featuredId={TRENDING_TILE.id}
-              photos={CATEGORY_PHOTOS}
               onCategoryPress={({ id }) => openCategory(id)}
               renderIcon={(category) => (
                 <Text aria-hidden style={styles.categoryIcon}>
