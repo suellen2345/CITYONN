@@ -1,4 +1,5 @@
 import type { CatalogProduct, Category, City, Establishment, Listing } from '@/types';
+import type { AppIconName } from '@/components/app-icon';
 
 export type OfferPreview = {
   id: string;
@@ -11,7 +12,7 @@ export type OfferPreview = {
 export type CategoryPage = {
   category: Category;
   slug: string;
-  banner: { title: string; description: string; symbol: string };
+  banner: { title: string; description: string; icon: AppIconName };
   sectionTitle?: string;
   footer?: { title: string; description: string };
   offers: readonly (OfferPreview & { rating: number })[];

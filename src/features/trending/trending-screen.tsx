@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
+import { AppIcon, categoryIconName } from '@/components/app-icon';
 import { CategoryGrid } from '@/components/category-grid';
 import { OfferCard } from '@/components/offer-card';
 import { SectionTitle } from '@/components/section-title';
@@ -10,21 +11,10 @@ import { OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import { useLaunchCatalog } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
 
-const CATEGORY_SYMBOLS: Readonly<Partial<Record<string, string>>> = {
-  supermarkets: '▤',
-  pharmacies: '✚',
-  restaurants: '≋',
-  'pet-shops': '♧',
-  construction: '▦',
-  fashion: '◇',
-  electronics: '▯',
-  furniture: '▰',
-};
-
 export function TrendingScreen() {
   const catalog = useLaunchCatalog();
   const categories =
-    catalog?.categories.filter(({ id }) => Object.hasOwn(CATEGORY_SYMBOLS, id)) ?? [];
+    catalog?.categories.filter(({ id }) => id !== 'beauty' && id !== 'events') ?? [];
   const offers = catalog?.trendingOffers ?? [];
 
   return (
@@ -39,9 +29,7 @@ export function TrendingScreen() {
           categories={categories}
           columns={2}
           renderIcon={({ id }) => (
-            <Text aria-hidden style={styles.categoryIcon}>
-              {CATEGORY_SYMBOLS[id]}
-            </Text>
+            <AppIcon name={categoryIconName(id)} color={tokens.colors.brandHighlight} />
           )}
         />
       )}
@@ -69,7 +57,4 @@ export function TrendingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  section: { gap: tokens.spacing.sm },
-  categoryIcon: { ...tokens.typography.heading, color: tokens.colors.brandHighlight },
-});
+const styles = StyleSheet.create({ section: { gap: tokens.spacing.sm } });

@@ -55,7 +55,7 @@ export function LocationScreen() {
         title="Anuncie no CITYONN"
         description="Divulgue sua empresa!"
         actionLabel="Anunciar Agora →"
-        symbol="◁"
+        icon="megaphone"
         tone="advertise"
       />
     </CatalogScreen>

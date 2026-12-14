@@ -7,7 +7,7 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
     banner: {
       title: 'Economize nas compras',
       description: 'Confira ofertas para abastecer a despensa.',
-      symbol: '▤',
+      icon: 'basket',
     },
     offers: [
       { id: 'market-santa-clara', title: 'Mercado Santa Clara', priceInCents: 2490, rating: 4.7 },
@@ -20,7 +20,7 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
     banner: {
       title: 'Achados nas lojas da cidade',
       description: 'Veja ofertas de presentes e utilidades.',
-      symbol: '▣',
+      icon: 'store',
     },
     offers: [
       { id: 'store-vitrine', title: 'Vitrine das Utilidades', priceInCents: 2990, rating: 4.7 },
@@ -33,7 +33,7 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
     banner: {
       title: 'Conte com quem está por perto',
       description: 'Conheça os serviços oferecidos na cidade.',
-      symbol: '⚒︎',
+      icon: 'hammer',
     },
     offers: [
       { id: 'service-rapido', title: 'Conserto Rápido', priceInCents: 6500, rating: 4.8 },
@@ -46,7 +46,7 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
     banner: {
       title: 'Cuidados para o dia a dia',
       description: 'Confira ofertas de higiene e cuidados pessoais.',
-      symbol: '✚',
+      icon: 'pill',
     },
     offers: [
       { id: 'pharmacy-jardim', title: 'Farmácia Jardim', priceInCents: 1790, rating: 4.6 },
@@ -59,7 +59,7 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
     banner: {
       title: 'Sabores da cidade',
       description: 'Confira ofertas para o almoço e o jantar.',
-      symbol: '≋',
+      icon: 'utensils',
     },
     offers: [
       {
@@ -77,7 +77,7 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
     banner: {
       title: 'Cuide bem do seu pet',
       description: 'Veja ofertas de acessórios e cuidados para animais.',
-      symbol: '♧',
+      icon: 'paw',
     },
     offers: [
       { id: 'pet-quintal', title: 'Pet Quintal', priceInCents: 2990, rating: 4.8 },
@@ -90,7 +90,7 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
     banner: {
       title: 'Vai reformar?',
       description: 'Confira ofertas de materiais e ferramentas.',
-      symbol: '▦',
+      icon: 'hammer',
     },
     offers: [
       { id: 'construction-base', title: 'Casa da Obra', priceInCents: 3990, rating: 4.7 },
@@ -103,7 +103,7 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
     banner: {
       title: 'Renove seu estilo',
       description: 'Confira ofertas em roupas e acessórios.',
-      symbol: '◇',
+      icon: 'shirt',
     },
     offers: [
       { id: 'fashion-rua', title: 'Moda da Rua', priceInCents: 4990, rating: 4.8 },
@@ -116,7 +116,7 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
     banner: {
       title: 'Tecnologia por perto',
       description: 'Veja ofertas de eletrônicos e acessórios.',
-      symbol: '▯',
+      icon: 'monitor',
     },
     offers: [
       { id: 'electronics-ponto', title: 'Ponto Digital', priceInCents: 5990, rating: 4.7 },
@@ -129,7 +129,7 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
     banner: {
       title: 'Transforme sua casa',
       description: 'Confira ofertas de móveis para diferentes ambientes.',
-      symbol: '▰',
+      icon: 'armchair',
     },
     offers: [
       { id: 'furniture-madeira', title: 'Madeira & Casa', priceInCents: 17990, rating: 4.8 },
@@ -142,7 +142,7 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
     banner: {
       title: 'Cuide de você!',
       description: 'Beleza e bem-estar em um só lugar.',
-      symbol: '✦',
+      icon: 'sparkles',
     },
     sectionTitle: 'Empresas de Beleza',
     footer: { title: 'Eventos', description: 'Shows, Festas e Muito Mais!' },
@@ -158,7 +158,7 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
     banner: {
       title: 'Descubra o que acontece na cidade',
       description: 'Veja ofertas de serviços para festas e eventos.',
-      symbol: '✧',
+      icon: 'calendar',
     },
     offers: [
       { id: 'events-luz', title: 'Luz de Festa', priceInCents: 9500, rating: 4.8 },

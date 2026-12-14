@@ -5,6 +5,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandLogo } from '@/components/brand-logo';
+import { AppIcon, categoryIconName } from '@/components/app-icon';
 import { CategoryGrid } from '@/components/category-grid';
 import { OfferCard } from '@/components/offer-card';
 import { ScreenHeader } from '@/components/screen-header';
@@ -13,22 +14,6 @@ import { ShowcaseBanner } from '@/components/showcase-banner';
 import { OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import { useLaunchCatalogData } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
-
-const CATEGORY_SYMBOLS: Record<string, string> = {
-  trending: '✦',
-  supermarkets: '▤',
-  stores: '▣',
-  services: '⚒︎',
-  pharmacies: '✚',
-  restaurants: '≋',
-  'pet-shops': '♧',
-  construction: '▦',
-  fashion: '◇',
-  electronics: '▯',
-  furniture: '▰',
-  beauty: '✦',
-  events: '✧',
-};
 
 const SEARCH_LABEL = 'O que você deseja procurar?';
 const TRENDING_TILE = { id: 'trending', name: 'Em Alta' };
@@ -105,9 +90,7 @@ export function HomeScreen() {
         />
 
         <View style={styles.search}>
-          <Text aria-hidden style={styles.searchIcon}>
-            ⌕
-          </Text>
+          <AppIcon name="search" size={20} color={tokens.colors.background} />
           <TextInput
             accessibilityLabel={SEARCH_LABEL}
             accessibilityRole="searchbox"
@@ -131,9 +114,10 @@ export function HomeScreen() {
               featuredId={TRENDING_TILE.id}
               onCategoryPress={({ id }) => openCategory(id)}
               renderIcon={(category) => (
-                <Text aria-hidden style={styles.categoryIcon}>
-                  {CATEGORY_SYMBOLS[category.id] ?? '◇'}
-                </Text>
+                <AppIcon
+                  name={categoryIconName(category.id)}
+                  color={tokens.colors.brandHighlight}
+                />
               )}
             />
           </View>
@@ -211,7 +195,6 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.text,
     borderRadius: tokens.radii.pill,
   },
-  searchIcon: { ...tokens.typography.heading, color: tokens.colors.background },
   searchInput: {
     ...tokens.typography.body,
     flex: 1,
@@ -219,7 +202,6 @@ const styles = StyleSheet.create({
     color: tokens.colors.background,
   },
   section: { gap: tokens.spacing.sm },
-  categoryIcon: { ...tokens.typography.heading, color: tokens.colors.brandHighlight },
   offers: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
   offer: { flex: 1, flexBasis: tokens.sizes.offerTile },
   empty: { ...tokens.typography.body, color: tokens.colors.textMuted },

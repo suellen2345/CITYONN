@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
+import { AppIcon } from '@/components/app-icon';
 import { CatalogPhoto } from '@/components/catalog-photo';
 import { OfferCard } from '@/components/offer-card';
 import { PriceRow } from '@/components/price-row';
@@ -24,15 +25,11 @@ export function PriceComparisonScreen() {
         <Text accessibilityRole="header" style={styles.bannerTitle}>
           Compare e economize de verdade!
         </Text>
-        <Text aria-hidden style={styles.chart}>
-          ▂▅▇
-        </Text>
+        <AppIcon name="chart" size={32} color={tokens.colors.text} />
       </View>
 
       <View style={styles.search}>
-        <Text aria-hidden style={styles.searchIcon}>
-          ⌕
-        </Text>
+        <AppIcon name="search" size={20} color={tokens.colors.background} />
         <Text style={styles.searchLabel}>Digite o produto...</Text>
       </View>
 
@@ -93,7 +90,6 @@ const styles = StyleSheet.create({
     backgroundImage: tokens.gradients.brand,
   },
   bannerTitle: { ...tokens.typography.heading, flex: 1, color: tokens.colors.text },
-  chart: { ...tokens.typography.heading, color: tokens.colors.text },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -104,7 +100,6 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.pill,
     backgroundColor: tokens.colors.text,
   },
-  searchIcon: { ...tokens.typography.heading, color: tokens.colors.background },
   searchLabel: { ...tokens.typography.body, flex: 1, color: tokens.colors.surface },
   product: {
     flexDirection: 'row',

@@ -1,16 +1,17 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { CatalogScreen } from '@/components/catalog-screen';
+import { AppIcon, type AppIconName } from '@/components/app-icon';
 import { useLaunchCatalogData } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
 
 const MENU_ITEMS = [
-  { label: 'Anuncie sua empresa', symbol: '◁' },
-  { label: 'Cupons de Desconto', symbol: '%' },
-  { label: 'Notificações', symbol: '♢' },
-  { label: 'Ajuda e Suporte', symbol: '?' },
-  { label: 'Sobre o CITYONN', symbol: 'ⓘ' },
-];
+  { label: 'Anuncie sua empresa', icon: 'megaphone' },
+  { label: 'Cupons de Desconto', icon: 'ticket' },
+  { label: 'Notificações', icon: 'bell' },
+  { label: 'Ajuda e Suporte', icon: 'circle-help' },
+  { label: 'Sobre o CITYONN', icon: 'info' },
+] as const satisfies readonly { label: string; icon: AppIconName }[];
 
 export function MoreScreen() {
   const data = useLaunchCatalogData();
@@ -19,7 +20,7 @@ export function MoreScreen() {
     <CatalogScreen title="Mais">
       <View style={styles.profile}>
         <View aria-hidden style={styles.avatar}>
-          <Text aria-hidden style={styles.icon}>
+          <Text aria-hidden style={styles.initial}>
             V
           </Text>
         </View>
@@ -34,17 +35,13 @@ export function MoreScreen() {
       </View>
 
       <View style={styles.menu}>
-        {MENU_ITEMS.map(({ label, symbol }) => (
+        {MENU_ITEMS.map(({ label, icon }) => (
           <View key={label} style={styles.row}>
             <View style={styles.badge} aria-hidden>
-              <Text aria-hidden style={styles.icon}>
-                {symbol}
-              </Text>
+              <AppIcon name={icon} size={20} color={tokens.colors.text} />
             </View>
             <Text style={styles.label}>{label}</Text>
-            <Text aria-hidden style={styles.chevron}>
-              ›
-            </Text>
+            <AppIcon name="chevron-right" size={18} color={tokens.colors.textMuted} />
           </View>
         ))}
       </View>
@@ -72,6 +69,7 @@ const styles = StyleSheet.create({
   },
   profileCopy: { flex: 1, gap: tokens.spacing.xs },
   name: { ...tokens.typography.heading, color: tokens.colors.text },
+  initial: { ...tokens.typography.emphasis, color: tokens.colors.text },
   city: { ...tokens.typography.body, color: tokens.colors.textMuted },
   menu: { gap: StyleSheet.hairlineWidth, borderRadius: tokens.radii.card, overflow: 'hidden' },
   row: {
@@ -90,7 +88,5 @@ const styles = StyleSheet.create({
     borderRadius: tokens.spacing.sm,
     backgroundColor: tokens.colors.background,
   },
-  icon: { ...tokens.typography.emphasis, color: tokens.colors.text },
   label: { ...tokens.typography.emphasis, flex: 1, color: tokens.colors.text },
-  chevron: { ...tokens.typography.heading, color: tokens.colors.textMuted },
 });

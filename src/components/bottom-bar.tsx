@@ -1,6 +1,7 @@
 import { BottomTabBar, type BottomTabBarProps, type TabsScreenOptions } from 'expo-router/js-tabs';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { AppIcon, type AppIconName } from '@/components/app-icon';
 import { tokens } from '@/theme';
 
 export const bottomBarOptions: TabsScreenOptions = {
@@ -21,19 +22,14 @@ export function BottomBar(props: BottomTabBarProps) {
   );
 }
 
-export function bottomBarItem(title: string, symbol: string): TabsScreenOptions {
+export function bottomBarItem(title: string, iconName: AppIconName): TabsScreenOptions {
   return {
     title,
     tabBarAccessibilityLabel: title,
-    tabBarIcon: ({ color }) => (
-      <Text aria-hidden style={[styles.icon, { color }]}>
-        {symbol}
-      </Text>
-    ),
+    tabBarIcon: ({ color }) => <AppIcon name={iconName} size={20} color={color} />,
   };
 }
 
 const styles = StyleSheet.create({
   bar: { backgroundColor: tokens.colors.surface, borderTopColor: tokens.colors.surface },
-  icon: tokens.typography.heading,
 });

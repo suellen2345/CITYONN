@@ -1,13 +1,14 @@
 import { StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 
 import { tokens } from '@/theme';
+import { AppIcon, type AppIconName } from '@/components/app-icon';
 
 import { CatalogPhoto } from './catalog-photo';
 
 type ShowcaseBannerProps = {
   title: string;
   description: string;
-  symbol?: string;
+  icon?: AppIconName;
   photo?: ImageSourcePropType;
   tone?: 'brand' | 'events' | 'advertise';
   actionLabel?: string;
@@ -16,7 +17,7 @@ type ShowcaseBannerProps = {
 export function ShowcaseBanner({
   title,
   description,
-  symbol,
+  icon,
   photo,
   tone = 'brand',
   actionLabel,
@@ -43,10 +44,12 @@ export function ShowcaseBanner({
       </View>
       {photo ? (
         <CatalogPhoto source={photo} style={styles.photo} />
-      ) : symbol ? (
-        <Text aria-hidden style={[styles.symbol, tone === 'advertise' && styles.onAdvertise]}>
-          {symbol}
-        </Text>
+      ) : icon ? (
+        <AppIcon
+          name={icon}
+          size={52}
+          color={tone === 'advertise' ? tokens.colors.background : tokens.colors.text}
+        />
       ) : null}
     </View>
   );
@@ -68,7 +71,6 @@ const styles = StyleSheet.create({
   copy: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.xs },
   title: { ...tokens.typography.heading, color: tokens.colors.text },
   description: { ...tokens.typography.body, color: tokens.colors.text },
-  symbol: { ...tokens.typography.display, color: tokens.colors.text },
   photo: {
     width: tokens.sizes.offerTile,
     height: tokens.sizes.offerTile,

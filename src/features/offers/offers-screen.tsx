@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
+import { AppIcon } from '@/components/app-icon';
 import { CatalogPhoto } from '@/components/catalog-photo';
 import { OfferCard } from '@/components/offer-card';
 import { SectionTitle } from '@/components/section-title';
@@ -72,9 +73,7 @@ function CouponCard() {
   return (
     <View style={styles.couponCard}>
       <View aria-hidden style={styles.ticket}>
-        <Text aria-hidden style={styles.ticketIcon}>
-          %
-        </Text>
+        <AppIcon name="percent" color={tokens.colors.background} />
       </View>
       <View style={styles.couponCopy}>
         <SectionTitle title="Cupons de Desconto" />
@@ -141,7 +140,6 @@ const styles = StyleSheet.create({
     borderRadius: tokens.spacing.sm,
     transform: [{ rotate: '-12deg' }],
   },
-  ticketIcon: { ...tokens.typography.heading, color: tokens.colors.background },
   couponCopy: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.sm },
   couponDescription: { ...tokens.typography.body, color: tokens.colors.textMuted },
   couponLabel: {

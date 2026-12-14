@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
+import { AppIcon } from '@/components/app-icon';
 import { PriceText } from '@/components/price-text';
 import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
@@ -37,7 +38,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
         title={banner.title}
         description={banner.description}
         actionLabel="Ver ofertas →"
-        symbol={banner.symbol}
+        icon={banner.icon}
         photo={CATEGORY_PHOTOS[category.id]}
       />
       <View style={styles.list}>
@@ -62,12 +63,14 @@ export function CategoryScreen({ slug }: { slug: string }) {
                   <Text style={styles.name}>{title}</Text>
                   <PriceText priceInCents={priceInCents} />
                 </View>
-                <Text accessibilityLabel={`Avaliação ${ratingLabel} de 5`} style={styles.rating}>
-                  <Text aria-hidden style={styles.star}>
-                    ★
-                  </Text>{' '}
-                  {ratingLabel}
-                </Text>
+                <View
+                  accessibilityLabel={`Avaliação ${ratingLabel} de 5`}
+                  accessible
+                  style={styles.rating}
+                >
+                  <AppIcon name="star" size={14} color={tokens.colors.ratingStar} />
+                  <Text style={styles.ratingText}>{ratingLabel}</Text>
+                </View>
               </View>
             );
           })
@@ -78,7 +81,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
       <ShowcaseBanner
         title={footer?.title ?? `Destaques de ${category.name}`}
         description={footer?.description ?? 'Conheça mais ofertas desta categoria.'}
-        symbol="✧"
+        icon="sparkles"
         photo={footer ? SHOWCASE_PHOTOS.concert : undefined}
         tone="events"
       />
@@ -109,6 +112,6 @@ const styles = StyleSheet.create({
   initials: { ...tokens.typography.emphasis, color: tokens.colors.textMuted },
   details: { flexGrow: 1, flexShrink: 1 },
   name: { ...tokens.typography.body, color: tokens.colors.text },
-  rating: { ...tokens.typography.emphasis, color: tokens.colors.text },
-  star: { color: tokens.colors.ratingStar },
+  rating: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
+  ratingText: { ...tokens.typography.emphasis, color: tokens.colors.text },
 });
