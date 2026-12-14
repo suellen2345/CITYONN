@@ -120,7 +120,9 @@ export function HomeScreen() {
             <SectionTitle title="Categorias" />
             <CategoryGrid
               categories={catalog.categories}
-              onCategoryPress={() => router.navigate('/em-alta')}
+              onCategoryPress={({ id }) =>
+                router.navigate(id === 'beauty' ? '/beleza' : '/em-alta')
+              }
               renderIcon={(category) => (
                 <Text aria-hidden style={styles.categoryIcon}>
                   {CATEGORY_SYMBOLS[category.id] ?? '◇'}

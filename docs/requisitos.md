@@ -132,8 +132,9 @@ Barra inferior: **Início, Pesquisar, Ofertas, Localização, Mais**
 2. **Home (Início)** — topo com logo, "Passos - MG", avatar "V"; botões
    Entrar/Cadastrar-se apenas visuais; banner "Compare preços e economize!"
    - "Encontre o menor preço perto de você."; busca "O que você deseja
-     procurar?" filtrando as ofertas do mock; grade das 12 categorias (toque
-     → Em Alta); "Ofertas do Dia": Pizza R$ 29,90, Hambúrguer R$ 19,90,
+     procurar?" filtrando as ofertas do mock; grade das 12 categorias (a
+     categoria Beleza abre sua própria tela, as demais abrem Em Alta);
+     "Ofertas do Dia": Pizza R$ 29,90, Hambúrguer R$ 19,90,
      Refrigerante R$ 6,99.
 3. **Ofertas e Cupons (Ofertas)** — abas Ofertas/Cupons funcionais; banner
    "OFERTAS IMPERDÍVEIS" + "Até 70% OFF"; Pizza Grande R$ 22,90 (-50%),
@@ -165,7 +166,7 @@ Barra inferior: **Início, Pesquisar, Ofertas, Localização, Mais**
 
 ### Interações permitidas (só estas)
 
-Trocar de tela pela barra inferior, voltar, tocar em categoria (→ Em Alta),
+Trocar de tela pela barra inferior, voltar, tocar em categoria (→ Beleza ou Em Alta),
 abas Ofertas/Cupons, chips do Em Alta (estado visual), busca da Home
 filtrando o mock, "Entrar no app" da Splash. Qualquer outro botão é visual:
 sem ação, sem modal, sem tela nova.
