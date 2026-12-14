@@ -1,16 +1,19 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { ReactElement, ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
 import { tokens } from '@/theme';
 
 type ScreenHeaderProps = {
-  title: string;
+  title: string | ReactElement;
   subtitle?: string;
   onBack?: () => void;
+  accessory?: ReactNode;
+  style?: ViewStyle;
 };
 
-export function ScreenHeader({ title, subtitle, onBack }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, onBack, accessory, style }: ScreenHeaderProps) {
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, style]}>
       {onBack && (
         <Pressable
           accessibilityRole="button"
@@ -22,11 +25,16 @@ export function ScreenHeader({ title, subtitle, onBack }: ScreenHeaderProps) {
         </Pressable>
       )}
       <View style={styles.labels}>
-        <Text accessibilityRole="header" style={styles.title}>
-          {title}
-        </Text>
+        {typeof title === 'string' ? (
+          <Text accessibilityRole="header" style={styles.title}>
+            {title}
+          </Text>
+        ) : (
+          title
+        )}
         {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
       </View>
+      {accessory}
     </View>
   );
 }

@@ -11,6 +11,7 @@ type OfferCardProps = {
   discountPercent?: number;
   validityLabel?: string;
   icon?: ReactNode;
+  variant?: 'row' | 'tile';
 };
 
 export function OfferCard({
@@ -19,14 +20,16 @@ export function OfferCard({
   discountPercent,
   validityLabel,
   icon,
+  variant = 'row',
 }: OfferCardProps) {
+  const tile = variant === 'tile';
   return (
-    <View style={styles.card}>
-      <View style={styles.media} aria-hidden>
+    <View style={[styles.card, tile && styles.tile]}>
+      <View style={[styles.media, tile && styles.tileMedia]} aria-hidden>
         {icon ?? <Text style={styles.title}>◇</Text>}
       </View>
-      <View style={styles.details}>
-        <Text style={styles.title}>{title}</Text>
+      <View style={tile ? styles.tileDetails : styles.details}>
+        <Text style={tile ? styles.tileTitle : styles.title}>{title}</Text>
         <PriceText priceInCents={priceInCents} />
         {validityLabel && <Text style={styles.secondary}>{validityLabel}</Text>}
       </View>
@@ -54,6 +57,17 @@ const styles = StyleSheet.create({
     height: tokens.sizes.touchTarget,
     width: tokens.sizes.touchTarget,
   },
+  tile: {
+    flex: 1,
+    flexDirection: 'column',
+    flexWrap: 'nowrap',
+    alignItems: 'stretch',
+    gap: tokens.spacing.sm,
+    padding: tokens.spacing.sm,
+  },
+  tileMedia: { width: '100%', height: tokens.sizes.bottomBar },
+  tileDetails: { gap: tokens.spacing.xs },
+  tileTitle: { ...tokens.typography.caption, color: tokens.colors.text },
   details: { flexGrow: 1, flexShrink: 1 },
   title: { ...tokens.typography.body, color: tokens.colors.text },
   secondary: { ...tokens.typography.caption, color: tokens.colors.textMuted },

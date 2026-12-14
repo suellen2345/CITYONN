@@ -1,0 +1,50 @@
+import { StyleSheet, Text, View } from 'react-native';
+
+import { tokens } from '@/theme';
+
+export function BrandLogo({ large = false }: { large?: boolean }) {
+  return (
+    <View style={styles.row}>
+      {!large && <BrandMark />}
+      <Text accessibilityRole="header" style={[styles.wordmark, large && styles.large]}>
+        CITY<Text style={styles.accent}>ONN</Text>
+      </Text>
+    </View>
+  );
+}
+
+export function BrandMark({ large = false }: { large?: boolean }) {
+  const size = large ? tokens.sizes.brandMarkLarge : tokens.sizes.brandMark;
+  return (
+    <View aria-hidden style={[styles.markFrame, { width: size, height: size }]}>
+      <View style={styles.markPin}>
+        <View style={styles.markCenter} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { alignItems: 'center', flexDirection: 'row', gap: tokens.spacing.sm },
+  wordmark: { ...tokens.typography.heading, fontWeight: '800', color: tokens.colors.text },
+  large: { ...tokens.typography.display, textAlign: 'center' },
+  accent: { color: tokens.colors.brandHighlight },
+  markFrame: { alignItems: 'center', justifyContent: 'center' },
+  markPin: {
+    width: '72%',
+    height: '72%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: tokens.radii.pill,
+    borderBottomRightRadius: tokens.spacing.xs,
+    backgroundColor: tokens.colors.brand,
+    backgroundImage: tokens.gradients.brand,
+    transform: [{ rotate: '45deg' }],
+  },
+  markCenter: {
+    width: '44%',
+    height: '44%',
+    borderRadius: tokens.radii.pill,
+    backgroundColor: tokens.colors.background,
+  },
+});
