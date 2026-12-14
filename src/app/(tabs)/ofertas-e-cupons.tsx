@@ -1,5 +1,1 @@
-import { PlaceholderScreen } from '@/features/placeholders/placeholder-screen';
-
-export default function OffersAndCoupons() {
-  return <PlaceholderScreen title="Ofertas e Cupons" />;
-}
+export { OffersScreen as default } from '@/features/offers/offers-screen';
