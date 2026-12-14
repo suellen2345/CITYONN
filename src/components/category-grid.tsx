@@ -6,7 +6,7 @@ import type { Category } from '@/types';
 
 type CategoryGridProps = {
   categories: readonly Category[];
-  onCategoryPress: (category: Category) => void;
+  onCategoryPress?: (category: Category) => void;
   renderIcon?: (category: Category) => ReactNode;
   columns?: 2 | 4;
 };
@@ -17,19 +17,21 @@ export function CategoryGrid({
   renderIcon,
   columns = 4,
 }: CategoryGridProps) {
+  const Tile = onCategoryPress ? Pressable : View;
+
   return (
     <View style={styles.grid}>
       {categories.map((category) => (
-        <Pressable
+        <Tile
           key={category.id}
-          accessibilityRole="button"
-          accessibilityLabel={category.name}
-          onPress={() => onCategoryPress(category)}
+          accessibilityRole={onCategoryPress ? 'button' : undefined}
+          accessibilityLabel={onCategoryPress ? category.name : undefined}
+          onPress={onCategoryPress ? () => onCategoryPress(category) : undefined}
           style={[styles.tile, columns === 2 ? styles.half : styles.quarter]}
         >
           {renderIcon?.(category)}
           <Text style={styles.label}>{category.name}</Text>
-        </Pressable>
+        </Tile>
       ))}
     </View>
   );

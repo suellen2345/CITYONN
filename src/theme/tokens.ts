@@ -8,6 +8,9 @@ const colors = {
   coupon: '#FFC400',
   lowestPrice: '#22C55E',
   comparison: '#2563EB',
+  ratingStar: '#FFD166',
+  events: '#4C1D95',
+  eventsHighlight: '#6D28D9',
 };
 
 export const tokens = {
@@ -15,6 +18,7 @@ export const tokens = {
   gradients: {
     brand: `linear-gradient(135deg, ${colors.brand}, ${colors.brandHighlight})`,
     media: `linear-gradient(135deg, ${colors.surface}, ${colors.background})`,
+    events: `linear-gradient(135deg, ${colors.events}, ${colors.eventsHighlight})`,
     brandFade: `linear-gradient(180deg, ${colors.background}, ${colors.brand}, ${colors.background})`,
   },
   typography: {
