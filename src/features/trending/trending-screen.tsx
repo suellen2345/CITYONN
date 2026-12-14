@@ -27,7 +27,7 @@ export function TrendingScreen() {
   const offers = catalog?.trendingOffers ?? [];
 
   return (
-    <CatalogScreen title="Em Alta" standalone>
+    <CatalogScreen title="Em Alta">
       <VisualSelector
         label="Categorias em alta"
         options={['Todos', 'Lojas', 'Serviços', 'Mais']}

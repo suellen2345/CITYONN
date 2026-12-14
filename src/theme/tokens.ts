@@ -11,6 +11,12 @@ const colors = {
   ratingStar: '#FFD166',
   events: '#4C1D95',
   eventsHighlight: '#6D28D9',
+  advertiseHighlight: '#FFE28A',
+  mapLand: '#E2DFD5',
+  mapPark: '#CADBB8',
+  mapAvenue: '#D8C7A4',
+  mapHalo: '#B0C8FF',
+  mapLocation: '#1455D9',
 };
 
 export const tokens = {
@@ -19,6 +25,7 @@ export const tokens = {
     brand: `linear-gradient(135deg, ${colors.brand}, ${colors.brandHighlight})`,
     media: `linear-gradient(135deg, ${colors.surface}, ${colors.background})`,
     events: `linear-gradient(135deg, ${colors.events}, ${colors.eventsHighlight})`,
+    advertise: `linear-gradient(135deg, ${colors.advertiseHighlight}, ${colors.coupon})`,
     brandFade: `linear-gradient(180deg, ${colors.background}, ${colors.brand}, ${colors.background})`,
   },
   typography: {
@@ -37,5 +44,6 @@ export const tokens = {
     brandMark: 34,
     brandMarkLarge: 76,
     offerTile: 88,
+    mapHeight: 232,
   },
 } as const;

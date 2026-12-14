@@ -15,7 +15,7 @@ export function BeautyScreen() {
   const offers = catalog?.beautyOffers ?? [];
 
   return (
-    <CatalogScreen title="Beleza" standalone>
+    <CatalogScreen title="Beleza">
       <VisualSelector
         label="Área de beleza"
         options={['Profissionais', 'Empresas']}

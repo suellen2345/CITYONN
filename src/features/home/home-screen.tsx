@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useIsFocused } from 'expo-router/react-navigation';
+import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,10 +9,8 @@ import { CategoryGrid } from '@/components/category-grid';
 import { OfferCard } from '@/components/offer-card';
 import { ScreenHeader } from '@/components/screen-header';
 import { SectionTitle } from '@/components/section-title';
-import type { CityCatalog } from '@/services/catalog/catalog-source';
-import { mockCatalog } from '@/services/catalog/mock-catalog';
+import { useLaunchCatalogData } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
-import type { City } from '@/types';
 
 const CATEGORY_SYMBOLS: Record<string, string> = {
   supermarkets: '▤',
@@ -36,44 +35,16 @@ const OFFER_SYMBOLS: Record<string, string> = {
 
 const SEARCH_LABEL = 'O que você deseja procurar?';
 
-type HomeData = { city: City; catalog: CityCatalog | null };
-
 function searchKey(value: string) {
   return value.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '');
 }
 
 export function HomeScreen() {
   const router = useRouter();
+  const focused = useIsFocused();
   const [query, setQuery] = useState('');
-  const [data, setData] = useState<HomeData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let disposed = false;
-
-    async function loadCatalog() {
-      try {
-        const [city] = await mockCatalog.listCities();
-        const catalog = city ? await mockCatalog.getCityCatalog(city.id) : null;
-        if (!disposed && city) {
-          setData({ city, catalog });
-        }
-      } catch {
-        if (!disposed) {
-          setData(null);
-        }
-      } finally {
-        if (!disposed) {
-          setLoading(false);
-        }
-      }
-    }
-
-    void loadCatalog();
-    return () => {
-      disposed = true;
-    };
-  }, []);
+  const data = useLaunchCatalogData();
+  const loading = data === undefined;
 
   const catalog = data?.catalog;
   const cityLabel = data && `${data.city.name} - ${data.city.state}`;
@@ -82,7 +53,12 @@ export function HomeScreen() {
     catalog?.dailyOffers.filter((offer) => searchKey(offer.title).includes(term)) ?? [];
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+    <SafeAreaView
+      aria-hidden={!focused}
+      importantForAccessibility={focused ? 'auto' : 'no-hide-descendants'}
+      edges={['top', 'left', 'right']}
+      style={styles.screen}
+    >
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"

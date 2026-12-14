@@ -2,21 +2,26 @@ import { useEffect, useState } from 'react';
 
 import type { CityCatalog } from '@/services/catalog/catalog-source';
 import { mockCatalog } from '@/services/catalog/mock-catalog';
+import type { City } from '@/types';
 
-export function useLaunchCatalog() {
-  const [catalog, setCatalog] = useState<CityCatalog | null | undefined>(undefined);
+type LaunchCatalogData = { city: City; catalog: CityCatalog | null };
+
+export function useLaunchCatalogData() {
+  const [data, setData] = useState<LaunchCatalogData | null | undefined>(undefined);
 
   useEffect(() => {
     let active = true;
     void mockCatalog
       .listCities()
-      .then(([city]) => (city ? mockCatalog.getCityCatalog(city.id) : null))
+      .then(async ([city]) =>
+        city ? { city, catalog: await mockCatalog.getCityCatalog(city.id) } : null,
+      )
       .then(
         (data) => {
-          if (active) setCatalog(data);
+          if (active) setData(data);
         },
         () => {
-          if (active) setCatalog(null);
+          if (active) setData(null);
         },
       );
 
@@ -25,5 +30,10 @@ export function useLaunchCatalog() {
     };
   }, []);
 
-  return catalog;
+  return data;
+}
+
+export function useLaunchCatalog() {
+  const data = useLaunchCatalogData();
+  return data ? data.catalog : data;
 }

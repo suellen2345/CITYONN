@@ -8,9 +8,9 @@ import { tokens } from '@/theme';
 
 import { ScreenHeader } from './screen-header';
 
-type CatalogScreenProps = { title: string; children: ReactNode; standalone?: boolean };
+type CatalogScreenProps = { title: string; children: ReactNode };
 
-export function CatalogScreen({ title, children, standalone }: CatalogScreenProps) {
+export function CatalogScreen({ title, children }: CatalogScreenProps) {
   const router = useRouter();
   const focused = useIsFocused();
 
@@ -26,7 +26,7 @@ export function CatalogScreen({ title, children, standalone }: CatalogScreenProp
     <SafeAreaView
       aria-hidden={!focused}
       importantForAccessibility={focused ? 'auto' : 'no-hide-descendants'}
-      edges={standalone ? ['top', 'left', 'right', 'bottom'] : ['top', 'left', 'right']}
+      edges={['top', 'left', 'right']}
       style={styles.screen}
     >
       <ScrollView contentContainerStyle={styles.content}>
