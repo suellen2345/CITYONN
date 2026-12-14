@@ -9,6 +9,7 @@ type CategoryGridProps = {
   onCategoryPress?: (category: Category) => void;
   renderIcon?: (category: Category) => ReactNode;
   columns?: 2 | 4;
+  featuredId?: Category['id'];
 };
 
 export function CategoryGrid({
@@ -16,6 +17,7 @@ export function CategoryGrid({
   onCategoryPress,
   renderIcon,
   columns = 4,
+  featuredId,
 }: CategoryGridProps) {
   const Tile = onCategoryPress ? Pressable : View;
 
@@ -27,7 +29,11 @@ export function CategoryGrid({
           accessibilityRole={onCategoryPress ? 'button' : undefined}
           accessibilityLabel={onCategoryPress ? category.name : undefined}
           onPress={onCategoryPress ? () => onCategoryPress(category) : undefined}
-          style={[styles.tile, columns === 2 ? styles.half : styles.quarter]}
+          style={[
+            styles.tile,
+            columns === 2 ? styles.half : styles.quarter,
+            category.id === featuredId && styles.featured,
+          ]}
         >
           {renderIcon?.(category)}
           <Text style={styles.label}>{category.name}</Text>
@@ -51,5 +57,12 @@ const styles = StyleSheet.create({
   },
   half: { flexBasis: '45%' },
   quarter: { flexBasis: '22%' },
-  label: { ...tokens.typography.caption, color: tokens.colors.text, textAlign: 'center' },
+  featured: { flexBasis: '100%', flexDirection: 'row', gap: tokens.spacing.sm },
+  label: {
+    ...tokens.typography.caption,
+    color: tokens.colors.text,
+    flexShrink: 1,
+    maxWidth: '100%',
+    textAlign: 'center',
+  },
 });

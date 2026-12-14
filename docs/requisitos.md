@@ -133,8 +133,9 @@ Barra inferior: **Início, Pesquisar, Ofertas, Localização, Mais**
 2. **Home (Início)** — topo com logo, "Passos - MG", avatar "V"; botões
    Entrar/Cadastrar-se apenas visuais; banner "Compare preços e economize!"
    - "Encontre o menor preço perto de você."; busca "O que você deseja
-     procurar?" filtrando as ofertas do mock; grade com Em Alta primeiro,
-     seguido das 12 categorias, cada uma com sua própria página;
+     procurar?" filtrando as ofertas do mock; grade com Em Alta na primeira
+     linha, ocupando as quatro colunas, seguido das 12 categorias em três
+     linhas de quatro, cada categoria com sua própria página;
      "Ofertas do Dia": Pizza R$ 29,90, Hambúrguer R$ 19,90,
      Refrigerante R$ 6,99.
 3. **Ofertas e Cupons (Ofertas)** — abas Ofertas/Cupons funcionais; banner

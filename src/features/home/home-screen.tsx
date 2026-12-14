@@ -138,6 +138,7 @@ export function HomeScreen() {
             <SectionTitle title="Categorias" />
             <CategoryGrid
               categories={[TRENDING_TILE, ...catalog.categories]}
+              featuredId={TRENDING_TILE.id}
               onCategoryPress={({ id }) => openCategory(id)}
               renderIcon={(category) => (
                 <Text aria-hidden style={styles.categoryIcon}>
