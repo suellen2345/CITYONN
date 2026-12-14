@@ -131,10 +131,10 @@ Barra inferior: **Início, Pesquisar, Ofertas, Localização, Mais**
    lugar!", "Compre • Compare • Economize", botão "Entrar no app" → Home.
 2. **Home (Início)** — topo com logo, "Passos - MG", avatar "V"; botões
    Entrar/Cadastrar-se apenas visuais; banner "Compare preços e economize!"
-   + "Encontre o menor preço perto de você."; busca "O que você deseja
-   procurar?" filtrando as ofertas do mock; grade das 12 categorias (toque
-   → Em Alta); "Ofertas do Dia": Pizza R$ 29,90, Hambúrguer R$ 19,90,
-   Refrigerante R$ 6,99.
+   - "Encontre o menor preço perto de você."; busca "O que você deseja
+     procurar?" filtrando as ofertas do mock; grade das 12 categorias (toque
+     → Em Alta); "Ofertas do Dia": Pizza R$ 29,90, Hambúrguer R$ 19,90,
+     Refrigerante R$ 6,99.
 3. **Ofertas e Cupons (Ofertas)** — abas Ofertas/Cupons funcionais; banner
    "OFERTAS IMPERDÍVEIS" + "Até 70% OFF"; Pizza Grande R$ 22,90 (-50%),
    Hambúrguer R$ 24,90 (-40%), Smart TV 55" R$ 1.999 (-45%); card "Cupons de
@@ -150,10 +150,10 @@ Barra inferior: **Início, Pesquisar, Ofertas, Localização, Mais**
    Moda, Eletrônicos, Móveis; "Ofertas em Alta": Shampoo R$ 14,90 e banner
    "Bar, Restaurante e Lanchonete — Pega já o seu!".
 6. **Beleza** — abas Profissionais/Empresas visuais; banner "Cuide de você!"
-   + "Beleza e bem-estar em um só lugar." + "Ver ofertas →"; Salão Bella
-   Style R$ 50,00 (4.8), Espaço da Beleza R$ 60,00 (4.7), Studio Estética
-   R$ 70,00 (4.9), com estrela amarela; banner roxo "Eventos — Shows,
-   Festas e Muito Mais!".
+   - "Beleza e bem-estar em um só lugar." + "Ver ofertas →"; Salão Bella
+     Style R$ 50,00 (4.8), Espaço da Beleza R$ 60,00 (4.7), Studio Estética
+     R$ 70,00 (4.9), com estrela amarela; banner roxo "Eventos — Shows,
+     Festas e Muito Mais!".
 7. **Minha Localização (Localização)** — mapa falso desenhado com Views
    (grade de ruas, pins vermelhos, círculo azul), sem API de mapa; card
    "Passos - MG / Você está aqui!"; evento Dourada FG, "Dia 05 de Dezembro",
