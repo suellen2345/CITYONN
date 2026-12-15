@@ -102,10 +102,6 @@ Back-end, banco de dados, servidores locais e qualquer arquivo de configuração
 
 ## Produto e design
 
-Os requisitos do produto (escopo da 1ª etapa, regras, as 8 telas,
-identidade visual e dados mockados) estão em `docs/requisitos.md`, e a
-imagem de referência em `docs/design-8-telas.jpg`. Leia os dois antes de
-criar ou alterar qualquer tela. Em conflito entre a imagem e os
-requisitos, os requisitos vencem — em especial, itens de compra que
-aparecem na imagem (carrinho, carteira, pedidos, cashback, premium)
-estão fora do escopo e não devem ser implementados.
+Os requisitos do produto est?o em `docs/requisitos.md` e a imagem de refer?ncia em `docs/design-8-telas.jpg`. Leia os dois antes de criar ou alterar qualquer tela. Em conflito entre a imagem e os requisitos, os requisitos vencem. Os requisitos descrevem o escopo **atual**, n?o um teto. Tela, fluxo ou integra??o novos s?o permitidos quando a tarefa pedir explicitamente; nesse caso, atualize `docs/requisitos.md` na mesma tarefa, registrando o que entrou, antes ou junto do c?digo. Item listado como fora do escopo ou futuro s? entra se a tarefa disser explicitamente que ele mudou de se??o.
+
+Continuam valendo sempre: nenhum fluxo de compra dentro do app (carrinho, checkout, pedidos, carteira, cashback, premium), nenhum dado real inventado (empresa, pre?o ou avalia??o de exemplo ? seed fict?cio e deve estar registrado como seed nos requisitos), e nenhuma tela nova sem atualizar os requisitos.

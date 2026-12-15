@@ -7,6 +7,15 @@
 > documento, **este documento vence**. O que estiver em "Fora do escopo" ou
 > "Futuro" não deve ser implementado, mesmo que apareça na imagem.
 
+## Como este documento evolui
+
+Este documento ? a fonte de verdade do produto e descreve o escopo atual, n?o um limite permanente. Ele evolui junto com o app:
+
+- Funcionalidade nova pedida explicitamente numa tarefa entra aqui na mesma tarefa, na se??o correspondente, antes ou junto do c?digo.
+- Item de "Fora do escopo" ou "Futuro" s? sai dessas se??es por decis?o expl?cita registrada aqui, com a data.
+- Dados de exemplo s?o seed fict?cio, registrados como seed; nunca s?o apresentados como dado real.
+- O que j? foi implementado ? marcado como tal; o que ? regra de uma fase (ex.: somente mock) vale at? a tarefa que iniciar a fase seguinte atualizar esta se??o.
+
 ## 1. Visão
 
 CITYONN — "Tudo em um só lugar": aplicativo de **divulgação de ofertas e
@@ -96,17 +105,14 @@ de suporte. Suporte é por WhatsApp (botão/link).
 - Conteúdo inicial de desenvolvimento/teste é fictício (seed/mock);
   conteúdo real entra pelo cadastro dos lojistas e do admin.
 
-## 7. Front-end — base visual (fase atual)
+## 7. Front-end ? telas e comportamento
 
 Stack: React Native + Expo + TypeScript, conforme `frontend/AGENTS.md`.
-Nesta fase: somente dados mockados, sem back-end, sem autenticação real e
-sem chamada de rede. A camada de dados usa os tipos da seção 6 e interface
-pronta para trocar pela API depois sem alterar as telas.
+Estado atual: dados mockados (seed). A troca pela API acontece na etapa de integra??o, sem alterar as telas.
 
 ### Regras de conteúdo
 
-- Usar os dados mockados abaixo nas telas principais. As páginas de categoria
-  usam o seed do apêndice e reutilizam anúncios e eventos já existentes no mock.
+- Usar somente dados registrados neste documento ou no seed; dado de exemplo novo entra primeiro como seed registrado.
 - Sem dado, mostrar estado vazio ("Nenhuma oferta no momento.").
 - As fotos ilustrativas de produtos, categorias e eventos são empacotadas
   com o app, sem carregamento externo. Nas grades de categorias, use ícones.
@@ -135,7 +141,7 @@ fica nas telas abertas pela grade, como Em Alta e as páginas de categoria.
 1. **Splash** — logo CITYONN (CITY branco, ONN vermelho), "Tudo em um só
    lugar!", "Compre • Compare • Economize", botão "Entrar no app" → Home.
 2. **Home (Início)** — topo com logo, "Passos - MG", avatar "V"; botões
-   Entrar/Cadastrar-se apenas visuais; banner "Compare preços e economize!"
+   Entrar/Cadastrar-se apenas visuais, com rotas pendentes; banner "Compare preços e economize!"
    - "Encontre o menor preço perto de você."; busca "O que você deseja
      procurar?" filtrando as ofertas do mock; grade com Em Alta na primeira
      linha, ocupando as quatro colunas, seguido das 12 categorias em três
