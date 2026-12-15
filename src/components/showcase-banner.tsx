@@ -9,6 +9,7 @@ import { CatalogPhoto } from './catalog-photo';
 type ShowcaseBannerProps = {
   title: string;
   description: string;
+  editorial?: boolean;
   icon?: AppIconName;
   photo?: ImageSourcePropType;
   tone?: 'brand' | 'events' | 'advertise';
@@ -20,6 +21,7 @@ type ShowcaseBannerProps = {
 export function ShowcaseBanner({
   title,
   description,
+  editorial = false,
   icon,
   photo,
   tone = 'brand',
@@ -31,6 +33,7 @@ export function ShowcaseBanner({
     <View
       style={[
         styles.banner,
+        editorial && styles.editorial,
         tone === 'events' && styles.events,
         tone === 'advertise' && styles.advertise,
       ]}
@@ -38,11 +41,21 @@ export function ShowcaseBanner({
       <View style={styles.copy}>
         <Text
           accessibilityRole="header"
-          style={[styles.title, tone === 'advertise' && styles.onAdvertise]}
+          style={[
+            styles.title,
+            editorial && styles.editorialTitle,
+            tone === 'advertise' && styles.onAdvertise,
+          ]}
         >
           {title}
         </Text>
-        <Text style={[styles.description, tone === 'advertise' && styles.onAdvertise]}>
+        <Text
+          style={[
+            styles.description,
+            editorial && styles.editorialDescription,
+            tone === 'advertise' && styles.onAdvertise,
+          ]}
+        >
           {description}
         </Text>
         {actionLabel && onAction && (
@@ -76,6 +89,14 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.brand,
     backgroundImage: tokens.gradients.brand,
   },
+  editorial: {
+    backgroundColor: tokens.colors.surface,
+    backgroundImage: tokens.gradients.editorialBanner,
+    borderColor: tokens.colors.border,
+    borderWidth: 1,
+  },
+  editorialTitle: { fontSize: 20, fontWeight: '800', textTransform: 'uppercase' },
+  editorialDescription: { color: tokens.colors.textSecondary },
   events: { backgroundColor: tokens.colors.events, backgroundImage: tokens.gradients.events },
   advertise: { backgroundColor: tokens.colors.coupon, backgroundImage: tokens.gradients.advertise },
   onAdvertise: { color: tokens.colors.background },

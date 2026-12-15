@@ -34,6 +34,7 @@ const colors = {
 export const tokens = {
   colors,
   gradients: {
+    editorialBanner: `linear-gradient(115deg, ${colors.surface}, ${colors.surface} 45%, #52171D)`,
     brand: `linear-gradient(135deg, ${colors.brand}, ${colors.brandHighlight})`,
     media: `linear-gradient(135deg, ${colors.surface}, ${colors.background})`,
     events: `linear-gradient(135deg, ${colors.events}, ${colors.eventsHighlight})`,

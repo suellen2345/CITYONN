@@ -2,12 +2,21 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { tokens } from '@/theme';
 
-export function BrandLogo({ large = false }: { large?: boolean }) {
+export function BrandLogo({
+  large = false,
+  editorial = false,
+}: {
+  large?: boolean;
+  editorial?: boolean;
+}) {
   return (
     <View style={styles.row}>
-      {!large && <BrandMark />}
-      <Text accessibilityRole="header" style={[styles.wordmark, large && styles.large]}>
-        CITY<Text style={styles.accent}>ONN</Text>
+      {!large && !editorial && <BrandMark />}
+      <Text
+        accessibilityRole="header"
+        style={[styles.wordmark, large && styles.large, editorial && styles.editorial]}
+      >
+        CITY<Text style={!editorial && styles.accent}>ONN</Text>
       </Text>
     </View>
   );
@@ -28,6 +37,7 @@ const styles = StyleSheet.create({
   row: { alignItems: 'center', flexDirection: 'row', gap: tokens.spacing.sm },
   wordmark: { ...tokens.typography.heading, fontWeight: '800', color: tokens.colors.text },
   large: { ...tokens.typography.display, textAlign: 'center' },
+  editorial: { fontSize: 28, fontStyle: 'italic', color: tokens.colors.primary },
   accent: { color: tokens.colors.brandHighlight },
   markFrame: { alignItems: 'center', justifyContent: 'center' },
   markPin: {

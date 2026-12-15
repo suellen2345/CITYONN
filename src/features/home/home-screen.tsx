@@ -1,14 +1,15 @@
 import { Link, useRouter } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandLogo } from '@/components/brand-logo';
-import { AppIcon, categoryIconName } from '@/components/app-icon';
+import { CatalogAction } from '@/components/catalog-action';
 import { CategoryGrid } from '@/components/category-grid';
 import { OfferCard } from '@/components/offer-card';
 import { ScreenHeader } from '@/components/screen-header';
+import { SearchField } from '@/components/search-field';
 import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
 import { OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
@@ -53,9 +54,10 @@ export function HomeScreen() {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          title={<BrandLogo />}
+          title={<BrandLogo editorial />}
           subtitle={cityLabel}
           style={styles.header}
           accessory={
@@ -67,59 +69,58 @@ export function HomeScreen() {
 
         <View style={styles.accountActions}>
           <Link href="/entrar" push asChild>
-            <Pressable
+            <CatalogAction
+              label="Entrar"
               accessibilityRole="link"
-              style={StyleSheet.flatten([styles.accountAction, styles.signIn])}
-            >
-              <Text style={styles.actionLabel}>Entrar</Text>
-            </Pressable>
+              tone="secondary"
+              style={styles.accountAction}
+            />
           </Link>
           <Link href="/cadastro-de-empresa" push asChild>
-            <Pressable accessibilityRole="link" style={styles.accountAction}>
-              <Text style={styles.actionLabel}>Cadastrar-se</Text>
-            </Pressable>
+            <CatalogAction
+              label="Cadastrar-se"
+              accessibilityRole="link"
+              style={styles.accountAction}
+            />
           </Link>
         </View>
 
         <ShowcaseBanner
+          editorial
           title="Compare preços e economize!"
           description="Encontre o menor preço perto de você."
           photo={SHOWCASE_PHOTOS.supermarket}
         />
 
-        <View style={styles.search}>
-          <AppIcon name="search" size={20} color={tokens.colors.background} />
-          <TextInput
-            accessibilityLabel={SEARCH_LABEL}
-            accessibilityRole="searchbox"
-            autoCapitalize="none"
-            autoCorrect={false}
-            inputMode="search"
-            returnKeyType="search"
-            placeholder={SEARCH_LABEL}
-            placeholderTextColor={tokens.colors.surface}
-            value={query}
-            onChangeText={setQuery}
-            style={styles.searchInput}
-          />
-        </View>
+        <SearchField
+          accessibilityLabel={SEARCH_LABEL}
+          autoCapitalize="none"
+          autoCorrect={false}
+          inputMode="search"
+          returnKeyType="search"
+          placeholder={SEARCH_LABEL}
+          value={query}
+          onChangeText={setQuery}
+        />
 
         <View style={styles.section}>
-          <SectionTitle title="Categorias" />
+          <SectionTitle title="Categorias" compact />
           <CategoryGrid
             categories={[TRENDING_TILE, ...catalog.categories]}
             featuredId={TRENDING_TILE.id}
             onCategoryPress={({ id }) => openCategory(id)}
-            renderIcon={(category) => (
-              <AppIcon name={categoryIconName(category.id)} color={tokens.colors.brandHighlight} />
-            )}
           />
         </View>
 
         <View style={styles.section}>
-          <SectionTitle title="Ofertas do Dia" />
+          <SectionTitle title="Ofertas do Dia" compact />
           {offers.length > 0 ? (
-            <View style={styles.offers}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.offers}
+              keyboardShouldPersistTaps="handled"
+            >
               {offers.map((offer) => (
                 <View key={offer.id} style={styles.offer}>
                   <OfferCard
@@ -130,7 +131,7 @@ export function HomeScreen() {
                   />
                 </View>
               ))}
-            </View>
+            </ScrollView>
           ) : (
             <Text accessibilityLiveRegion="polite" style={styles.empty}>
               Nenhuma oferta no momento.
@@ -148,9 +149,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: '100%',
     maxWidth: tokens.sizes.contentWidth,
-    paddingHorizontal: tokens.spacing.lg,
-    paddingBottom: tokens.spacing.xl,
-    gap: tokens.spacing.md,
+    paddingHorizontal: tokens.spacing.screenPadding,
+    paddingBottom: tokens.spacing.sectionGap,
+    gap: tokens.spacing.sectionGap,
   },
   header: { paddingHorizontal: 0, paddingBottom: 0 },
   avatar: {
@@ -159,38 +160,15 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.pill,
     backgroundColor: tokens.colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: tokens.colors.textMuted,
+    borderColor: tokens.colors.border,
     justifyContent: 'center',
     alignItems: 'center',
   },
   accountActions: { flexDirection: 'row', gap: tokens.spacing.sm },
-  accountAction: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: tokens.spacing.sm,
-    minHeight: tokens.sizes.touchTarget,
-    borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.surface,
-  },
-  signIn: { backgroundColor: tokens.colors.brand, backgroundImage: tokens.gradients.brand },
-  actionLabel: { ...tokens.typography.emphasis, color: tokens.colors.text, textAlign: 'center' },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.spacing.sm,
-    paddingHorizontal: tokens.spacing.md,
-    backgroundColor: tokens.colors.text,
-    borderRadius: tokens.radii.pill,
-  },
-  searchInput: {
-    ...tokens.typography.body,
-    flex: 1,
-    minHeight: tokens.sizes.touchTarget,
-    color: tokens.colors.background,
-  },
+  accountAction: { flex: 1 },
+  actionLabel: { ...tokens.typography.emphasis, color: tokens.colors.textPrimary },
   section: { gap: tokens.spacing.sm },
-  offers: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
-  offer: { flex: 1, flexBasis: tokens.sizes.offerTile },
+  offers: { gap: tokens.spacing.sm },
+  offer: { width: 112 },
   empty: { ...tokens.typography.body, color: tokens.colors.textMuted },
 });

@@ -1,21 +1,27 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 
 import { tokens } from '@/theme';
 
 export function CatalogAction({
   label,
-  onPress,
+  style,
+  accessibilityRole = 'button',
   tone = 'brand',
-}: {
+  ...props
+}: PressableProps & {
   label: string;
-  onPress: () => void;
   tone?: 'brand' | 'yellow' | 'blue' | 'neutral' | 'secondary';
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.action, styles[tone], pressed && styles.pressed]}
+      {...props}
+      accessibilityRole={accessibilityRole}
+      style={(state) => [
+        styles.action,
+        styles[tone],
+        state.pressed && styles.pressed,
+        typeof style === 'function' ? style(state) : style,
+      ]}
     >
       <Text
         style={[
