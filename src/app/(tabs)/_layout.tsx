@@ -6,7 +6,7 @@ export default function TabLayout() {
   return (
     <Tabs
       backBehavior="none"
-      screenOptions={{ ...bottomBarOptions, headerShown: false, lazy: false }}
+      screenOptions={{ ...bottomBarOptions, headerShown: false }}
       tabBar={(props) => <BottomBar {...props} />}
     >
       <Tabs.Screen name="(inicio)" options={bottomBarItem('Início', 'home')} />

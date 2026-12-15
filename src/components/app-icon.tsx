@@ -1,4 +1,4 @@
-import type { ColorValue } from 'react-native';
+import { Platform, type ColorValue } from 'react-native';
 import Svg, { Circle, Ellipse, Line, Path, Polyline, Rect } from 'react-native-svg';
 
 export type AppIconName =
@@ -69,8 +69,9 @@ export function AppIcon({ name, size = 24, color = '#FFFFFF' }: AppIconProps) {
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...(Platform.OS === 'web'
+        ? { 'aria-hidden': true }
+        : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' })}
     >
       {name === 'sparkles' && (
         <>
