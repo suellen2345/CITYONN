@@ -105,9 +105,8 @@ pronta para trocar pela API depois sem alterar as telas.
 
 ### Regras de conteúdo
 
-- Usar somente os dados mockados abaixo nas telas principais. As páginas
-  próprias das categorias podem usar ofertas, estabelecimentos e avaliações
-  fictícios adicionais.
+- Usar os dados mockados abaixo nas telas principais. As páginas de categoria
+  usam o seed do apêndice e reutilizam anúncios e eventos já existentes no mock.
 - Sem dado, mostrar estado vazio ("Nenhuma oferta no momento.").
 - As fotos ilustrativas de produtos, categorias e eventos são empacotadas
   com o app, sem carregamento externo. Nas grades de categorias, use ícones.
@@ -119,7 +118,8 @@ pronta para trocar pela API depois sem alterar as telas.
 - Fundo `#0A0A0A`, cards `#1A1A1A`, cantos bem arredondados.
 - Vermelho em gradiente `#E10600` → `#FF2A1F` (botões, banners, destaques).
   Texto branco, secundário cinza claro.
-- Amarelo `#FFC400` só em cupom e no banner "Anuncie"; verde `#22C55E` só no
+- Amarelo `#FFC400` em cupom, no banner "Anuncie" e no botão "Ver ofertas"
+  dos banners de categoria; manter as estrelas amarelas da Beleza. Verde `#22C55E` só no
   selo "Mais barato"; azul `#2563EB` só em "Comparar" e "Ver todas as lojas".
 - Tema em um único lugar; componentes reutilizáveis (cabeçalho, barra
   inferior, grade de categorias, card de oferta, título de seção, linha de
@@ -168,11 +168,30 @@ Barra inferior: **Início, Pesquisar, Ofertas, Localização, Mais**
    Cupons de Desconto, Notificações, Ajuda e Suporte, Sobre o CITYONN.
    Itens apenas visuais nesta fase.
 
+### Template das categorias implementadas
+
+As 12 páginas de categoria estão implementadas com um único componente em
+três variantes. Todas usam o banner da categoria com "Ver ofertas →" em amarelo.
+
+- **Empresas** (Supermercados, Lojas, Farmácias, Restaurantes, Pet Shops,
+  Construção, Moda, Eletrônicos e Móveis): lista "Empresas em destaque" sem
+  abas. A seção "Ofertas" só aparece quando há anúncios mockados da categoria.
+- **Com autônomos** (Beleza e Serviços): abas Profissionais/Empresas com
+  estado visual. A lista mantém os preços dos anúncios de serviço existentes.
+  Somente Beleza mantém as avaliações com estrela e o banner roxo de Eventos.
+- **Eventos**: lista sem abas, com o mesmo card de evento da Minha Localização.
+
+Cards de empresa exibem iniciais, nome e "Passos - MG". Preço pertence ao
+anúncio, inclusive nas listas de serviços. Os cards da lista de Beleza
+preservam a apresentação aprovada dos anúncios com preço e nota.
+O card de empresa pode receber um callback com o ID da empresa e fica sem
+ação de toque nesta fase. Quando não há conteúdo, exibir "Nenhuma oferta no momento.".
+
 ### Interações permitidas (só estas)
 
 Trocar de tela pela barra inferior, voltar, abrir Em Alta pelo primeiro item
 da grade ou abrir a página própria de uma categoria,
-abas Ofertas/Cupons, chips do Em Alta (estado visual), busca da Home
+abas Ofertas/Cupons, abas Profissionais/Empresas e chips do Em Alta (estado visual), busca da Home
 filtrando o mock, "Entrar no app" da Splash. Qualquer outro botão é visual:
 sem ação, sem modal, sem tela nova.
 
@@ -201,11 +220,19 @@ suporte.
 
 ## 10. Critérios de aceite
 
-- [ ] Oito telas principais e uma página para cada uma das 12 categorias,
-      incluindo Beleza, com o mesmo modelo visual
+- [ ] Oito telas principais e 12 páginas de categoria com um template
+      compartilhado nas variantes Empresas, Com autônomos e Eventos
+- [ ] Abas Profissionais/Empresas apenas em Beleza e Serviços. Empresas em
+      destaque e seção de ofertas condicional nas categorias de empresas.
+      Eventos usa o card da Minha Localização
+- [ ] Cards de empresa com iniciais, nome e cidade, sem preço ou avaliação.
+      Preços de anúncios de serviço mantidos em Beleza e Serviços, com as
+      avaliações existentes apenas em Beleza. Toque sem navegação
+- [ ] Botão "Ver ofertas" amarelo nos banners de categoria. Banner roxo
+      preservado apenas em Beleza entre as páginas de categoria
 - [ ] Nenhum item da seção 2 implementado em lugar nenhum
-- [ ] Dados da seção 7 preservados nas telas principais, com dados fictícios
-      próprios nas demais páginas de categoria
+- [ ] Dados da seção 7 preservados nas telas principais. Categorias usam o seed
+      inventariado, sem inventar empresa, produto, preço ou avaliação
 - [ ] Barra inferior: Início, Pesquisar, Ofertas, Localização, Mais
 - [ ] Nenhuma chamada de rede, carregamento de imagem externa ou emoji nesta fase
 - [ ] Lojista cadastra empresa/anúncio/promoção e promoção vencida some
@@ -214,3 +241,27 @@ suporte.
 - [ ] Admin aprova/suspende empresa e ela aparece/some no app
 - [ ] Lojista não edita anúncio de outra loja
 - [ ] Validações do `frontend/AGENTS.md` executadas e relatadas
+
+## Apêndice — Seed de exemplo das categorias
+
+Dados fictícios de desenvolvimento, a serem substituídos pelo cadastro real
+de lojistas. O inventário registra os nomes que já existiam no mock das
+páginas de categoria.
+
+| Categoria     | Empresas no seed                                     |
+| ------------- | ---------------------------------------------------- |
+| Supermercados | Mercado Santa Clara, Supermercado do Vale            |
+| Lojas         | Vitrine das Utilidades, Loja Nova Estação            |
+| Serviços      | Conserto Rápido, Oficina do Bairro                   |
+| Farmácias     | Farmácia Jardim, Drogaria Boa Praça                  |
+| Restaurantes  | Restaurante Panelinha, Bistrô da Praça               |
+| Pet Shops     | Pet Quintal, Pata e Companhia                        |
+| Construção    | Casa da Obra, Depósito Prumo                         |
+| Moda          | Moda da Rua, Linha Urbana                            |
+| Eletrônicos   | Ponto Digital, Conecta Passos                        |
+| Móveis        | Madeira & Casa, Canto Móveis                         |
+| Beleza        | Salão Bella Style, Espaço da Beleza, Studio Estética |
+| Eventos       | Luz de Festa, Cenário Festivo                        |
+
+Luz de Festa e Cenário Festivo são fornecedores. O evento exibido na
+categoria é Dourada FG, já disponível na Minha Localização.
