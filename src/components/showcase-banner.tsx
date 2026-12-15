@@ -3,6 +3,7 @@ import { StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { tokens } from '@/theme';
 import { AppIcon, type AppIconName } from '@/components/app-icon';
 
+import { CatalogAction } from './catalog-action';
 import { CatalogPhoto } from './catalog-photo';
 
 type ShowcaseBannerProps = {
@@ -13,6 +14,7 @@ type ShowcaseBannerProps = {
   tone?: 'brand' | 'events' | 'advertise';
   actionLabel?: string;
   actionTone?: 'dark' | 'yellow';
+  onAction?: () => void;
 };
 
 export function ShowcaseBanner({
@@ -23,6 +25,7 @@ export function ShowcaseBanner({
   tone = 'brand',
   actionLabel,
   actionTone = 'dark',
+  onAction,
 }: ShowcaseBannerProps) {
   return (
     <View
@@ -42,10 +45,12 @@ export function ShowcaseBanner({
         <Text style={[styles.description, tone === 'advertise' && styles.onAdvertise]}>
           {description}
         </Text>
-        {actionLabel && (
-          <Text style={[styles.action, actionTone === 'yellow' && styles.yellowAction]}>
-            {actionLabel}
-          </Text>
+        {actionLabel && onAction && (
+          <CatalogAction
+            label={actionLabel}
+            tone={actionTone === 'yellow' ? 'yellow' : 'neutral'}
+            onPress={onAction}
+          />
         )}
       </View>
       {photo ? (
@@ -82,14 +87,4 @@ const styles = StyleSheet.create({
     height: tokens.sizes.offerTile,
     borderRadius: tokens.radii.card,
   },
-  action: {
-    ...tokens.typography.emphasis,
-    backgroundColor: tokens.colors.background,
-    color: tokens.colors.text,
-    borderRadius: tokens.radii.pill,
-    paddingHorizontal: tokens.spacing.md,
-    paddingVertical: tokens.spacing.sm,
-    marginTop: tokens.spacing.xs,
-  },
-  yellowAction: { backgroundColor: tokens.colors.coupon, color: tokens.colors.background },
 });

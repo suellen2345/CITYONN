@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { tokens } from '@/theme';
@@ -7,10 +6,17 @@ type VisualSelectorProps = {
   options: readonly [string, ...string[]];
   label: string;
   variant: 'chips' | 'tabs';
+  selection: string;
+  onSelect: (option: string) => void;
 };
 
-export function VisualSelector({ options, label, variant }: VisualSelectorProps) {
-  const [selection, setSelection] = useState(options[0]);
+export function VisualSelector({
+  options,
+  label,
+  variant,
+  selection,
+  onSelect,
+}: VisualSelectorProps) {
   const tabs = variant === 'tabs';
 
   return (
@@ -28,7 +34,7 @@ export function VisualSelector({ options, label, variant }: VisualSelectorProps)
             accessibilityRole={tabs ? 'tab' : 'button'}
             aria-selected={tabs ? selected : undefined}
             aria-pressed={tabs ? undefined : selected}
-            onPress={() => setSelection(option)}
+            onPress={() => onSelect(option)}
             style={[styles.option, tabs && styles.tab, selected && styles.selected]}
           >
             <Text style={[styles.label, selected && styles.selectedLabel]}>{option}</Text>

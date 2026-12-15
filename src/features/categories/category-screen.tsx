@@ -1,3 +1,5 @@
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
@@ -7,13 +9,16 @@ import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
 import { VisualSelector } from '@/components/visual-selector';
 import { CATEGORY_PHOTOS, OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
-import { launchCatalogData } from '@/services/catalog/mock-catalog';
+import { useCatalogCity } from '@/features/location/catalog-city';
 import { tokens } from '@/theme';
 
+import { categoryOffers } from './category-offers';
 import { CompanyCard } from './company-card';
 
 export function CategoryScreen({ slug }: { slug: string }) {
-  const { city, catalog } = launchCatalogData;
+  const router = useRouter();
+  const [selection, setSelection] = useState('Empresas');
+  const { city, catalog } = useCatalogCity();
   const page = catalog.categoryPages.find((entry) => entry.slug === slug);
 
   if (!page) {
@@ -26,15 +31,17 @@ export function CategoryScreen({ slug }: { slug: string }) {
 
   const { category, banner } = page;
   const cityLabel = `${city.name} - ${city.state}`;
-  const offers =
-    page.variant === 'companies' && page.offerIds
-      ? [
-          ...catalog.dailyOffers,
-          ...catalog.promotionalOffers,
-          ...catalog.priceHighlights,
-          ...catalog.trendingOffers,
-        ].filter(({ id }) => page.offerIds?.includes(id))
+  const offers = categoryOffers(catalog, page);
+  const services =
+    page.variant === 'services'
+      ? page.services.filter(
+          (entry) => entry.kind === (selection === 'Empresas' ? 'company' : 'professional'),
+        )
       : [];
+
+  function openCompany(id: string) {
+    router.push({ pathname: '/estabelecimentos/[id]', params: { id } });
+  }
 
   return (
     <CatalogScreen title={category.name} showBack>
@@ -44,6 +51,8 @@ export function CategoryScreen({ slug }: { slug: string }) {
           label={category.name}
           options={['Profissionais', 'Empresas']}
           variant="tabs"
+          selection={selection}
+          onSelect={setSelection}
         />
       )}
       <ShowcaseBanner
@@ -51,6 +60,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
         description={banner.description}
         actionLabel="Ver ofertas →"
         actionTone="yellow"
+        onAction={() => router.push({ pathname: '/ofertas-da-categoria/[slug]', params: { slug } })}
         icon={banner.icon}
         photo={CATEGORY_PHOTOS[category.id]}
       />
@@ -59,7 +69,12 @@ export function CategoryScreen({ slug }: { slug: string }) {
           <SectionTitle title="Empresas em destaque" />
           {page.companies.length > 0 ? (
             page.companies.map((company) => (
-              <CompanyCard key={company.id} company={company} cityLabel={cityLabel} />
+              <CompanyCard
+                key={company.id}
+                company={company}
+                cityLabel={cityLabel}
+                onPress={openCompany}
+              />
             ))
           ) : (
             <CatalogEmpty />
@@ -82,14 +97,21 @@ export function CategoryScreen({ slug }: { slug: string }) {
       )}
       {page.variant === 'services' && (
         <View style={styles.list}>
-          <SectionTitle title={page.sectionTitle ?? 'Empresas em destaque'} />
-          {page.services.length > 0 ? (
-            page.services.map((entry) => (
+          <SectionTitle
+            title={
+              selection === 'Profissionais'
+                ? 'Profissionais em destaque'
+                : (page.sectionTitle ?? 'Empresas em destaque')
+            }
+          />
+          {services.length > 0 ? (
+            services.map((entry) => (
               <CompanyCard
                 key={entry.id}
                 company={entry}
                 cityLabel={category.id === 'beauty' ? undefined : cityLabel}
                 service={entry.service}
+                onPress={openCompany}
               />
             ))
           ) : (
@@ -101,7 +123,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
         <View style={styles.list}>
           <SectionTitle title="Eventos" />
           {catalog.events.length > 0 ? (
-            catalog.events.map((event) => <EventCard key={event.name} event={event} />)
+            catalog.events.map((event) => <EventCard key={event.id} event={event} />)
           ) : (
             <CatalogEmpty />
           )}
@@ -114,6 +136,10 @@ export function CategoryScreen({ slug }: { slug: string }) {
           icon="sparkles"
           photo={SHOWCASE_PHOTOS.concert}
           tone="events"
+          actionLabel="Ver eventos"
+          onAction={() =>
+            router.push({ pathname: '/categorias/[slug]', params: { slug: 'eventos' } })
+          }
         />
       )}
     </CatalogScreen>

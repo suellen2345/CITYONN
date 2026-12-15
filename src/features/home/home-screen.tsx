@@ -1,7 +1,7 @@
-import { useRouter } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandLogo } from '@/components/brand-logo';
@@ -12,7 +12,8 @@ import { ScreenHeader } from '@/components/screen-header';
 import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
 import { OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
-import { launchCatalogData } from '@/services/catalog/mock-catalog';
+import { useCatalogCity } from '@/features/location/catalog-city';
+import { categoryDestination } from '@/features/categories/category-destination';
 import { tokens } from '@/theme';
 
 const SEARCH_LABEL = 'O que você deseja procurar?';
@@ -26,7 +27,7 @@ export function HomeScreen() {
   const router = useRouter();
   const focused = useIsFocused();
   const [query, setQuery] = useState('');
-  const { city, catalog } = launchCatalogData;
+  const { city, catalog } = useCatalogCity();
   const cityLabel = `${city.name} - ${city.state}`;
   const term = searchKey(query);
   const offers = catalog.dailyOffers.filter((offer) => searchKey(offer.title).includes(term));
@@ -37,14 +38,8 @@ export function HomeScreen() {
       return;
     }
 
-    const page = catalog.categoryPages.find(({ category }) => category.id === id);
-    if (!page) return;
-
-    if (page.slug === 'beleza') {
-      router.navigate('/beleza');
-    } else {
-      router.navigate({ pathname: '/categorias/[slug]', params: { slug: page.slug } });
-    }
+    const destination = categoryDestination(catalog, id);
+    if (destination) router.navigate(destination);
   }
 
   return (
@@ -71,12 +66,16 @@ export function HomeScreen() {
         />
 
         <View style={styles.accountActions}>
-          <View style={[styles.accountAction, styles.signIn]}>
-            <Text style={styles.actionLabel}>Entrar</Text>
-          </View>
-          <View style={styles.accountAction}>
-            <Text style={styles.actionLabel}>Cadastrar-se</Text>
-          </View>
+          <Link href="/entrar" push asChild>
+            <Pressable accessibilityRole="link" style={[styles.accountAction, styles.signIn]}>
+              <Text style={styles.actionLabel}>Entrar</Text>
+            </Pressable>
+          </Link>
+          <Link href="/cadastro-de-empresa" push asChild>
+            <Pressable accessibilityRole="link" style={styles.accountAction}>
+              <Text style={styles.actionLabel}>Cadastrar-se</Text>
+            </Pressable>
+          </Link>
         </View>
 
         <ShowcaseBanner

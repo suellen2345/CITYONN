@@ -1,3 +1,5 @@
+import { useRouter } from 'expo-router';
+import { CatalogAction } from './catalog-action';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
@@ -7,6 +9,7 @@ import { tokens } from '@/theme';
 import { CatalogPhoto } from './catalog-photo';
 
 export function EventCard({ event }: { event: CatalogEvent }) {
+  const router = useRouter();
   return (
     <View style={styles.event}>
       <CatalogPhoto source={SHOWCASE_PHOTOS.concert} style={styles.eventImage} />
@@ -14,7 +17,10 @@ export function EventCard({ event }: { event: CatalogEvent }) {
         <Text style={styles.name}>{event.name}</Text>
         <Text style={styles.detail}>{event.dateLabel}</Text>
         <Text style={styles.detail}>{event.description}</Text>
-        <Text style={styles.detailsLabel}>Ver detalhes →</Text>
+        <CatalogAction
+          label="Ver detalhes"
+          onPress={() => router.push({ pathname: '/eventos/[id]', params: { id: event.id } })}
+        />
       </View>
     </View>
   );
@@ -38,13 +44,4 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.events,
   },
   detail: { ...tokens.typography.body, color: tokens.colors.textMuted },
-  detailsLabel: {
-    ...tokens.typography.caption,
-    color: tokens.colors.text,
-    backgroundColor: tokens.colors.brand,
-    backgroundImage: tokens.gradients.brand,
-    paddingVertical: tokens.spacing.sm,
-    paddingHorizontal: tokens.spacing.md,
-    borderRadius: tokens.radii.pill,
-  },
 });

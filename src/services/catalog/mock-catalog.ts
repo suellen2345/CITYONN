@@ -61,7 +61,14 @@ const PASSOS_CATALOG: CityCatalog = {
   ],
   trendingOffers: [{ id: 'shampoo', title: 'Shampoo', priceInCents: 1490 }],
   categoryPages: MOCK_CATEGORY_PAGES,
-  events: [{ name: 'Dourada FG', dateLabel: 'Dia 05 de Dezembro', description: 'Show ao vivo!' }],
+  events: [
+    {
+      id: 'dourada-fg',
+      name: 'Dourada FG',
+      dateLabel: 'Dia 05 de Dezembro',
+      description: 'Show ao vivo!',
+    },
+  ],
 };
 
 export const launchCatalogData = { city: PASSOS, catalog: PASSOS_CATALOG } as const;

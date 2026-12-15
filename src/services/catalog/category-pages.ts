@@ -40,8 +40,18 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
       icon: 'hammer',
     },
     services: [
-      { id: 'service-rapido', name: 'Conserto Rápido', service: { priceInCents: 6500 } },
-      { id: 'service-oficina', name: 'Oficina do Bairro', service: { priceInCents: 8900 } },
+      {
+        id: 'service-rapido',
+        kind: 'professional',
+        name: 'Conserto Rápido',
+        service: { priceInCents: 6500 },
+      },
+      {
+        id: 'service-oficina',
+        kind: 'company',
+        name: 'Oficina do Bairro',
+        service: { priceInCents: 8900 },
+      },
     ],
   },
   {
@@ -159,16 +169,19 @@ export const MOCK_CATEGORY_PAGES: readonly CategoryPage[] = [
     services: [
       {
         id: 'bella-style',
+        kind: 'company',
         name: 'Salão Bella Style',
         service: { priceInCents: 5000, rating: 4.8 },
       },
       {
         id: 'espaco-da-beleza',
+        kind: 'professional',
         name: 'Espaço da Beleza',
         service: { priceInCents: 6000, rating: 4.7 },
       },
       {
         id: 'studio-estetica',
+        kind: 'company',
         name: 'Studio Estética',
         service: { priceInCents: 7000, rating: 4.9 },
       },

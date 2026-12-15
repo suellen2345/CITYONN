@@ -1,20 +1,26 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useRouter, type Href } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CatalogScreen } from '@/components/catalog-screen';
 import { AppIcon, type AppIconName } from '@/components/app-icon';
-import { launchCatalogData } from '@/services/catalog/mock-catalog';
+import { useCatalogCity } from '@/features/location/catalog-city';
 import { tokens } from '@/theme';
 
-const MENU_ITEMS = [
-  { label: 'Anuncie sua empresa', icon: 'megaphone' },
-  { label: 'Cupons de Desconto', icon: 'ticket' },
+const MENU_ITEMS: readonly { label: string; icon: AppIconName; href?: Href }[] = [
+  { label: 'Anuncie sua empresa', icon: 'megaphone', href: '/cadastro-de-empresa' },
+  {
+    label: 'Cupons de Desconto',
+    icon: 'ticket',
+    href: { pathname: '/ofertas-e-cupons', params: { aba: 'cupons' } },
+  },
   { label: 'Notificações', icon: 'bell' },
-  { label: 'Ajuda e Suporte', icon: 'circle-help' },
-  { label: 'Sobre o CITYONN', icon: 'info' },
-] as const satisfies readonly { label: string; icon: AppIconName }[];
+  { label: 'Ajuda e Suporte', icon: 'circle-help', href: '/ajuda-e-suporte' },
+  { label: 'Sobre o CITYONN', icon: 'info', href: '/sobre' },
+];
 
 export function MoreScreen() {
-  const { city } = launchCatalogData;
+  const router = useRouter();
+  const { city } = useCatalogCity();
 
   return (
     <CatalogScreen title="Mais">
@@ -33,15 +39,40 @@ export function MoreScreen() {
       </View>
 
       <View style={styles.menu}>
-        {MENU_ITEMS.map(({ label, icon }) => (
-          <View key={label} style={styles.row}>
-            <View style={styles.badge} aria-hidden>
-              <AppIcon name={icon} size={20} color={tokens.colors.text} />
-            </View>
-            <Text style={styles.label}>{label}</Text>
-            <AppIcon name="chevron-right" size={18} color={tokens.colors.textMuted} />
-          </View>
-        ))}
+        {MENU_ITEMS.map(({ label, icon, href }) => {
+          const content = (
+            <>
+              <View style={styles.badge} aria-hidden>
+                <AppIcon name={icon} size={20} color={tokens.colors.text} />
+              </View>
+              <Text style={styles.label}>{label}</Text>
+              {href ? (
+                <AppIcon name="chevron-right" size={18} color={tokens.colors.textMuted} />
+              ) : (
+                <Text style={styles.unavailable}>Indisponível</Text>
+              )}
+            </>
+          );
+          if (!href)
+            return (
+              <View key={label} style={styles.row}>
+                {content}
+              </View>
+            );
+          return (
+            <Pressable
+              key={label}
+              accessibilityRole="link"
+              style={styles.row}
+              onPress={() => {
+                if (typeof href === 'string') router.push(href);
+                else router.navigate(href);
+              }}
+            >
+              {content}
+            </Pressable>
+          );
+        })}
       </View>
     </CatalogScreen>
   );
@@ -78,6 +109,7 @@ const styles = StyleSheet.create({
     padding: tokens.spacing.md,
     backgroundColor: tokens.colors.surface,
   },
+  unavailable: { ...tokens.typography.caption, color: tokens.colors.textMuted },
   badge: {
     width: tokens.sizes.brandMark,
     height: tokens.sizes.brandMark,

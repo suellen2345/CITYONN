@@ -12,10 +12,11 @@ export type OfferPreview = {
 export type CategoryCompany = Pick<Establishment, 'id' | 'name'>;
 
 export type CategoryService = CategoryCompany & {
+  kind: 'professional' | 'company';
   service: { priceInCents: number; rating?: number };
 };
 
-export type CatalogEvent = { name: string; dateLabel: string; description: string };
+export type CatalogEvent = { id: string; name: string; dateLabel: string; description: string };
 
 type CategoryPageBase = {
   category: Category;

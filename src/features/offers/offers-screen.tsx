@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+
+import { CatalogAction } from '@/components/catalog-action';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
@@ -7,14 +9,20 @@ import { CatalogPhoto } from '@/components/catalog-photo';
 import { OfferCard } from '@/components/offer-card';
 import { SectionTitle } from '@/components/section-title';
 import { OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
-import { launchCatalogData } from '@/services/catalog/mock-catalog';
+import { useCatalogCity } from '@/features/location/catalog-city';
 import { tokens } from '@/theme';
 
 const TABS = ['Ofertas', 'Cupons'] as const;
 
 export function OffersScreen() {
-  const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>('Ofertas');
-  const { catalog } = launchCatalogData;
+  const router = useRouter();
+  const { aba } = useLocalSearchParams<{ aba?: string | string[] }>();
+  const activeTab = aba === 'cupons' ? 'Cupons' : 'Ofertas';
+
+  function setActiveTab(tab: (typeof TABS)[number]) {
+    router.setParams({ aba: tab === 'Cupons' ? 'cupons' : 'ofertas' });
+  }
+  const { catalog } = useCatalogCity();
   const offers = catalog.promotionalOffers;
 
   return (
@@ -64,12 +72,16 @@ export function OffersScreen() {
           </View>
         </>
       )}
-      <CouponCard />
+      {activeTab === 'Ofertas' ? (
+        <CouponCard onPress={() => setActiveTab('Cupons')} />
+      ) : (
+        <CatalogEmpty message="Nenhum cupom disponível no momento." />
+      )}
     </CatalogScreen>
   );
 }
 
-function CouponCard() {
+function CouponCard({ onPress }: { onPress: () => void }) {
   return (
     <View style={styles.couponCard}>
       <View aria-hidden style={styles.ticket}>
@@ -78,7 +90,7 @@ function CouponCard() {
       <View style={styles.couponCopy}>
         <SectionTitle title="Cupons de Desconto" />
         <Text style={styles.couponDescription}>Use cupons e economize ainda mais!</Text>
-        <Text style={styles.couponLabel}>Ver cupons →</Text>
+        <CatalogAction label="Ver cupons" tone="yellow" onPress={onPress} />
       </View>
     </View>
   );
@@ -142,12 +154,4 @@ const styles = StyleSheet.create({
   },
   couponCopy: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.sm },
   couponDescription: { ...tokens.typography.body, color: tokens.colors.textMuted },
-  couponLabel: {
-    ...tokens.typography.emphasis,
-    color: tokens.colors.background,
-    backgroundColor: tokens.colors.coupon,
-    borderRadius: tokens.radii.pill,
-    paddingHorizontal: tokens.spacing.md,
-    paddingVertical: tokens.spacing.sm,
-  },
 });

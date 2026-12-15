@@ -26,10 +26,10 @@ export function CatalogScreen({ title, children, showBack = false }: CatalogScre
     <SafeAreaView
       aria-hidden={!focused}
       importantForAccessibility={focused ? 'auto' : 'no-hide-descendants'}
-      edges={['top', 'left', 'right']}
+      edges={showBack ? ['top', 'left', 'right', 'bottom'] : ['top', 'left', 'right']}
       style={styles.screen}
     >
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <ScreenHeader title={title} onBack={showBack ? goBack : undefined} style={styles.header} />
         {children}
       </ScrollView>
@@ -37,10 +37,10 @@ export function CatalogScreen({ title, children, showBack = false }: CatalogScre
   );
 }
 
-export function CatalogEmpty() {
+export function CatalogEmpty({ message = 'Nenhuma oferta no momento.' }: { message?: string }) {
   return (
     <Text style={styles.empty} accessibilityLiveRegion="polite">
-      Nenhuma oferta no momento.
+      {message}
     </Text>
   );
 }

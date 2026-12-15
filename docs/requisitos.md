@@ -275,3 +275,15 @@ páginas de categoria.
 
 Luz de Festa e Cenário Festivo são fornecedores. O evento exibido na
 categoria é Dourada FG, já disponível na Minha Localização.
+
+## 11. Navegação do protótipo (15/12/2026)
+
+Esta seção atualiza as interações e os critérios da seção 7 para a fase mockada.
+
+- Entrar abre o login demonstrativo de lojista. Cadastro e atalhos de divulgação abrem o mesmo formulário demonstrativo, com várias categorias e documento opcional. O resultado Pendente fica fora do catálogo.
+- Pesquisar permite escolher produto, comparar preços e expandir cotações. A busca no Início segue filtrando ofertas do dia.
+- Ver cupons e o atalho de Mais abrem Cupons em Ofertas, com estado vazio no seed atual. Os banners de categoria abrem as ofertas vinculadas a ela.
+- Em Alta filtra a grade e abre as categorias existentes. Beleza abre Eventos pelo banner. Cards de empresa, linhas de preço e cards de evento abrem detalhes por ID. Localização oferece escolha manual da cidade do seed.
+- Mais abre Ajuda e Sobre. Atendimento por WhatsApp depende de contato oficial. Notificações fica indisponível.
+- Seed: dourada-fg identifica o evento existente. Conserto Rápido e Espaço da Beleza são profissionais, e Oficina do Bairro, Salão Bella Style e Studio Estética são empresas fictícias para fins de filtro.
+- Autenticação real, painéis de gestão, novos municípios e os itens das seções 2 e 9 ficam fora desta entrega.
