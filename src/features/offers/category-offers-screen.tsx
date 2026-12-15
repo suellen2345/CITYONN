@@ -13,6 +13,7 @@ export function CategoryOffersScreen({ slug }: { slug: string }) {
     <CatalogScreen
       title={page ? 'Ofertas de ' + page.category.name : 'Ofertas da categoria'}
       showBack
+      editorial
     >
       {offers.length ? (
         offers.map((offer) => (

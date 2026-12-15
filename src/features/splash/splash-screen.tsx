@@ -1,27 +1,23 @@
 import { Link } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BrandLogo, BrandMark } from '@/components/brand-logo';
+import { CatalogAction } from '@/components/catalog-action';
+import { BrandLogo } from '@/components/brand-logo';
 import { tokens } from '@/theme';
 
 export function SplashScreen() {
   return (
     <SafeAreaView style={styles.screen}>
-      <View aria-hidden pointerEvents="none" style={[styles.ribbon, styles.topRibbon]} />
-      <View aria-hidden pointerEvents="none" style={[styles.ribbon, styles.bottomRibbon]} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.identity}>
-          <BrandMark large />
-          <BrandLogo large />
+          <BrandLogo large editorial />
           <Text style={styles.tagline}>Tudo em um só lugar!</Text>
         </View>
         <View style={styles.actions}>
           <Text style={styles.motto}>Compre • Compare • Economize</Text>
           <Link href="/home" replace asChild>
-            <Pressable accessibilityRole="link" style={styles.enter}>
-              <Text style={styles.enterLabel}>Entrar no app</Text>
-            </Pressable>
+            <CatalogAction label="Entrar no app" accessibilityRole="link" />
           </Link>
         </View>
       </ScrollView>
@@ -35,19 +31,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flexGrow: 1,
     justifyContent: 'space-between',
-    padding: tokens.spacing.xl,
+    padding: tokens.spacing.screenPadding,
     width: '100%',
     maxWidth: tokens.sizes.contentWidth,
   },
-  ribbon: {
-    position: 'absolute',
-    width: '125%',
-    height: '34%',
-    backgroundImage: tokens.gradients.brandFade,
-    borderRadius: tokens.radii.pill,
-  },
-  topRibbon: { top: '-18%', left: '-27%', transform: [{ rotate: '-24deg' }] },
-  bottomRibbon: { bottom: '-22%', right: '-25%', transform: [{ rotate: '156deg' }] },
   identity: {
     flexGrow: 1,
     justifyContent: 'center',
@@ -59,19 +46,8 @@ const styles = StyleSheet.create({
   actions: { gap: tokens.spacing.lg, alignItems: 'stretch', paddingBottom: tokens.spacing.lg },
   motto: {
     ...tokens.typography.body,
-    color: tokens.colors.text,
-    backgroundColor: tokens.colors.surface,
-    borderRadius: tokens.radii.pill,
+    color: tokens.colors.textSecondary,
     textAlign: 'center',
     padding: tokens.spacing.md,
   },
-  enter: {
-    backgroundColor: tokens.colors.brand,
-    backgroundImage: tokens.gradients.brand,
-    borderRadius: tokens.radii.pill,
-    justifyContent: 'center',
-    minHeight: tokens.sizes.touchTarget,
-    padding: tokens.spacing.md,
-  },
-  enterLabel: { ...tokens.typography.emphasis, color: tokens.colors.text, textAlign: 'center' },
 });

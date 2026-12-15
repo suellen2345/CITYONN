@@ -23,7 +23,7 @@ export function MoreScreen() {
   const { city } = useCatalogCity();
 
   return (
-    <CatalogScreen title="Mais">
+    <CatalogScreen title="Mais" editorial>
       <View style={styles.profile}>
         <View aria-hidden style={styles.avatar}>
           <Text aria-hidden style={styles.initial}>
@@ -39,11 +39,12 @@ export function MoreScreen() {
       </View>
 
       <View style={styles.menu}>
-        {MENU_ITEMS.map(({ label, icon, href }) => {
+        {MENU_ITEMS.map(({ label, icon, href }, index) => {
+          const row = [styles.row, index > 0 && styles.divider];
           const content = (
             <>
               <View style={styles.badge} aria-hidden>
-                <AppIcon name={icon} size={20} color={tokens.colors.text} />
+                <AppIcon name={icon} size={22} color={tokens.colors.primary} />
               </View>
               <Text style={styles.label}>{label}</Text>
               {href ? (
@@ -55,7 +56,7 @@ export function MoreScreen() {
           );
           if (!href)
             return (
-              <View key={label} style={styles.row}>
+              <View key={label} style={row}>
                 {content}
               </View>
             );
@@ -63,7 +64,7 @@ export function MoreScreen() {
             <Pressable
               key={label}
               accessibilityRole="link"
-              style={styles.row}
+              style={row}
               onPress={() => {
                 if (typeof href === 'string') router.push(href);
                 else router.navigate(href);
@@ -83,9 +84,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.spacing.md,
-    padding: tokens.spacing.lg,
-    borderRadius: tokens.radii.card,
-    backgroundColor: tokens.colors.surface,
+    paddingVertical: tokens.spacing.sm,
   },
   avatar: {
     width: tokens.sizes.bottomBar,
@@ -93,21 +92,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.brand,
-    backgroundImage: tokens.gradients.brand,
+    backgroundColor: tokens.colors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
   },
   profileCopy: { flex: 1, gap: tokens.spacing.xs },
   name: { ...tokens.typography.heading, color: tokens.colors.text },
-  initial: { ...tokens.typography.emphasis, color: tokens.colors.text },
+  initial: { ...tokens.typography.emphasis, color: tokens.colors.primaryBright },
   city: { ...tokens.typography.body, color: tokens.colors.textMuted },
-  menu: { gap: StyleSheet.hairlineWidth, borderRadius: tokens.radii.card, overflow: 'hidden' },
+  menu: {
+    backgroundColor: tokens.colors.surface,
+    borderRadius: tokens.radii.card,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+    overflow: 'hidden',
+  },
+  divider: { borderTopWidth: 1, borderTopColor: tokens.colors.border },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.spacing.md,
     minHeight: tokens.sizes.touchTarget,
-    padding: tokens.spacing.md,
-    backgroundColor: tokens.colors.surface,
+    padding: tokens.spacing.cardPadding,
   },
   unavailable: { ...tokens.typography.caption, color: tokens.colors.textMuted },
   badge: {
@@ -115,8 +121,6 @@ const styles = StyleSheet.create({
     height: tokens.sizes.brandMark,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: tokens.spacing.sm,
-    backgroundColor: tokens.colors.background,
   },
   label: { ...tokens.typography.emphasis, flex: 1, color: tokens.colors.text },
 });

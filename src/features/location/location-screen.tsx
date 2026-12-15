@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { CatalogAction } from '@/components/catalog-action';
 import { mockCatalog } from '@/services/catalog/mock-catalog';
 import type { City } from '@/types';
-import { BrandMark } from '@/components/brand-logo';
+import { AppIcon } from '@/components/app-icon';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { EventCard } from '@/components/event-card';
 import { SectionTitle } from '@/components/section-title';
@@ -23,11 +23,11 @@ export function LocationScreen() {
   const events = catalog.events;
 
   return (
-    <CatalogScreen title="Minha Localização">
+    <CatalogScreen title="Minha Localização" editorial>
       <View style={styles.location}>
         <IllustratedMap />
         <View style={styles.locationCard}>
-          <BrandMark />
+          <AppIcon name="map-pin" color={tokens.colors.primary} />
           <View style={styles.copy}>
             <Text style={styles.name}>
               {city.name} - {city.state}
@@ -39,7 +39,7 @@ export function LocationScreen() {
 
       {cities ? (
         <View style={styles.events}>
-          <SectionTitle title="Escolha uma cidade" />
+          <SectionTitle compact title="Escolha uma cidade" />
           {cities.map((option) => (
             <CatalogAction
               key={option.id}
@@ -56,7 +56,7 @@ export function LocationScreen() {
       ) : (
         <CatalogAction
           label="Escolher cidade"
-          tone="neutral"
+          tone="secondary"
           onPress={async () => {
             setCityError(false);
             setCities(await mockCatalog.listCities());
@@ -66,7 +66,7 @@ export function LocationScreen() {
       {cityError && <CatalogEmpty message="Cidade indisponível." />}
 
       <View style={styles.events}>
-        <SectionTitle title="Eventos" />
+        <SectionTitle compact title="Eventos" />
         {events.length > 0 ? (
           events.map((event) => <EventCard key={event.id} event={event} />)
         ) : (
@@ -75,6 +75,7 @@ export function LocationScreen() {
       </View>
 
       <ShowcaseBanner
+        editorial
         title="Anuncie no CITYONN"
         description="Divulgue sua empresa!"
         actionLabel="Anunciar Agora →"
@@ -94,10 +95,12 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.sm,
     borderRadius: tokens.radii.card,
     backgroundColor: tokens.colors.surface,
-    padding: tokens.spacing.md,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+    padding: tokens.spacing.cardPadding,
   },
   copy: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.xs },
   name: { ...tokens.typography.emphasis, color: tokens.colors.text },
-  here: { ...tokens.typography.emphasis, color: tokens.colors.brandHighlight },
+  here: { ...tokens.typography.body, color: tokens.colors.textSecondary },
   events: { gap: tokens.spacing.sm },
 });

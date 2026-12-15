@@ -32,7 +32,7 @@ export function ScreenHeader({
           <Text style={styles.title}>‹</Text>
         </Pressable>
       )}
-      <View style={styles.labels}>
+      <View style={[styles.labels, centered && onBack && styles.labelsWithBack]}>
         {typeof title === 'string' ? (
           <Text accessibilityRole="header" style={[styles.title, centered && styles.centered]}>
             {title}
@@ -61,6 +61,7 @@ const styles = StyleSheet.create({
     minWidth: tokens.sizes.touchTarget,
   },
   centered: { textAlign: 'center', fontSize: 17 },
+  labelsWithBack: { paddingRight: tokens.sizes.touchTarget + tokens.spacing.sm },
   labels: { flex: 1 },
   title: { ...tokens.typography.heading, color: tokens.colors.text },
   subtitle: { ...tokens.typography.caption, color: tokens.colors.textMuted },

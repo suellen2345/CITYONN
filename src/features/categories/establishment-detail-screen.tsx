@@ -20,13 +20,13 @@ export function EstablishmentDetailScreen({ id }: { id: string }) {
   const listings = catalog.listings.filter((entry) => entry.active && entry.establishmentId === id);
 
   return (
-    <CatalogScreen title={company?.name ?? 'Estabelecimento'} showBack>
+    <CatalogScreen title={company?.name ?? 'Estabelecimento'} showBack editorial>
       {company ? (
         <>
           <Text style={styles.city}>
             {city.name} - {city.state}
           </Text>
-          <SectionTitle title="Anúncios" />
+          <SectionTitle compact title="Anúncios" />
           {listings.map((listing) => (
             <OfferCard
               key={listing.id}

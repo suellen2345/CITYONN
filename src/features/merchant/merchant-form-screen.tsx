@@ -84,7 +84,11 @@ export function MerchantFormScreen({ register = false }: { register?: boolean })
   }
 
   return (
-    <CatalogScreen title={register ? 'Cadastro de empresa' : 'Entrar como lojista'} showBack>
+    <CatalogScreen
+      title={register ? 'Cadastro de empresa' : 'Entrar como lojista'}
+      showBack
+      editorial
+    >
       <Text style={styles.copy}>Demonstração para lojistas. Use dados fictícios.</Text>
       {!complete && (
         <>
@@ -94,7 +98,7 @@ export function MerchantFormScreen({ register = false }: { register?: boolean })
                 Cidade: {city.name} - {city.state}
               </Text>
               {COMPANY_FIELDS.map(({ key, label }) => field(key, label))}
-              <SectionTitle title="Categorias da empresa" />
+              <SectionTitle compact title="Categorias da empresa" />
               <View style={styles.categories}>
                 {catalog.categories.map(({ id, name }) => {
                   const checked = categories.includes(id);
@@ -148,7 +152,9 @@ const styles = StyleSheet.create({
     ...tokens.typography.body,
     color: tokens.colors.text,
     backgroundColor: tokens.colors.surface,
-    borderRadius: tokens.radii.card,
+    borderRadius: tokens.radii.field,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
     minHeight: tokens.sizes.touchTarget,
     paddingHorizontal: tokens.spacing.md,
   },
@@ -158,7 +164,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: tokens.spacing.md,
     borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: tokens.colors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
   },
-  checked: { backgroundColor: tokens.colors.brand },
+  checked: { backgroundColor: tokens.colors.primary, borderColor: tokens.colors.primary },
 });

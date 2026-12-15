@@ -14,7 +14,12 @@ export function BrandLogo({
       {!large && !editorial && <BrandMark />}
       <Text
         accessibilityRole="header"
-        style={[styles.wordmark, large && styles.large, editorial && styles.editorial]}
+        style={[
+          styles.wordmark,
+          large && styles.large,
+          editorial && styles.editorial,
+          large && editorial && styles.editorialLarge,
+        ]}
       >
         CITY<Text style={!editorial && styles.accent}>ONN</Text>
       </Text>
@@ -38,6 +43,7 @@ const styles = StyleSheet.create({
   wordmark: { ...tokens.typography.heading, fontWeight: '800', color: tokens.colors.text },
   large: { ...tokens.typography.display, textAlign: 'center' },
   editorial: { fontSize: 28, fontStyle: 'italic', color: tokens.colors.primary },
+  editorialLarge: { fontSize: tokens.typography.display.fontSize },
   accent: { color: tokens.colors.brandHighlight },
   markFrame: { alignItems: 'center', justifyContent: 'center' },
   markPin: {

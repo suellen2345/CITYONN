@@ -33,7 +33,7 @@ export function CompanyCard({ company, cityLabel, service, onPress }: CompanyCar
       <View style={styles.details}>
         <Text style={styles.name}>{company.name}</Text>
         {cityLabel && <Text style={styles.city}>{cityLabel}</Text>}
-        {service && <PriceText priceInCents={service.priceInCents} />}
+        {service && <PriceText priceInCents={service.priceInCents} tone="offer" />}
       </View>
       {ratingLabel && (
         <View accessibilityLabel={`Avaliação ${ratingLabel} de 5`} accessible style={styles.rating}>
@@ -63,9 +63,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: tokens.spacing.md,
-    padding: tokens.spacing.md,
+    padding: tokens.spacing.cardPadding,
     borderRadius: tokens.radii.card,
     backgroundColor: tokens.colors.surface,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
   },
   pressed: { backgroundColor: tokens.colors.background },
   avatar: {
@@ -74,10 +76,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.background,
-    backgroundImage: tokens.gradients.media,
+    backgroundColor: tokens.colors.surfaceElevated,
   },
-  initials: { ...tokens.typography.emphasis, color: tokens.colors.textMuted },
+  initials: { ...tokens.typography.emphasis, color: tokens.colors.primaryBright },
   details: { flexGrow: 1, flexShrink: 1 },
   name: { ...tokens.typography.body, color: tokens.colors.text },
   city: { ...tokens.typography.body, color: tokens.colors.textMuted },

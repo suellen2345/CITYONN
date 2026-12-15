@@ -19,6 +19,7 @@ export function EventCard({ event }: { event: CatalogEvent }) {
         <Text style={styles.detail}>{event.description}</Text>
         <CatalogAction
           label="Ver detalhes"
+          tone="text"
           onPress={() => router.push({ pathname: '/eventos/[id]', params: { id: event.id } })}
         />
       </View>
@@ -34,14 +35,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: tokens.spacing.md,
     backgroundColor: tokens.colors.surface,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
     borderRadius: tokens.radii.card,
-    padding: tokens.spacing.md,
+    padding: tokens.spacing.cardPadding,
   },
   eventImage: {
     width: tokens.sizes.brandMarkLarge,
     height: tokens.sizes.brandMarkLarge,
-    borderRadius: tokens.radii.card,
-    backgroundColor: tokens.colors.events,
+    borderRadius: tokens.radii.button,
+    backgroundColor: tokens.colors.surfaceElevated,
   },
   detail: { ...tokens.typography.body, color: tokens.colors.textMuted },
 });

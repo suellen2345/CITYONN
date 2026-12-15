@@ -23,7 +23,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
 
   if (!page) {
     return (
-      <CatalogScreen title="Categorias" showBack>
+      <CatalogScreen title="Categorias" showBack editorial>
         <CatalogEmpty />
       </CatalogScreen>
     );
@@ -44,7 +44,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
   }
 
   return (
-    <CatalogScreen title={category.name} showBack>
+    <CatalogScreen title={category.name} showBack editorial>
       {page.variant === 'services' && (
         <VisualSelector
           key={category.id}
@@ -56,6 +56,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
         />
       )}
       <ShowcaseBanner
+        editorial
         title={banner.title}
         description={banner.description}
         actionLabel="Ver ofertas →"
@@ -66,7 +67,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
       />
       {page.variant === 'companies' && (
         <View style={styles.list}>
-          <SectionTitle title="Empresas em destaque" />
+          <SectionTitle compact title="Empresas em destaque" />
           {page.companies.length > 0 ? (
             page.companies.map((company) => (
               <CompanyCard
@@ -83,7 +84,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
       )}
       {offers.length > 0 && (
         <View style={styles.list}>
-          <SectionTitle title="Ofertas" />
+          <SectionTitle compact title="Ofertas" />
           {offers.map(({ id, title, priceInCents, discountPercent }) => (
             <OfferCard
               key={id}
@@ -98,6 +99,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
       {page.variant === 'services' && (
         <View style={styles.list}>
           <SectionTitle
+            compact
             title={
               selection === 'Profissionais'
                 ? 'Profissionais em destaque'
@@ -121,7 +123,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
       )}
       {page.variant === 'events' && (
         <View style={styles.list}>
-          <SectionTitle title="Eventos" />
+          <SectionTitle compact title="Eventos" />
           {catalog.events.length > 0 ? (
             catalog.events.map((event) => <EventCard key={event.id} event={event} />)
           ) : (
@@ -131,6 +133,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
       )}
       {page.variant === 'services' && page.footer && (
         <ShowcaseBanner
+          editorial
           title={page.footer.title}
           description={page.footer.description}
           icon="sparkles"

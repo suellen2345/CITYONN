@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
-import { AppIcon, categoryIconName } from '@/components/app-icon';
 import { CategoryGrid } from '@/components/category-grid';
 import { OfferCard } from '@/components/offer-card';
 import { SectionTitle } from '@/components/section-title';
@@ -39,7 +38,7 @@ export function TrendingScreen() {
   const offers = catalog.trendingOffers;
 
   return (
-    <CatalogScreen title="Em Alta" showBack>
+    <CatalogScreen title="Em Alta" showBack editorial>
       <VisualSelector
         label="Categorias em alta"
         options={['Todos', 'Lojas', 'Serviços', 'Mais']}
@@ -55,15 +54,12 @@ export function TrendingScreen() {
             const destination = categoryDestination(catalog, id);
             if (destination) router.push(destination);
           }}
-          renderIcon={({ id }) => (
-            <AppIcon name={categoryIconName(id)} color={tokens.colors.brandHighlight} />
-          )}
         />
       ) : (
         <CatalogEmpty message="Nenhuma categoria neste filtro." />
       )}
       <View style={styles.section}>
-        <SectionTitle title="Ofertas em Alta" />
+        <SectionTitle compact title="Ofertas em Alta" />
         {offers.length > 0 ? (
           offers.map((offer) => (
             <OfferCard
@@ -78,6 +74,7 @@ export function TrendingScreen() {
         )}
       </View>
       <ShowcaseBanner
+        editorial
         title="Bar, Restaurante e Lanchonete"
         description="Pega já o seu!"
         photo={SHOWCASE_PHOTOS.restaurant}
