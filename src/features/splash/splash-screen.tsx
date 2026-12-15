@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandLogo, BrandMark } from '@/components/brand-logo';
@@ -18,16 +18,7 @@ export function SplashScreen() {
         </View>
         <View style={styles.actions}>
           <Text style={styles.motto}>Compre • Compare • Economize</Text>
-          <Link
-            href="/home"
-            replace
-            asChild
-            onPress={(event) => {
-              if (Platform.OS !== 'web') return;
-              event.preventDefault();
-              window.location.replace('/home');
-            }}
-          >
+          <Link href="/home" replace asChild>
             <Pressable accessibilityRole="link" style={styles.enter}>
               <Text style={styles.enterLabel}>Entrar no app</Text>
             </Pressable>

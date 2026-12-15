@@ -67,7 +67,10 @@ export function HomeScreen() {
 
         <View style={styles.accountActions}>
           <Link href="/entrar" push asChild>
-            <Pressable accessibilityRole="link" style={[styles.accountAction, styles.signIn]}>
+            <Pressable
+              accessibilityRole="link"
+              style={StyleSheet.flatten([styles.accountAction, styles.signIn])}
+            >
               <Text style={styles.actionLabel}>Entrar</Text>
             </Pressable>
           </Link>
