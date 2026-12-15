@@ -129,6 +129,8 @@ pronta para trocar pela API depois sem alterar as telas.
 
 Barra inferior: **Início, Pesquisar, Ofertas, Localização, Mais**
 (na imagem é Favoritos/Carteira — substituído de propósito).
+As telas principais da barra inferior não exibem botão de voltar. O botão
+fica nas telas abertas pela grade, como Em Alta e as páginas de categoria.
 
 1. **Splash** — logo CITYONN (CITY branco, ONN vermelho), "Tudo em um só
    lugar!", "Compre • Compare • Economize", botão "Entrar no app" → Home.
@@ -234,6 +236,8 @@ suporte.
 - [ ] Dados da seção 7 preservados nas telas principais. Categorias usam o seed
       inventariado, sem inventar empresa, produto, preço ou avaliação
 - [ ] Barra inferior: Início, Pesquisar, Ofertas, Localização, Mais
+- [ ] Troca entre as telas principais pela barra inferior, com botão de
+      voltar em Em Alta e nas páginas de categoria
 - [ ] Nenhuma chamada de rede, carregamento de imagem externa ou emoji nesta fase
 - [ ] Lojista cadastra empresa/anúncio/promoção e promoção vencida some
       para o consumidor (quando o back-end entrar)

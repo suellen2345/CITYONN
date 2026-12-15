@@ -7,15 +7,15 @@ import { CatalogPhoto } from '@/components/catalog-photo';
 import { OfferCard } from '@/components/offer-card';
 import { SectionTitle } from '@/components/section-title';
 import { OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
-import { useLaunchCatalog } from '@/hooks/use-launch-catalog';
+import { launchCatalogData } from '@/services/catalog/mock-catalog';
 import { tokens } from '@/theme';
 
 const TABS = ['Ofertas', 'Cupons'] as const;
 
 export function OffersScreen() {
   const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>('Ofertas');
-  const catalog = useLaunchCatalog();
-  const offers = catalog?.promotionalOffers ?? [];
+  const { catalog } = launchCatalogData;
+  const offers = catalog.promotionalOffers;
 
   return (
     <CatalogScreen title="Ofertas e Cupons">
@@ -59,7 +59,7 @@ export function OffersScreen() {
                 />
               ))
             ) : (
-              <CatalogEmpty loading={catalog === undefined} />
+              <CatalogEmpty />
             )}
           </View>
         </>

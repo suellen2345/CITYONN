@@ -7,17 +7,17 @@ import { OfferCard } from '@/components/offer-card';
 import { PriceRow } from '@/components/price-row';
 import { SectionTitle } from '@/components/section-title';
 import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
-import { useLaunchCatalog } from '@/hooks/use-launch-catalog';
+import { launchCatalogData } from '@/services/catalog/mock-catalog';
 import { tokens } from '@/theme';
 
 import { comparePrices } from './compare-prices';
 
 export function PriceComparisonScreen() {
-  const catalog = useLaunchCatalog();
-  const product = catalog?.products[0];
+  const { catalog } = launchCatalogData;
+  const product = catalog.products[0];
   const productPhoto = product && PRODUCT_PHOTOS[product.id];
-  const prices = catalog && product ? comparePrices(catalog, product) : [];
-  const highlights = catalog?.priceHighlights ?? [];
+  const prices = product ? comparePrices(catalog, product) : [];
+  const highlights = catalog.priceHighlights;
 
   return (
     <CatalogScreen title="Comparação de Preço">
@@ -54,7 +54,7 @@ export function PriceComparisonScreen() {
           <Text style={[styles.action, styles.allStores]}>Ver todas as lojas →</Text>
         </View>
       ) : (
-        <CatalogEmpty loading={catalog === undefined} />
+        <CatalogEmpty />
       )}
 
       {highlights.length > 0 && (

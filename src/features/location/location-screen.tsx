@@ -5,14 +5,14 @@ import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { EventCard } from '@/components/event-card';
 import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
-import { useLaunchCatalogData } from '@/hooks/use-launch-catalog';
+import { launchCatalogData } from '@/services/catalog/mock-catalog';
 import { tokens } from '@/theme';
 
 import { IllustratedMap } from './illustrated-map';
 
 export function LocationScreen() {
-  const data = useLaunchCatalogData();
-  const events = data?.catalog?.events ?? [];
+  const { city, catalog } = launchCatalogData;
+  const events = catalog.events;
 
   return (
     <CatalogScreen title="Minha Localização">
@@ -21,11 +21,9 @@ export function LocationScreen() {
         <View style={styles.locationCard}>
           <BrandMark />
           <View style={styles.copy}>
-            {data && (
-              <Text style={styles.name}>
-                {data.city.name} - {data.city.state}
-              </Text>
-            )}
+            <Text style={styles.name}>
+              {city.name} - {city.state}
+            </Text>
             <Text style={styles.here}>Você está aqui!</Text>
           </View>
         </View>
@@ -36,7 +34,7 @@ export function LocationScreen() {
         {events.length > 0 ? (
           events.map((event) => <EventCard key={event.name} event={event} />)
         ) : (
-          <CatalogEmpty loading={data === undefined} />
+          <CatalogEmpty />
         )}
       </View>
 

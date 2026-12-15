@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandLogo } from '@/components/brand-logo';
@@ -12,7 +12,7 @@ import { ScreenHeader } from '@/components/screen-header';
 import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
 import { OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
-import { useLaunchCatalogData } from '@/hooks/use-launch-catalog';
+import { launchCatalogData } from '@/services/catalog/mock-catalog';
 import { tokens } from '@/theme';
 
 const SEARCH_LABEL = 'O que você deseja procurar?';
@@ -26,14 +26,10 @@ export function HomeScreen() {
   const router = useRouter();
   const focused = useIsFocused();
   const [query, setQuery] = useState('');
-  const data = useLaunchCatalogData();
-  const loading = data === undefined;
-
-  const catalog = data?.catalog;
-  const cityLabel = data && `${data.city.name} - ${data.city.state}`;
+  const { city, catalog } = launchCatalogData;
+  const cityLabel = `${city.name} - ${city.state}`;
   const term = searchKey(query);
-  const offers =
-    catalog?.dailyOffers.filter((offer) => searchKey(offer.title).includes(term)) ?? [];
+  const offers = catalog.dailyOffers.filter((offer) => searchKey(offer.title).includes(term));
 
   function openCategory(id: string) {
     if (id === TRENDING_TILE.id) {
@@ -41,7 +37,7 @@ export function HomeScreen() {
       return;
     }
 
-    const page = catalog?.categoryPages.find(({ category }) => category.id === id);
+    const page = catalog.categoryPages.find(({ category }) => category.id === id);
     if (!page) return;
 
     if (page.slug === 'beleza') {
@@ -65,7 +61,7 @@ export function HomeScreen() {
       >
         <ScreenHeader
           title={<BrandLogo />}
-          subtitle={cityLabel ?? undefined}
+          subtitle={cityLabel}
           style={styles.header}
           accessory={
             <View style={styles.avatar} accessibilityLabel="Visitante" accessible>
@@ -106,31 +102,21 @@ export function HomeScreen() {
           />
         </View>
 
-        {catalog && (
-          <View style={styles.section}>
-            <SectionTitle title="Categorias" />
-            <CategoryGrid
-              categories={[TRENDING_TILE, ...catalog.categories]}
-              featuredId={TRENDING_TILE.id}
-              onCategoryPress={({ id }) => openCategory(id)}
-              renderIcon={(category) => (
-                <AppIcon
-                  name={categoryIconName(category.id)}
-                  color={tokens.colors.brandHighlight}
-                />
-              )}
-            />
-          </View>
-        )}
+        <View style={styles.section}>
+          <SectionTitle title="Categorias" />
+          <CategoryGrid
+            categories={[TRENDING_TILE, ...catalog.categories]}
+            featuredId={TRENDING_TILE.id}
+            onCategoryPress={({ id }) => openCategory(id)}
+            renderIcon={(category) => (
+              <AppIcon name={categoryIconName(category.id)} color={tokens.colors.brandHighlight} />
+            )}
+          />
+        </View>
 
         <View style={styles.section}>
           <SectionTitle title="Ofertas do Dia" />
-          {loading ? (
-            <ActivityIndicator
-              accessibilityLabel="Carregando ofertas"
-              color={tokens.colors.brandHighlight}
-            />
-          ) : offers.length > 0 ? (
+          {offers.length > 0 ? (
             <View style={styles.offers}>
               {offers.map((offer) => (
                 <View key={offer.id} style={styles.offer}>

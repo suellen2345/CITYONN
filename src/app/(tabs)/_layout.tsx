@@ -5,8 +5,8 @@ import { BottomBar, bottomBarItem, bottomBarOptions } from '@/components/bottom-
 export default function TabLayout() {
   return (
     <Tabs
-      backBehavior="history"
-      screenOptions={{ ...bottomBarOptions, headerShown: false }}
+      backBehavior="none"
+      screenOptions={{ ...bottomBarOptions, headerShown: false, lazy: false }}
       tabBar={(props) => <BottomBar {...props} />}
     >
       <Tabs.Screen name="(inicio)" options={bottomBarItem('Início', 'home')} />

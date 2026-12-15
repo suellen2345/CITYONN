@@ -64,6 +64,8 @@ const PASSOS_CATALOG: CityCatalog = {
   events: [{ name: 'Dourada FG', dateLabel: 'Dia 05 de Dezembro', description: 'Show ao vivo!' }],
 };
 
+export const launchCatalogData = { city: PASSOS, catalog: PASSOS_CATALOG } as const;
+
 export const mockCatalog: CatalogSource = {
   async listCities() {
     return [PASSOS];

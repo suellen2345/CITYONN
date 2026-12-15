@@ -7,26 +7,25 @@ import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
 import { VisualSelector } from '@/components/visual-selector';
 import { CATEGORY_PHOTOS, OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
-import { useLaunchCatalogData } from '@/hooks/use-launch-catalog';
+import { launchCatalogData } from '@/services/catalog/mock-catalog';
 import { tokens } from '@/theme';
 
 import { CompanyCard } from './company-card';
 
 export function CategoryScreen({ slug }: { slug: string }) {
-  const data = useLaunchCatalogData();
-  const catalog = data?.catalog;
-  const page = catalog?.categoryPages.find((entry) => entry.slug === slug);
+  const { city, catalog } = launchCatalogData;
+  const page = catalog.categoryPages.find((entry) => entry.slug === slug);
 
-  if (!page || !catalog) {
+  if (!page) {
     return (
-      <CatalogScreen title="Categorias">
-        <CatalogEmpty loading={data === undefined} />
+      <CatalogScreen title="Categorias" showBack>
+        <CatalogEmpty />
       </CatalogScreen>
     );
   }
 
   const { category, banner } = page;
-  const cityLabel = `${data.city.name} - ${data.city.state}`;
+  const cityLabel = `${city.name} - ${city.state}`;
   const offers =
     page.variant === 'companies' && page.offerIds
       ? [
@@ -38,7 +37,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
       : [];
 
   return (
-    <CatalogScreen title={category.name}>
+    <CatalogScreen title={category.name} showBack>
       {page.variant === 'services' && (
         <VisualSelector
           key={category.id}
@@ -63,7 +62,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
               <CompanyCard key={company.id} company={company} cityLabel={cityLabel} />
             ))
           ) : (
-            <CatalogEmpty loading={false} />
+            <CatalogEmpty />
           )}
         </View>
       )}
@@ -94,7 +93,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
               />
             ))
           ) : (
-            <CatalogEmpty loading={false} />
+            <CatalogEmpty />
           )}
         </View>
       )}
@@ -104,7 +103,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
           {catalog.events.length > 0 ? (
             catalog.events.map((event) => <EventCard key={event.name} event={event} />)
           ) : (
-            <CatalogEmpty loading={false} />
+            <CatalogEmpty />
           )}
         </View>
       )}

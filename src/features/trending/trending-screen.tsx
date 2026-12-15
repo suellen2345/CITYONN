@@ -8,17 +8,16 @@ import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
 import { VisualSelector } from '@/components/visual-selector';
 import { OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
-import { useLaunchCatalog } from '@/hooks/use-launch-catalog';
+import { launchCatalogData } from '@/services/catalog/mock-catalog';
 import { tokens } from '@/theme';
 
 export function TrendingScreen() {
-  const catalog = useLaunchCatalog();
-  const categories =
-    catalog?.categories.filter(({ id }) => id !== 'beauty' && id !== 'events') ?? [];
-  const offers = catalog?.trendingOffers ?? [];
+  const { catalog } = launchCatalogData;
+  const categories = catalog.categories.filter(({ id }) => id !== 'beauty' && id !== 'events');
+  const offers = catalog.trendingOffers;
 
   return (
-    <CatalogScreen title="Em Alta">
+    <CatalogScreen title="Em Alta" showBack>
       <VisualSelector
         label="Categorias em alta"
         options={['Todos', 'Lojas', 'Serviços', 'Mais']}
@@ -45,7 +44,7 @@ export function TrendingScreen() {
             />
           ))
         ) : (
-          <CatalogEmpty loading={catalog === undefined} />
+          <CatalogEmpty />
         )}
       </View>
       <ShowcaseBanner

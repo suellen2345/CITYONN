@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { CatalogScreen } from '@/components/catalog-screen';
 import { AppIcon, type AppIconName } from '@/components/app-icon';
-import { useLaunchCatalogData } from '@/hooks/use-launch-catalog';
+import { launchCatalogData } from '@/services/catalog/mock-catalog';
 import { tokens } from '@/theme';
 
 const MENU_ITEMS = [
@@ -14,7 +14,7 @@ const MENU_ITEMS = [
 ] as const satisfies readonly { label: string; icon: AppIconName }[];
 
 export function MoreScreen() {
-  const data = useLaunchCatalogData();
+  const { city } = launchCatalogData;
 
   return (
     <CatalogScreen title="Mais">
@@ -26,11 +26,9 @@ export function MoreScreen() {
         </View>
         <View style={styles.profileCopy}>
           <Text style={styles.name}>Visitante</Text>
-          {data && (
-            <Text style={styles.city}>
-              {data.city.name} - {data.city.state}
-            </Text>
-          )}
+          <Text style={styles.city}>
+            {city.name} - {city.state}
+          </Text>
         </View>
       </View>
 

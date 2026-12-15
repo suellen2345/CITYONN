@@ -1,16 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { tokens } from '@/theme';
 
 import { ScreenHeader } from './screen-header';
 
-type CatalogScreenProps = { title: string; children: ReactNode };
+type CatalogScreenProps = { title: string; children: ReactNode; showBack?: boolean };
 
-export function CatalogScreen({ title, children }: CatalogScreenProps) {
+export function CatalogScreen({ title, children, showBack = false }: CatalogScreenProps) {
   const router = useRouter();
   const focused = useIsFocused();
 
@@ -30,22 +30,14 @@ export function CatalogScreen({ title, children }: CatalogScreenProps) {
       style={styles.screen}
     >
       <ScrollView contentContainerStyle={styles.content}>
-        <ScreenHeader title={title} onBack={goBack} style={styles.header} />
+        <ScreenHeader title={title} onBack={showBack ? goBack : undefined} style={styles.header} />
         {children}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-export function CatalogEmpty({ loading }: { loading: boolean }) {
-  if (loading) {
-    return (
-      <ActivityIndicator
-        color={tokens.colors.brandHighlight}
-        accessibilityLabel="Carregando ofertas"
-      />
-    );
-  }
+export function CatalogEmpty() {
   return (
     <Text style={styles.empty} accessibilityLiveRegion="polite">
       Nenhuma oferta no momento.
