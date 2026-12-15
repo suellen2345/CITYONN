@@ -21,7 +21,7 @@ it('não retorna ofertas de Passos ao consultar outra cidade', async () => {
   await expect(mockCatalog.getCityCatalog('unknown')).resolves.toBeNull();
 });
 
-it('fornece uma página com ofertas para cada categoria do catálogo', async () => {
+it('fornece páginas nas três variantes para as 12 categorias do catálogo', async () => {
   const catalog = await mockCatalog.getCityCatalog('passos-mg');
   if (!catalog) throw new Error('Catálogo de Passos incompleto');
 
@@ -29,6 +29,44 @@ it('fornece uma página com ofertas para cada categoria do catálogo', async () 
   expect(categories).toHaveLength(12);
   expect(categoryPages.map(({ category }) => category.id)).toEqual(categories.map(({ id }) => id));
   expect(new Set(categoryPages.map(({ slug }) => slug)).size).toBe(categories.length);
-  expect(categoryPages.every(({ offers }) => offers.length > 0)).toBe(true);
-  expect(categoryPages.find(({ slug }) => slug === 'beleza')?.offers).toHaveLength(3);
+  const companies = categoryPages.filter((page) => page.variant === 'companies');
+  expect(companies).toHaveLength(9);
+  expect(companies.flatMap((page) => page.companies)).toHaveLength(18);
+  for (const company of companies.flatMap((page) => page.companies)) {
+    expect(company).toEqual({ id: expect.any(String), name: expect.any(String) });
+  }
+
+  const offerIds = new Set(
+    [
+      ...catalog.dailyOffers,
+      ...catalog.promotionalOffers,
+      ...catalog.priceHighlights,
+      ...catalog.trendingOffers,
+    ].map(({ id }) => id),
+  );
+  expect(companies.filter((page) => page.offerIds?.length).map(({ slug }) => slug)).toEqual([
+    'supermercados',
+    'farmacias',
+    'restaurantes',
+    'eletronicos',
+  ]);
+  for (const page of companies) {
+    for (const id of page.offerIds ?? []) expect(offerIds.has(id)).toBe(true);
+  }
+
+  const services = categoryPages.filter((page) => page.variant === 'services');
+  expect(services.map(({ slug }) => slug)).toEqual(['servicos', 'beleza']);
+  expect(services[0]?.services.map(({ service }) => service)).toEqual([
+    { priceInCents: 6500 },
+    { priceInCents: 8900 },
+  ]);
+  expect(services[1]?.services.map(({ service }) => service)).toEqual([
+    { priceInCents: 5000, rating: 4.8 },
+    { priceInCents: 6000, rating: 4.7 },
+    { priceInCents: 7000, rating: 4.9 },
+  ]);
+  expect(categoryPages.filter((page) => page.variant === 'events').map(({ slug }) => slug)).toEqual(
+    ['eventos'],
+  );
+  expect(catalog.events.map(({ name }) => name)).toEqual(['Dourada FG']);
 });

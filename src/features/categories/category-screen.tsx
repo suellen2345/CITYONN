@@ -1,117 +1,126 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
-import { AppIcon } from '@/components/app-icon';
-import { PriceText } from '@/components/price-text';
+import { EventCard } from '@/components/event-card';
+import { OfferCard } from '@/components/offer-card';
 import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
 import { VisualSelector } from '@/components/visual-selector';
-import { CATEGORY_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
-import { useLaunchCatalog } from '@/hooks/use-launch-catalog';
+import { CATEGORY_PHOTOS, OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
+import { useLaunchCatalogData } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
 
-const RATING_FORMAT = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1 });
+import { CompanyCard } from './company-card';
 
 export function CategoryScreen({ slug }: { slug: string }) {
-  const catalog = useLaunchCatalog();
+  const data = useLaunchCatalogData();
+  const catalog = data?.catalog;
   const page = catalog?.categoryPages.find((entry) => entry.slug === slug);
 
-  if (!page) {
+  if (!page || !catalog) {
     return (
       <CatalogScreen title="Categorias">
-        <CatalogEmpty loading={catalog === undefined} />
+        <CatalogEmpty loading={data === undefined} />
       </CatalogScreen>
     );
   }
 
-  const { category, banner, offers, sectionTitle, footer } = page;
+  const { category, banner } = page;
+  const cityLabel = `${data.city.name} - ${data.city.state}`;
+  const offers =
+    page.variant === 'companies' && page.offerIds
+      ? [
+          ...catalog.dailyOffers,
+          ...catalog.promotionalOffers,
+          ...catalog.priceHighlights,
+          ...catalog.trendingOffers,
+        ].filter(({ id }) => page.offerIds?.includes(id))
+      : [];
 
   return (
     <CatalogScreen title={category.name}>
-      <VisualSelector
-        key={category.id}
-        label={category.name}
-        options={['Profissionais', 'Empresas']}
-        variant="tabs"
-      />
+      {page.variant === 'services' && (
+        <VisualSelector
+          key={category.id}
+          label={category.name}
+          options={['Profissionais', 'Empresas']}
+          variant="tabs"
+        />
+      )}
       <ShowcaseBanner
         title={banner.title}
         description={banner.description}
         actionLabel="Ver ofertas →"
+        actionTone="yellow"
         icon={banner.icon}
         photo={CATEGORY_PHOTOS[category.id]}
       />
-      <View style={styles.list}>
-        <SectionTitle title={sectionTitle ?? 'Empresas em destaque'} />
-        {offers.length > 0 ? (
-          offers.map(({ id, title, priceInCents, rating }) => {
-            const initials = title
-              .split(' ')
-              .slice(0, 2)
-              .map((word) => word.charAt(0))
-              .join('');
-            const ratingLabel = RATING_FORMAT.format(rating);
-
-            return (
-              <View key={id} style={styles.offer}>
-                <View aria-hidden style={styles.avatar}>
-                  <Text aria-hidden style={styles.initials}>
-                    {initials}
-                  </Text>
-                </View>
-                <View style={styles.details}>
-                  <Text style={styles.name}>{title}</Text>
-                  <PriceText priceInCents={priceInCents} />
-                </View>
-                <View
-                  accessibilityLabel={`Avaliação ${ratingLabel} de 5`}
-                  accessible
-                  style={styles.rating}
-                >
-                  <AppIcon name="star" size={14} color={tokens.colors.ratingStar} />
-                  <Text style={styles.ratingText}>{ratingLabel}</Text>
-                </View>
-              </View>
-            );
-          })
-        ) : (
-          <CatalogEmpty loading={false} />
-        )}
-      </View>
-      <ShowcaseBanner
-        title={footer?.title ?? `Destaques de ${category.name}`}
-        description={footer?.description ?? 'Conheça mais ofertas desta categoria.'}
-        icon="sparkles"
-        photo={footer ? SHOWCASE_PHOTOS.concert : undefined}
-        tone="events"
-      />
+      {page.variant === 'companies' && (
+        <View style={styles.list}>
+          <SectionTitle title="Empresas em destaque" />
+          {page.companies.length > 0 ? (
+            page.companies.map((company) => (
+              <CompanyCard key={company.id} company={company} cityLabel={cityLabel} />
+            ))
+          ) : (
+            <CatalogEmpty loading={false} />
+          )}
+        </View>
+      )}
+      {offers.length > 0 && (
+        <View style={styles.list}>
+          <SectionTitle title="Ofertas" />
+          {offers.map(({ id, title, priceInCents, discountPercent }) => (
+            <OfferCard
+              key={id}
+              title={title}
+              priceInCents={priceInCents}
+              discountPercent={discountPercent}
+              photo={OFFER_PHOTOS[id]}
+            />
+          ))}
+        </View>
+      )}
+      {page.variant === 'services' && (
+        <View style={styles.list}>
+          <SectionTitle title={page.sectionTitle ?? 'Empresas em destaque'} />
+          {page.services.length > 0 ? (
+            page.services.map((entry) => (
+              <CompanyCard
+                key={entry.id}
+                company={entry}
+                cityLabel={category.id === 'beauty' ? undefined : cityLabel}
+                service={entry.service}
+              />
+            ))
+          ) : (
+            <CatalogEmpty loading={false} />
+          )}
+        </View>
+      )}
+      {page.variant === 'events' && (
+        <View style={styles.list}>
+          <SectionTitle title="Eventos" />
+          {catalog.events.length > 0 ? (
+            catalog.events.map((event) => <EventCard key={event.name} event={event} />)
+          ) : (
+            <CatalogEmpty loading={false} />
+          )}
+        </View>
+      )}
+      {page.variant === 'services' && page.footer && (
+        <ShowcaseBanner
+          title={page.footer.title}
+          description={page.footer.description}
+          icon="sparkles"
+          photo={SHOWCASE_PHOTOS.concert}
+          tone="events"
+        />
+      )}
     </CatalogScreen>
   );
 }
 
 const styles = StyleSheet.create({
   list: { gap: tokens.spacing.sm },
-  offer: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: tokens.spacing.md,
-    padding: tokens.spacing.md,
-    borderRadius: tokens.radii.card,
-    backgroundColor: tokens.colors.surface,
-  },
-  avatar: {
-    width: tokens.sizes.touchTarget,
-    height: tokens.sizes.touchTarget,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.background,
-    backgroundImage: tokens.gradients.media,
-  },
-  initials: { ...tokens.typography.emphasis, color: tokens.colors.textMuted },
-  details: { flexGrow: 1, flexShrink: 1 },
-  name: { ...tokens.typography.body, color: tokens.colors.text },
-  rating: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
-  ratingText: { ...tokens.typography.emphasis, color: tokens.colors.text },
 });

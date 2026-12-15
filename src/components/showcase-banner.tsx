@@ -12,6 +12,7 @@ type ShowcaseBannerProps = {
   photo?: ImageSourcePropType;
   tone?: 'brand' | 'events' | 'advertise';
   actionLabel?: string;
+  actionTone?: 'dark' | 'yellow';
 };
 
 export function ShowcaseBanner({
@@ -21,6 +22,7 @@ export function ShowcaseBanner({
   photo,
   tone = 'brand',
   actionLabel,
+  actionTone = 'dark',
 }: ShowcaseBannerProps) {
   return (
     <View
@@ -40,7 +42,11 @@ export function ShowcaseBanner({
         <Text style={[styles.description, tone === 'advertise' && styles.onAdvertise]}>
           {description}
         </Text>
-        {actionLabel && <Text style={styles.action}>{actionLabel}</Text>}
+        {actionLabel && (
+          <Text style={[styles.action, actionTone === 'yellow' && styles.yellowAction]}>
+            {actionLabel}
+          </Text>
+        )}
       </View>
       {photo ? (
         <CatalogPhoto source={photo} style={styles.photo} />
@@ -85,4 +91,5 @@ const styles = StyleSheet.create({
     paddingVertical: tokens.spacing.sm,
     marginTop: tokens.spacing.xs,
   },
+  yellowAction: { backgroundColor: tokens.colors.coupon, color: tokens.colors.background },
 });

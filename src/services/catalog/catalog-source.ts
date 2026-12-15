@@ -9,14 +9,35 @@ export type OfferPreview = {
   validUntil?: string;
 };
 
-export type CategoryPage = {
+export type CategoryCompany = Pick<Establishment, 'id' | 'name'>;
+
+export type CategoryService = CategoryCompany & {
+  service: { priceInCents: number; rating?: number };
+};
+
+export type CatalogEvent = { name: string; dateLabel: string; description: string };
+
+type CategoryPageBase = {
   category: Category;
   slug: string;
   banner: { title: string; description: string; icon: AppIconName };
-  sectionTitle?: string;
-  footer?: { title: string; description: string };
-  offers: readonly (OfferPreview & { rating: number })[];
 };
+
+export type CategoryPage = CategoryPageBase &
+  (
+    | {
+        variant: 'companies';
+        companies: readonly CategoryCompany[];
+        offerIds?: readonly OfferPreview['id'][];
+      }
+    | {
+        variant: 'services';
+        services: readonly CategoryService[];
+        sectionTitle?: string;
+        footer?: { title: string; description: string };
+      }
+    | { variant: 'events'; companies: readonly CategoryCompany[] }
+  );
 
 export type CityCatalog = {
   categories: readonly Category[];
@@ -28,7 +49,7 @@ export type CityCatalog = {
   priceHighlights: readonly OfferPreview[];
   trendingOffers: readonly OfferPreview[];
   categoryPages: readonly CategoryPage[];
-  events: readonly { name: string; dateLabel: string; description: string }[];
+  events: readonly CatalogEvent[];
 };
 
 export type CatalogSource = {

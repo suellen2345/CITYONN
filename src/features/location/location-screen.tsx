@@ -2,10 +2,9 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { BrandMark } from '@/components/brand-logo';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
-import { CatalogPhoto } from '@/components/catalog-photo';
+import { EventCard } from '@/components/event-card';
 import { SectionTitle } from '@/components/section-title';
 import { ShowcaseBanner } from '@/components/showcase-banner';
-import { SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import { useLaunchCatalogData } from '@/hooks/use-launch-catalog';
 import { tokens } from '@/theme';
 
@@ -35,17 +34,7 @@ export function LocationScreen() {
       <View style={styles.events}>
         <SectionTitle title="Eventos" />
         {events.length > 0 ? (
-          events.map((event) => (
-            <View key={event.name} style={styles.event}>
-              <CatalogPhoto source={SHOWCASE_PHOTOS.concert} style={styles.eventImage} />
-              <View style={styles.copy}>
-                <Text style={styles.name}>{event.name}</Text>
-                <Text style={styles.detail}>{event.dateLabel}</Text>
-                <Text style={styles.detail}>{event.description}</Text>
-                <Text style={styles.detailsLabel}>Ver detalhes →</Text>
-              </View>
-            </View>
-          ))
+          events.map((event) => <EventCard key={event.name} event={event} />)
         ) : (
           <CatalogEmpty loading={data === undefined} />
         )}
@@ -76,28 +65,4 @@ const styles = StyleSheet.create({
   name: { ...tokens.typography.emphasis, color: tokens.colors.text },
   here: { ...tokens.typography.emphasis, color: tokens.colors.brandHighlight },
   events: { gap: tokens.spacing.sm },
-  event: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.spacing.md,
-    backgroundColor: tokens.colors.surface,
-    borderRadius: tokens.radii.card,
-    padding: tokens.spacing.md,
-  },
-  eventImage: {
-    width: tokens.sizes.brandMarkLarge,
-    height: tokens.sizes.brandMarkLarge,
-    borderRadius: tokens.radii.card,
-    backgroundColor: tokens.colors.events,
-  },
-  detail: { ...tokens.typography.body, color: tokens.colors.textMuted },
-  detailsLabel: {
-    ...tokens.typography.caption,
-    color: tokens.colors.text,
-    backgroundColor: tokens.colors.brand,
-    backgroundImage: tokens.gradients.brand,
-    paddingVertical: tokens.spacing.sm,
-    paddingHorizontal: tokens.spacing.md,
-    borderRadius: tokens.radii.pill,
-  },
 });
