@@ -57,7 +57,7 @@ export function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          title={<BrandLogo editorial />}
+          title={<BrandLogo />}
           subtitle={cityLabel}
           style={styles.header}
           accessory={
