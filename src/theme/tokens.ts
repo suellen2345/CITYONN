@@ -1,13 +1,14 @@
-const colors = {
-  background: '#0A0A0A',
-  surface: '#1A1A1A',
-  text: '#FFFFFF',
-  textMuted: '#C4C4C4',
-  brand: '#E10600',
-  brandHighlight: '#FF2A1F',
-  coupon: '#FFC400',
-  lowestPrice: '#22C55E',
-  comparison: '#2563EB',
+const palette = {
+  background: '#0B0B0F',
+  surface: '#14141B',
+  surfaceElevated: '#1C1C26',
+  border: '#26262F',
+  textPrimary: '#FFFFFF',
+  textSecondary: '#A7A7B3',
+  primary: '#E50914',
+  primaryBright: '#FF2A1F',
+  warning: '#FFC400',
+  success: '#22C55E',
   ratingStar: '#FFD166',
   events: '#4C1D95',
   eventsHighlight: '#6D28D9',
@@ -17,6 +18,17 @@ const colors = {
   mapAvenue: '#D8C7A4',
   mapHalo: '#B0C8FF',
   mapLocation: '#1455D9',
+};
+
+const colors = {
+  ...palette,
+  text: palette.textPrimary,
+  textMuted: palette.textSecondary,
+  brand: palette.primary,
+  brandHighlight: palette.primaryBright,
+  coupon: palette.warning,
+  lowestPrice: palette.success,
+  comparison: palette.primary,
 };
 
 export const tokens = {
@@ -29,14 +41,25 @@ export const tokens = {
     brandFade: `linear-gradient(180deg, ${colors.background}, ${colors.brand}, ${colors.background})`,
   },
   typography: {
+    categoryLabel: { fontSize: 11, fontWeight: '500' },
+    price: { fontSize: 16, fontWeight: '800' },
     caption: { fontSize: 12, fontWeight: '500' },
     body: { fontSize: 16, fontWeight: '400' },
     emphasis: { fontSize: 16, fontWeight: '700' },
     heading: { fontSize: 22, fontWeight: '700' },
     display: { fontSize: 46, fontWeight: '800' },
   },
-  spacing: { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 },
-  radii: { card: 16, pill: 999 },
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 24,
+    screenPadding: 20,
+    sectionGap: 24,
+    cardPadding: 16,
+  },
+  radii: { card: 16, field: 16, search: 14, button: 12, pill: 999 },
   sizes: {
     touchTarget: 44,
     bottomBar: 60,

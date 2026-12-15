@@ -5,9 +5,8 @@ import { AppIcon, type AppIconName } from '@/components/app-icon';
 import { tokens } from '@/theme';
 
 export const bottomBarOptions: TabsScreenOptions = {
-  tabBarActiveTintColor: tokens.colors.text,
-  tabBarInactiveTintColor: tokens.colors.textMuted,
-  tabBarActiveBackgroundColor: tokens.colors.brand,
+  tabBarActiveTintColor: tokens.colors.primary,
+  tabBarInactiveTintColor: tokens.colors.textSecondary,
   tabBarLabelPosition: 'below-icon',
   tabBarLabelStyle: tokens.typography.caption,
   tabBarItemStyle: { minHeight: tokens.sizes.touchTarget },
@@ -31,5 +30,9 @@ export function bottomBarItem(title: string, iconName: AppIconName): TabsScreenO
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: tokens.colors.surface, borderTopColor: tokens.colors.surface },
+  bar: {
+    backgroundColor: tokens.colors.surface,
+    borderTopColor: tokens.colors.border,
+    borderTopWidth: 1,
+  },
 });

@@ -4,6 +4,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@/theme';
 import type { Category } from '@/types';
 
+import { AppIcon, categoryIconName } from './app-icon';
+
 type CategoryGridProps = {
   categories: readonly Category[];
   onCategoryPress?: (category: Category) => void;
@@ -35,7 +37,11 @@ export function CategoryGrid({
             category.id === featuredId && styles.featured,
           ]}
         >
-          {renderIcon?.(category)}
+          {renderIcon ? (
+            renderIcon(category)
+          ) : (
+            <AppIcon name={categoryIconName(category.id)} color={tokens.colors.primary} />
+          )}
           <Text style={styles.label}>{category.name}</Text>
         </Tile>
       ))}
@@ -50,16 +56,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: tokens.colors.surface,
     borderRadius: tokens.radii.card,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+    gap: tokens.spacing.xs,
     flexGrow: 1,
     minHeight: tokens.sizes.touchTarget,
     minWidth: tokens.sizes.touchTarget,
-    padding: tokens.spacing.sm,
+    padding: tokens.spacing.xs,
   },
   half: { flexBasis: '45%' },
   quarter: { flexBasis: '22%' },
   featured: { flexBasis: '100%', flexDirection: 'row', gap: tokens.spacing.sm },
   label: {
-    ...tokens.typography.caption,
+    ...tokens.typography.categoryLabel,
     color: tokens.colors.text,
     flexShrink: 1,
     maxWidth: '100%',

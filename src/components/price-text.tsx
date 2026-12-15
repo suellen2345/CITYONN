@@ -4,10 +4,19 @@ import { tokens } from '@/theme';
 
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-export function PriceText({ priceInCents }: { priceInCents: number }) {
-  return <Text style={styles.price}>{BRL.format(priceInCents / 100)}</Text>;
+export function PriceText({
+  priceInCents,
+  tone = 'default',
+}: {
+  priceInCents: number;
+  tone?: 'default' | 'offer' | 'lowest';
+}) {
+  return <Text style={[styles.price, styles[tone]]}>{BRL.format(priceInCents / 100)}</Text>;
 }
 
 const styles = StyleSheet.create({
-  price: { ...tokens.typography.emphasis, color: tokens.colors.text },
+  price: tokens.typography.price,
+  default: { color: tokens.colors.textPrimary },
+  offer: { color: tokens.colors.primaryBright },
+  lowest: { color: tokens.colors.success },
 });

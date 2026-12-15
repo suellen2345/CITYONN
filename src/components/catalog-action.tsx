@@ -9,11 +9,23 @@ export function CatalogAction({
 }: {
   label: string;
   onPress: () => void;
-  tone?: 'brand' | 'yellow' | 'blue' | 'neutral';
+  tone?: 'brand' | 'yellow' | 'blue' | 'neutral' | 'secondary';
 }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.action, styles[tone]]}>
-      <Text style={[styles.label, tone === 'yellow' && styles.darkLabel]}>{label}</Text>
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.action, styles[tone], pressed && styles.pressed]}
+    >
+      <Text
+        style={[
+          styles.label,
+          tone === 'yellow' && styles.darkLabel,
+          tone === 'secondary' && styles.secondaryLabel,
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -25,11 +37,14 @@ const styles = StyleSheet.create({
     minHeight: tokens.sizes.touchTarget,
     paddingHorizontal: tokens.spacing.md,
     paddingVertical: tokens.spacing.sm,
-    borderRadius: tokens.radii.pill,
+    borderRadius: tokens.radii.button,
   },
-  brand: { backgroundColor: tokens.colors.brand, backgroundImage: tokens.gradients.brand },
+  brand: { backgroundColor: tokens.colors.primary },
   yellow: { backgroundColor: tokens.colors.coupon },
-  blue: { backgroundColor: tokens.colors.comparison },
+  blue: { backgroundColor: tokens.colors.primary },
+  secondary: { borderWidth: 1, borderColor: tokens.colors.primary },
+  secondaryLabel: { color: tokens.colors.primary },
+  pressed: { opacity: 0.75 },
   neutral: { backgroundColor: tokens.colors.surface },
   label: { ...tokens.typography.emphasis, color: tokens.colors.text, textAlign: 'center' },
   darkLabel: { color: tokens.colors.background },

@@ -23,7 +23,7 @@ export function VisualSelector({
     <View
       accessibilityRole={tabs ? 'tablist' : undefined}
       accessibilityLabel={label}
-      style={styles.group}
+      style={[styles.group, tabs && styles.tabs]}
     >
       {options.map((option) => {
         const selected = option === selection;
@@ -56,10 +56,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: tokens.spacing.md,
     paddingVertical: tokens.spacing.sm,
     borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: tokens.colors.surfaceElevated,
   },
-  tab: { flexBasis: '45%' },
-  selected: { backgroundColor: tokens.colors.brand, backgroundImage: tokens.gradients.brand },
+  tabs: {
+    backgroundColor: tokens.colors.surface,
+    borderColor: tokens.colors.border,
+    borderWidth: 1,
+    borderRadius: tokens.radii.card,
+    padding: tokens.spacing.xs,
+  },
+  tab: { flexBasis: '45%', backgroundColor: 'transparent', borderRadius: tokens.radii.button },
+  selected: { backgroundColor: tokens.colors.primary },
   label: { ...tokens.typography.body, color: tokens.colors.textMuted, textAlign: 'center' },
   selectedLabel: { ...tokens.typography.emphasis, color: tokens.colors.text },
 });

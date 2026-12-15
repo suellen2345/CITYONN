@@ -2,6 +2,7 @@ import { StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 
 import { tokens } from '@/theme';
 
+import { AppIcon } from './app-icon';
 import { PriceText } from './price-text';
 import { CatalogPhoto } from './catalog-photo';
 
@@ -29,12 +30,12 @@ export function OfferCard({
         {photo ? (
           <CatalogPhoto source={photo} style={styles.photo} />
         ) : (
-          <Text style={styles.title}>◇</Text>
+          <AppIcon name="ticket" color={tokens.colors.textSecondary} />
         )}
       </View>
       <View style={tile ? styles.tileDetails : styles.details}>
         <Text style={tile ? styles.tileTitle : styles.title}>{title}</Text>
-        <PriceText priceInCents={priceInCents} />
+        <PriceText priceInCents={priceInCents} tone="offer" />
         {validityLabel && <Text style={styles.secondary}>{validityLabel}</Text>}
       </View>
       {discountPercent !== undefined && <Text style={styles.discount}>-{discountPercent}%</Text>}
@@ -47,17 +48,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: tokens.colors.surface,
     borderRadius: tokens.radii.card,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: tokens.spacing.md,
-    padding: tokens.spacing.md,
+    padding: tokens.spacing.cardPadding,
   },
   media: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.background,
-    backgroundImage: tokens.gradients.media,
-    borderRadius: tokens.radii.card,
+    backgroundColor: tokens.colors.surfaceElevated,
+    borderRadius: tokens.radii.button,
     height: tokens.sizes.touchTarget,
     width: tokens.sizes.touchTarget,
     overflow: 'hidden',
@@ -74,12 +76,12 @@ const styles = StyleSheet.create({
   tileMedia: { width: '100%', height: tokens.sizes.bottomBar },
   tileDetails: { gap: tokens.spacing.xs },
   tileTitle: { ...tokens.typography.caption, color: tokens.colors.text },
-  details: { flexGrow: 1, flexShrink: 1 },
+  details: { flex: 1 },
   title: { ...tokens.typography.body, color: tokens.colors.text },
   secondary: { ...tokens.typography.caption, color: tokens.colors.textMuted },
   discount: {
     ...tokens.typography.caption,
-    backgroundColor: tokens.colors.brand,
+    backgroundColor: tokens.colors.primary,
     color: tokens.colors.text,
     borderRadius: tokens.radii.pill,
     paddingHorizontal: tokens.spacing.sm,

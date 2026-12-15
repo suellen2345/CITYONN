@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { tokens } from '@/theme';
 
+import { AppIcon } from './app-icon';
 import { PriceText } from './price-text';
 
 type PriceRowProps = {
@@ -13,11 +14,15 @@ type PriceRowProps = {
 export function PriceRow({ establishmentName, priceInCents, isLowest }: PriceRowProps) {
   return (
     <View style={styles.row}>
+      <View style={styles.avatar} aria-hidden>
+        <AppIcon name="store" color={tokens.colors.textSecondary} />
+      </View>
       <View style={styles.details}>
         <Text style={styles.name}>{establishmentName}</Text>
-        <PriceText priceInCents={priceInCents} />
+        {isLowest && <Text style={styles.badge}>Mais barato</Text>}
       </View>
-      {isLowest && <Text style={styles.badge}>Mais barato</Text>}
+      <PriceText priceInCents={priceInCents} tone={isLowest ? 'lowest' : 'default'} />
+      <AppIcon name="chevron-right" size={16} color={tokens.colors.textSecondary} />
     </View>
   );
 }
@@ -27,16 +32,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: tokens.colors.surface,
     borderRadius: tokens.radii.card,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: tokens.spacing.sm,
-    padding: tokens.spacing.md,
+    padding: tokens.spacing.cardPadding,
   },
-  details: { flexGrow: 1, flexShrink: 1 },
+  avatar: {
+    width: tokens.sizes.touchTarget,
+    height: tokens.sizes.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: tokens.colors.surfaceElevated,
+    borderRadius: tokens.radii.button,
+  },
+  details: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.xs },
   name: { ...tokens.typography.body, color: tokens.colors.text },
   badge: {
     ...tokens.typography.caption,
-    backgroundColor: tokens.colors.lowestPrice,
+    backgroundColor: tokens.colors.success,
     borderRadius: tokens.radii.pill,
     color: tokens.colors.background,
     paddingHorizontal: tokens.spacing.sm,

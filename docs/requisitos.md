@@ -121,15 +121,8 @@ Estado atual: dados mockados (seed). A troca pela API acontece na etapa de integ
 
 ### Identidade visual
 
-- Fundo `#0A0A0A`, cards `#1A1A1A`, cantos bem arredondados.
-- Vermelho em gradiente `#E10600` → `#FF2A1F` (botões, banners, destaques).
-  Texto branco, secundário cinza claro.
-- Amarelo `#FFC400` em cupom, no banner "Anuncie" e no botão "Ver ofertas"
-  dos banners de categoria; manter as estrelas amarelas da Beleza. Verde `#22C55E` só no
-  selo "Mais barato"; azul `#2563EB` só em "Comparar" e "Ver todas as lojas".
-- Tema em um único lugar; componentes reutilizáveis (cabeçalho, barra
-  inferior, grade de categorias, card de oferta, título de seção, linha de
-  preço), sem duplicar código entre telas.
+A identidade visual atual é a **Opção D**, definida no [design system](design-system.md).
+A referência orienta a apresentação visual. O escopo e o comportamento seguem este documento.
 
 ### As 8 telas principais e as páginas de categorias
 
