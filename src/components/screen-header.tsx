@@ -9,9 +9,17 @@ type ScreenHeaderProps = {
   onBack?: () => void;
   accessory?: ReactNode;
   style?: ViewStyle;
+  centered?: boolean;
 };
 
-export function ScreenHeader({ title, subtitle, onBack, accessory, style }: ScreenHeaderProps) {
+export function ScreenHeader({
+  title,
+  subtitle,
+  onBack,
+  accessory,
+  style,
+  centered = false,
+}: ScreenHeaderProps) {
   return (
     <View style={[styles.header, style]}>
       {onBack && (
@@ -26,7 +34,7 @@ export function ScreenHeader({ title, subtitle, onBack, accessory, style }: Scre
       )}
       <View style={styles.labels}>
         {typeof title === 'string' ? (
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text accessibilityRole="header" style={[styles.title, centered && styles.centered]}>
             {title}
           </Text>
         ) : (
@@ -52,6 +60,7 @@ const styles = StyleSheet.create({
     minHeight: tokens.sizes.touchTarget,
     minWidth: tokens.sizes.touchTarget,
   },
+  centered: { textAlign: 'center', fontSize: 17 },
   labels: { flex: 1 },
   title: { ...tokens.typography.heading, color: tokens.colors.text },
   subtitle: { ...tokens.typography.caption, color: tokens.colors.textMuted },

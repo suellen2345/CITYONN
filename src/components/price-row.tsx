@@ -9,11 +9,17 @@ type PriceRowProps = {
   establishmentName: string;
   priceInCents: number;
   isLowest?: boolean;
+  grouped?: boolean;
 };
 
-export function PriceRow({ establishmentName, priceInCents, isLowest }: PriceRowProps) {
+export function PriceRow({
+  establishmentName,
+  priceInCents,
+  isLowest,
+  grouped = false,
+}: PriceRowProps) {
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, grouped && styles.grouped]}>
       <View style={styles.avatar} aria-hidden>
         <AppIcon name="store" color={tokens.colors.textSecondary} />
       </View>
@@ -38,6 +44,7 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.sm,
     padding: tokens.spacing.cardPadding,
   },
+  grouped: { borderWidth: 0, borderRadius: 0 },
   avatar: {
     width: tokens.sizes.touchTarget,
     height: tokens.sizes.touchTarget,

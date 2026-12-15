@@ -8,9 +8,19 @@ import { tokens } from '@/theme';
 
 import { ScreenHeader } from './screen-header';
 
-type CatalogScreenProps = { title: string; children: ReactNode; showBack?: boolean };
+type CatalogScreenProps = {
+  title: string;
+  children: ReactNode;
+  showBack?: boolean;
+  editorial?: boolean;
+};
 
-export function CatalogScreen({ title, children, showBack = false }: CatalogScreenProps) {
+export function CatalogScreen({
+  title,
+  children,
+  showBack = false,
+  editorial = false,
+}: CatalogScreenProps) {
   const router = useRouter();
   const focused = useIsFocused();
 
@@ -29,8 +39,17 @@ export function CatalogScreen({ title, children, showBack = false }: CatalogScre
       edges={showBack ? ['top', 'left', 'right', 'bottom'] : ['top', 'left', 'right']}
       style={styles.screen}
     >
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <ScreenHeader title={title} onBack={showBack ? goBack : undefined} style={styles.header} />
+      <ScrollView
+        contentContainerStyle={[styles.content, editorial && styles.editorialContent]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={!editorial}
+      >
+        <ScreenHeader
+          title={title}
+          onBack={showBack ? goBack : undefined}
+          style={styles.header}
+          centered={editorial}
+        />
         {children}
       </ScrollView>
     </SafeAreaView>
@@ -55,6 +74,7 @@ const styles = StyleSheet.create({
     paddingBottom: tokens.spacing.xl,
     gap: tokens.spacing.md,
   },
+  editorialContent: { paddingHorizontal: tokens.spacing.screenPadding, gap: tokens.spacing.lg },
   header: { paddingHorizontal: 0, paddingBottom: 0 },
   empty: { ...tokens.typography.body, color: tokens.colors.textMuted },
 });

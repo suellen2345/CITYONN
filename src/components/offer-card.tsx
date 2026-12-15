@@ -38,7 +38,9 @@ export function OfferCard({
         <PriceText priceInCents={priceInCents} tone="offer" />
         {validityLabel && <Text style={styles.secondary}>{validityLabel}</Text>}
       </View>
-      {discountPercent !== undefined && <Text style={styles.discount}>-{discountPercent}%</Text>}
+      {discountPercent !== undefined && (
+        <Text style={[styles.discount, tile && styles.tileDiscount]}>-{discountPercent}%</Text>
+      )}
     </View>
   );
 }
@@ -79,6 +81,7 @@ const styles = StyleSheet.create({
   details: { flex: 1 },
   title: { ...tokens.typography.body, color: tokens.colors.text },
   secondary: { ...tokens.typography.caption, color: tokens.colors.textMuted },
+  tileDiscount: { alignSelf: 'flex-start' },
   discount: {
     ...tokens.typography.caption,
     backgroundColor: tokens.colors.primary,

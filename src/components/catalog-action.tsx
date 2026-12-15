@@ -10,7 +10,7 @@ export function CatalogAction({
   ...props
 }: PressableProps & {
   label: string;
-  tone?: 'brand' | 'yellow' | 'blue' | 'neutral' | 'secondary';
+  tone?: 'brand' | 'yellow' | 'blue' | 'neutral' | 'secondary' | 'text';
 }) {
   return (
     <Pressable
@@ -27,7 +27,7 @@ export function CatalogAction({
         style={[
           styles.label,
           tone === 'yellow' && styles.darkLabel,
-          tone === 'secondary' && styles.secondaryLabel,
+          (tone === 'secondary' || tone === 'text') && styles.accentLabel,
         ]}
       >
         {label}
@@ -49,7 +49,8 @@ const styles = StyleSheet.create({
   yellow: { backgroundColor: tokens.colors.coupon },
   blue: { backgroundColor: tokens.colors.primary },
   secondary: { borderWidth: 1, borderColor: tokens.colors.primary },
-  secondaryLabel: { color: tokens.colors.primary },
+  text: { backgroundColor: 'transparent' },
+  accentLabel: { color: tokens.colors.primary },
   pressed: { opacity: 0.75 },
   neutral: { backgroundColor: tokens.colors.surface },
   label: { ...tokens.typography.emphasis, color: tokens.colors.text, textAlign: 'center' },

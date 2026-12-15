@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
@@ -8,6 +8,7 @@ import { AppIcon } from '@/components/app-icon';
 import { CatalogPhoto } from '@/components/catalog-photo';
 import { OfferCard } from '@/components/offer-card';
 import { PriceRow } from '@/components/price-row';
+import { SearchField } from '@/components/search-field';
 import { SectionTitle } from '@/components/section-title';
 import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
 import { useCatalogCity } from '@/features/location/catalog-city';
@@ -33,31 +34,25 @@ export function PriceComparisonScreen() {
   const highlights = catalog.priceHighlights;
 
   return (
-    <CatalogScreen title="Comparação de Preço">
+    <CatalogScreen title="Comparação de Preço" editorial>
       <View style={styles.banner}>
+        <AppIcon name="chart" size={24} color={tokens.colors.primary} />
         <Text accessibilityRole="header" style={styles.bannerTitle}>
           Compare e economize de verdade!
         </Text>
-        <AppIcon name="chart" size={32} color={tokens.colors.text} />
       </View>
 
-      <View style={styles.search}>
-        <AppIcon name="search" size={20} color={tokens.colors.background} />
-        <TextInput
-          accessibilityLabel="Digite o produto"
-          accessibilityRole="searchbox"
-          placeholder="Digite o produto..."
-          placeholderTextColor={tokens.colors.surface}
-          style={styles.searchInput}
-          value={query}
-          onChangeText={(value) => {
-            setQuery(value);
-            setSelectedId(undefined);
-            setComparedId(undefined);
-            setExpanded(false);
-          }}
-        />
-      </View>
+      <SearchField
+        accessibilityLabel="Digite o produto"
+        placeholder="Digite o produto..."
+        value={query}
+        onChangeText={(value) => {
+          setQuery(value);
+          setSelectedId(undefined);
+          setComparedId(undefined);
+          setExpanded(false);
+        }}
+      />
 
       {!product &&
         (matchingProducts.length ? (
@@ -82,7 +77,6 @@ export function PriceComparisonScreen() {
           <Text style={styles.productName}>{product.name}</Text>
           <CatalogAction
             label="Comparar"
-            tone="blue"
             onPress={() => {
               setComparedId(product.id);
               setExpanded(false);
@@ -100,6 +94,7 @@ export function PriceComparisonScreen() {
               <Pressable
                 key={price.id}
                 accessibilityRole="link"
+                style={index > 0 && styles.quoteDivider}
                 onPress={() =>
                   router.push({
                     pathname: '/estabelecimentos/[id]',
@@ -111,6 +106,7 @@ export function PriceComparisonScreen() {
                   establishmentName={price.storeName}
                   priceInCents={price.priceInCents}
                   isLowest={index === 0}
+                  grouped
                 />
               </Pressable>
             );
@@ -118,7 +114,8 @@ export function PriceComparisonScreen() {
           {prices.length > 2 && (
             <CatalogAction
               label={expanded ? 'Mostrar menos lojas' : 'Ver todas as lojas'}
-              tone="blue"
+              tone="text"
+              style={styles.quotesAction}
               onPress={() => setExpanded(!expanded)}
             />
           )}
@@ -129,7 +126,7 @@ export function PriceComparisonScreen() {
 
       {highlights.length > 0 && (
         <View style={styles.highlights}>
-          <SectionTitle title="Compra nesse preço" />
+          <SectionTitle title="Compra nesse preço" compact />
           <View style={styles.highlightGrid}>
             {highlights.map((offer) => (
               <View key={offer.id} style={styles.highlightTile}>
@@ -156,46 +153,40 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.md,
     padding: tokens.spacing.lg,
     borderRadius: tokens.radii.card,
-    backgroundColor: tokens.colors.brand,
-    backgroundImage: tokens.gradients.brand,
+    backgroundColor: tokens.colors.surface,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
   },
-  bannerTitle: { ...tokens.typography.heading, flex: 1, color: tokens.colors.text },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: tokens.sizes.touchTarget,
-    gap: tokens.spacing.sm,
-    paddingHorizontal: tokens.spacing.md,
-    paddingVertical: tokens.spacing.sm,
-    borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.text,
-  },
-  searchInput: {
-    ...tokens.typography.body,
-    flex: 1,
-    color: tokens.colors.background,
-    minHeight: tokens.sizes.touchTarget,
-  },
+  bannerTitle: { ...tokens.typography.emphasis, flex: 1, color: tokens.colors.text },
   product: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: tokens.spacing.sm,
-    padding: tokens.spacing.md,
+    padding: tokens.spacing.cardPadding,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
     borderRadius: tokens.radii.card,
     backgroundColor: tokens.colors.surface,
   },
   productImage: {
-    width: tokens.sizes.touchTarget,
-    height: tokens.sizes.touchTarget,
+    width: tokens.sizes.bottomBar,
+    height: tokens.sizes.bottomBar,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: tokens.spacing.sm,
-    backgroundColor: tokens.colors.background,
-    backgroundImage: tokens.gradients.media,
+    borderRadius: tokens.radii.button,
+    backgroundColor: tokens.colors.surfaceElevated,
   },
-  productName: { ...tokens.typography.emphasis, flexGrow: 1, color: tokens.colors.text },
-  quotes: { gap: tokens.spacing.sm },
+  productName: { ...tokens.typography.emphasis, flex: 1, color: tokens.colors.text },
+  quotes: {
+    backgroundColor: tokens.colors.surface,
+    borderColor: tokens.colors.border,
+    borderWidth: 1,
+    borderRadius: tokens.radii.card,
+    overflow: 'hidden',
+  },
+  quoteDivider: { borderTopWidth: 1, borderTopColor: tokens.colors.border },
+  quotesAction: { borderTopWidth: 1, borderTopColor: tokens.colors.border, borderRadius: 0 },
   highlights: { gap: tokens.spacing.sm },
   highlightGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
   highlightTile: { flex: 1, flexBasis: tokens.sizes.offerTile },
