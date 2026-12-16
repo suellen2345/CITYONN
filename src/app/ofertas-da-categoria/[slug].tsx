@@ -1,10 +1,10 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { CategoryOffersScreen } from '@/features/offers/category-offers-screen';
-import { MOCK_CATEGORY_PAGES } from '@/services/catalog/category-pages';
+import { launchCatalogData } from '@/services/catalog/mock-catalog';
 
 export function generateStaticParams() {
-  return MOCK_CATEGORY_PAGES.map(({ slug }) => ({ slug }));
+  return launchCatalogData.catalog.categoryPages.map(({ slug }) => ({ slug }));
 }
 
 export default function CategoryOffersRoute() {

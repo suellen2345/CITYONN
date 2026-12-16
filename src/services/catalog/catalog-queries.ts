@@ -1,0 +1,271 @@
+import type { CatalogProduct, Period, ProductIdentity, Publication } from '@/types';
+
+import type { CatalogRecords, CityCatalog } from './catalog-source';
+
+const PRICE_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+
+export function isCurrentPrice(confirmedAt: string, now: number) {
+  const age = now - Date.parse(confirmedAt);
+  return age >= 0 && age <= PRICE_MAX_AGE;
+}
+
+export function isInPeriod(period: Period, now: number) {
+  return Date.parse(period.startsAt) <= now && now < Date.parse(period.endsAt);
+}
+
+export function sameIdentity(a: ProductIdentity, b: ProductIdentity) {
+  return (
+    a.brand === b.brand &&
+    a.model === b.model &&
+    a.variant === b.variant &&
+    a.quantity === b.quantity &&
+    a.unit === b.unit
+  );
+}
+
+export function comparePrices(catalog: CityCatalog, product: CatalogProduct) {
+  const identity = catalog.products.find(({ id }) => id === product.id);
+  if (!identity) return [];
+  const stores = new Map(catalog.establishments.map((store) => [store.id, store.name]));
+  const eligible = catalog.listings
+    .flatMap((listing) => {
+      const storeName = stores.get(listing.establishmentId);
+      if (
+        !storeName ||
+        listing.stale ||
+        !listing.catalogLink?.confirmed ||
+        listing.catalogLink.productId !== identity.id ||
+        !sameIdentity(listing.identity, identity)
+      )
+        return [];
+      return [
+        {
+          id: listing.id,
+          establishmentId: listing.establishmentId,
+          storeName,
+          priceInCents: listing.effectivePriceInCents,
+        },
+      ];
+    })
+    .sort(
+      (a, b) =>
+        a.priceInCents - b.priceInCents ||
+        a.storeName.localeCompare(b.storeName, 'pt-BR') ||
+        a.id.localeCompare(b.id),
+    );
+  const seen = new Set<string>();
+  const quotes = eligible.filter(({ establishmentId }) => {
+    if (seen.has(establishmentId)) return false;
+    seen.add(establishmentId);
+    return true;
+  });
+  const lowest = quotes[0]?.priceInCents;
+  const tied = quotes.filter((quote) => quote.priceInCents === lowest).length > 1;
+  return quotes.map((quote) => ({
+    ...quote,
+    isLowest: quotes.length > 1 && quote.priceInCents === lowest,
+    tied: tied && quote.priceInCents === lowest,
+  }));
+}
+
+export function projectCity(
+  records: CatalogRecords,
+  cityId: string,
+  now: number,
+): CityCatalog | null {
+  const city = records.cities.find((city) => city.id === cityId && city.enabled);
+  if (!city) return null;
+  const categories = records.categories
+    .filter((category) => category.enabled)
+    .sort((a, b) => a.order - b.order);
+  const categoryIds = new Set(categories.map(({ id }) => id));
+  const subcategories = records.subcategories.filter(
+    (item) => item.enabled && categoryIds.has(item.categoryId),
+  );
+  const profiles = records.profiles.filter(
+    (profile) =>
+      profile.cityId === cityId &&
+      profile.status === 'approved' &&
+      records.classifications.some(
+        (link) => link.businessId === profile.id && categoryIds.has(link.categoryId),
+      ),
+  );
+  const profileIds = new Set(profiles.map(({ id }) => id));
+  function isPublic(item: Publication) {
+    return (
+      profileIds.has(item.establishmentId) &&
+      item.status === 'published' &&
+      !item.moderated &&
+      categoryIds.has(item.categoryId) &&
+      records.classifications.some(
+        (link) => link.businessId === item.establishmentId && link.categoryId === item.categoryId,
+      ) &&
+      (!item.subcategoryId ||
+        subcategories.some(
+          (sub) => sub.id === item.subcategoryId && sub.categoryId === item.categoryId,
+        ))
+    );
+  }
+
+  const products = records.listings.filter(
+    (item) => isPublic(item) && Number.isSafeInteger(item.priceInCents) && item.priceInCents > 0,
+  );
+  const services = records.services.filter(isPublic);
+  const candidates = records.promotions.flatMap((promotion) => {
+    if (!isPublic(promotion) || !isInPeriod(promotion, now)) return [];
+    const target = (promotion.target.kind === 'product' ? products : services).find(
+      (item) => item.id === promotion.target.id,
+    );
+    if (
+      !target ||
+      target.establishmentId !== promotion.establishmentId ||
+      target.categoryId !== promotion.categoryId ||
+      target.priceInCents === undefined ||
+      !Number.isSafeInteger(promotion.priceInCents) ||
+      promotion.priceInCents <= 0 ||
+      promotion.priceInCents >= target.priceInCents
+    )
+      return [];
+    return [
+      {
+        promotion,
+        target,
+        basePrice: target.priceInCents,
+        key: promotion.target.kind + ':' + target.id,
+      },
+    ];
+  });
+  // Um conflito de vigência mantém o preço base até que a regra seja definida.
+  const active = candidates.filter(
+    (item) => candidates.filter((other) => other.key === item.key).length === 1,
+  );
+  const effective = new Map(active.map(({ key, promotion }) => [key, promotion.priceInCents]));
+  const promotionalOffers = active.map(({ promotion, target, basePrice }) => ({
+    id: promotion.id,
+    title: target.name,
+    priceInCents: promotion.priceInCents,
+    discountPercent: Math.floor(((basePrice - promotion.priceInCents) * 100) / basePrice),
+    validUntil: promotion.endsAt,
+    categoryId: target.categoryId,
+    mediaId: (promotion.media ?? target.media)?.id,
+  }));
+
+  const format = new Intl.DateTimeFormat('pt-BR', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+    timeZone: city.timezone,
+  });
+  const events = records.events
+    .filter(
+      (event) =>
+        isPublic(event) &&
+        !event.cancelled &&
+        Date.parse(event.startsAt) < Date.parse(event.endsAt) &&
+        now < Date.parse(event.endsAt),
+    )
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
+    .map((event) => ({ ...event, dateLabel: format.format(new Date(event.startsAt)) }));
+  const features = records.features
+    .filter((feature) => {
+      if (!feature.enabled || feature.cityId !== cityId || !isInPeriod(feature, now)) return false;
+      const { kind, id } = feature.target;
+      if (kind === 'profile') return profileIds.has(id);
+      if (kind === 'event') return events.some((event) => event.id === id);
+      return promotionalOffers.some((offer) => offer.id === id);
+    })
+    .sort((a, b) => a.order - b.order);
+
+  const publicServices = services.map((service) => ({
+    ...service,
+    effectivePriceInCents: effective.get('service:' + service.id) ?? service.priceInCents,
+  }));
+  const categoryPages: CityCatalog['categoryPages'] = categories.map((category) => {
+    const page = {
+      category,
+      slug: category.slug,
+      banner: {
+        title: category.presentation.bannerTitle,
+        description: category.presentation.bannerDescription,
+      },
+    };
+    if (category.model === 'events') return { ...page, variant: 'events' };
+    if (category.model === 'services')
+      return {
+        ...page,
+        variant: 'services',
+        services: profiles.flatMap((profile) => {
+          const service = publicServices.find(
+            (item) => item.categoryId === category.id && item.establishmentId === profile.id,
+          );
+          if (!service || profile.kind === 'organizer') return [];
+          return [
+            {
+              id: profile.id,
+              name: profile.name,
+              kind: profile.kind,
+              service: { name: service.name, priceInCents: service.effectivePriceInCents },
+            },
+          ];
+        }),
+      };
+    return {
+      ...page,
+      variant: 'companies',
+      companies: profiles
+        .filter((profile) =>
+          records.classifications.some(
+            (link) => link.businessId === profile.id && link.categoryId === category.id,
+          ),
+        )
+        .map(({ id, name }) => ({ id, name })),
+    };
+  });
+  return {
+    city,
+    categories,
+    subcategories,
+    categoryPages,
+    establishments: profiles.map(({ id, name }) => ({ id, name })),
+    contacts: records.contacts.filter(
+      (contact) => contact.public && profileIds.has(contact.businessId),
+    ),
+    mapLocations: records.locations.filter(
+      (location) =>
+        location.public &&
+        location.confirmed &&
+        profileIds.has(location.businessId) &&
+        location.address.trim() &&
+        Math.abs(location.latitude) <= 90 &&
+        Math.abs(location.longitude) <= 180,
+    ),
+    products: records.products.filter((product) =>
+      products.some(
+        (listing) =>
+          listing.catalogLink?.confirmed &&
+          listing.catalogLink.productId === product.id &&
+          sameIdentity(listing.identity, product),
+      ),
+    ),
+    listings: products.map((listing) => ({
+      ...listing,
+      stale: !isCurrentPrice(listing.priceConfirmedAt, now),
+      effectivePriceInCents: effective.get('product:' + listing.id) ?? listing.priceInCents,
+    })),
+    services: publicServices,
+    dailyOffers: promotionalOffers,
+    promotionalOffers,
+    priceHighlights: promotionalOffers.filter((offer) =>
+      categories.some(
+        (category) => category.id === offer.categoryId && category.model === 'commerce',
+      ),
+    ),
+    trendingOffers: features.flatMap(({ target }) =>
+      target.kind === 'promotion'
+        ? promotionalOffers.filter((offer) => offer.id === target.id)
+        : [],
+    ),
+    events,
+    coupons: records.coupons.filter((coupon) => isPublic(coupon) && isInPeriod(coupon, now)),
+    features,
+  };
+}

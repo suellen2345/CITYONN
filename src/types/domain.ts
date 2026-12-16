@@ -1,54 +1,84 @@
-export type User = {
-  id: string;
-  name: string;
-  email: string;
-  role: 'admin' | 'lojista' | 'consumidor';
-};
-
-export type City = { id: string; name: string; state: string };
-
+export type City = { id: string; name: string; state: string; timezone: string; enabled: boolean };
+export type CategoryModel = 'commerce' | 'food' | 'services' | 'events';
 export type Category = { id: string; name: string };
-
-export type Establishment = {
-  id: string;
-  ownerId?: User['id'];
-  cityId: City['id'];
-  name: string;
-  address?: string;
-  latitude?: number;
-  longitude?: number;
-  whatsApp?: string;
-  logoUrl?: string;
-  status?: 'pendente' | 'aprovado' | 'suspenso';
+export type CatalogCategory = Category & {
+  slug: string;
+  model: CategoryModel;
+  order: number;
+  enabled: boolean;
+  presentation: { bannerTitle: string; bannerDescription: string };
 };
-
-export type EstablishmentCategory = {
-  establishmentId: Establishment['id'];
-  categoryId: Category['id'];
-};
-
-export type CatalogProduct = {
+export type Subcategory = Category & { categoryId: string; order: number; enabled: boolean };
+export type Account = { id: string; role: 'advertiser' | 'admin' };
+export type MediaReference = { id: string; alt?: string };
+export type BusinessProfile = {
   id: string;
+  ownerId: Account['id'];
+  cityId: string;
   name: string;
+  kind: 'company' | 'professional' | 'organizer';
+  status: 'draft' | 'review' | 'changes-requested' | 'approved' | 'suspended';
+  media?: MediaReference;
 };
-
-export type Listing = {
+export type BusinessCategory = { businessId: string; categoryId: string };
+export type BusinessContact = {
+  businessId: string;
+  kind: 'phone' | 'whatsapp' | 'website';
+  value: string;
+  public: boolean;
+};
+export type BusinessLocation = {
+  businessId: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  public: boolean;
+  confirmed: boolean;
+};
+export type ProductIdentity = {
+  brand: string;
+  model?: string;
+  variant?: string;
+  quantity: number;
+  unit: string;
+};
+export type CatalogProduct = ProductIdentity & { id: string; name: string; media?: MediaReference };
+export type Publication = {
   id: string;
-  establishmentId: Establishment['id'];
-  catalogProductId?: CatalogProduct['id'];
+  establishmentId: string;
+  categoryId: string;
+  subcategoryId?: string;
+  status: 'draft' | 'published' | 'paused' | 'archived';
+  moderated: boolean;
+  media?: MediaReference;
+};
+export type Listing = Publication & {
   name: string;
-  normalizedName: string;
-  description?: string;
-  imageUrl?: string;
+  identity: ProductIdentity;
+  catalogLink?: { productId: string; confirmed: boolean };
   priceInCents: number;
-  active: boolean;
+  priceConfirmedAt: string;
 };
-
-export type Promotion = {
+export type ServiceListing = Publication & {
+  name: string;
+  priceInCents?: number;
+  priceMode: 'fixed' | 'from' | 'quote';
+};
+export type Period = { startsAt: string; endsAt: string };
+export type Promotion = Publication &
+  Period & {
+    target: { kind: 'product' | 'service'; id: string };
+    priceInCents: number;
+    conditions: string;
+  };
+export type Coupon = Publication &
+  Period & { name: string; benefit: string; conditions: string; code?: string };
+export type CatalogEventRecord = Publication &
+  Period & { name: string; description: string; venue: string; cancelled: boolean };
+export type EditorialFeature = Period & {
   id: string;
-  listingId: Listing['id'];
-  priceInCents: number;
-  startsAt: string;
-  endsAt: string;
-  manuallyEndedAt?: string;
+  cityId: string;
+  enabled: boolean;
+  order: number;
+  target: { kind: 'profile' | 'promotion' | 'event'; id: string };
 };

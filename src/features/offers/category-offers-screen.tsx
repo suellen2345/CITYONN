@@ -17,7 +17,11 @@ export function CategoryOffersScreen({ slug }: { slug: string }) {
     >
       {offers.length ? (
         offers.map((offer) => (
-          <OfferCard key={offer.id} {...offer} photo={OFFER_PHOTOS[offer.id]} />
+          <OfferCard
+            key={offer.id}
+            {...offer}
+            photo={offer.mediaId ? OFFER_PHOTOS[offer.mediaId] : undefined}
+          />
         ))
       ) : (
         <CatalogEmpty

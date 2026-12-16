@@ -9,14 +9,18 @@ type PriceRowProps = {
   establishmentName: string;
   priceInCents: number;
   isLowest?: boolean;
+  tied?: boolean;
   grouped?: boolean;
+  confirmedLabel?: string;
 };
 
 export function PriceRow({
   establishmentName,
   priceInCents,
   isLowest,
+  tied,
   grouped = false,
+  confirmedLabel,
 }: PriceRowProps) {
   return (
     <View style={[styles.row, grouped && styles.grouped]}>
@@ -25,7 +29,10 @@ export function PriceRow({
       </View>
       <View style={styles.details}>
         <Text style={styles.name}>{establishmentName}</Text>
-        {isLowest && <Text style={styles.badge}>Mais barato</Text>}
+        {confirmedLabel && <Text style={styles.confirmed}>{confirmedLabel}</Text>}
+        {isLowest && (
+          <Text style={styles.badge}>{tied ? 'Menor preço empatado' : 'Mais barato'}</Text>
+        )}
       </View>
       <PriceText priceInCents={priceInCents} tone={isLowest ? 'lowest' : 'default'} />
       <AppIcon name="chevron-right" size={16} color={tokens.colors.textSecondary} />
@@ -55,6 +62,7 @@ const styles = StyleSheet.create({
   },
   details: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.xs },
   name: { ...tokens.typography.body, color: tokens.colors.textPrimary },
+  confirmed: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   badge: {
     ...tokens.typography.caption,
     backgroundColor: tokens.colors.success,

@@ -32,7 +32,7 @@ export function LocationScreen() {
             <Text style={styles.name}>
               {city.name} - {city.state}
             </Text>
-            <Text style={styles.here}>Você está aqui!</Text>
+            <Text style={styles.here}>Mapa ilustrativo de demonstração</Text>
           </View>
         </View>
       </View>

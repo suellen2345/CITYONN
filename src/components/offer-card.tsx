@@ -8,7 +8,7 @@ import { CatalogPhoto } from './catalog-photo';
 
 type OfferCardProps = {
   title: string;
-  priceInCents: number;
+  priceInCents?: number;
   discountPercent?: number;
   validityLabel?: string;
   photo?: ImageSourcePropType;
@@ -35,7 +35,11 @@ export function OfferCard({
       </View>
       <View style={tile ? styles.tileDetails : styles.details}>
         <Text style={tile ? styles.tileTitle : styles.title}>{title}</Text>
-        <PriceText priceInCents={priceInCents} tone="offer" />
+        {priceInCents === undefined ? (
+          <Text style={styles.secondary}>Sob consulta</Text>
+        ) : (
+          <PriceText priceInCents={priceInCents} tone="offer" />
+        )}
         {validityLabel && <Text style={styles.secondary}>{validityLabel}</Text>}
       </View>
       {discountPercent !== undefined && (

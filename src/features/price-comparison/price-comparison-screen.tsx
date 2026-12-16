@@ -105,7 +105,11 @@ export function PriceComparisonScreen() {
                 <PriceRow
                   establishmentName={price.storeName}
                   priceInCents={price.priceInCents}
-                  isLowest={index === 0}
+                  isLowest={price.isLowest}
+                  tied={price.tied}
+                  confirmedLabel={new Intl.DateTimeFormat('pt-BR', {
+                    timeZone: catalog.city.timezone,
+                  }).format(new Date(listing.priceConfirmedAt))}
                   grouped
                 />
               </Pressable>
@@ -135,7 +139,7 @@ export function PriceComparisonScreen() {
                   priceInCents={offer.priceInCents}
                   discountPercent={offer.discountPercent}
                   variant="tile"
-                  photo={OFFER_PHOTOS[offer.id]}
+                  photo={offer.mediaId ? OFFER_PHOTOS[offer.mediaId] : undefined}
                 />
               </View>
             ))}

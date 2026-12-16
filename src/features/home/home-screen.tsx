@@ -127,7 +127,7 @@ export function HomeScreen() {
                     title={offer.title}
                     priceInCents={offer.priceInCents}
                     variant="tile"
-                    photo={OFFER_PHOTOS[offer.id]}
+                    photo={offer.mediaId ? OFFER_PHOTOS[offer.mediaId] : undefined}
                   />
                 </View>
               ))}

@@ -25,6 +25,11 @@ export function OffersScreen() {
   }
   const { catalog } = useCatalogCity();
   const offers = catalog.promotionalOffers;
+  const date = new Intl.DateTimeFormat('pt-BR', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+    timeZone: catalog.city.timezone,
+  });
 
   return (
     <CatalogScreen title="Ofertas e Cupons" editorial>
@@ -41,9 +46,8 @@ export function OffersScreen() {
           <View style={styles.banner}>
             <View style={styles.bannerCopy}>
               <Text accessibilityRole="header" style={styles.bannerTitle}>
-                OFERTAS IMPERDÍVEIS<Text aria-hidden> -</Text>
+                PROMOÇÕES VIGENTES
               </Text>
-              <Text style={styles.bannerTitle}>Até 70% OFF</Text>
             </View>
             <CatalogPhoto source={SHOWCASE_PHOTOS.store} style={styles.bannerPhoto} />
           </View>
@@ -55,7 +59,8 @@ export function OffersScreen() {
                   title={offer.title}
                   priceInCents={offer.priceInCents}
                   discountPercent={offer.discountPercent}
-                  photo={OFFER_PHOTOS[offer.id]}
+                  validityLabel={'Até ' + date.format(new Date(offer.validUntil))}
+                  photo={offer.mediaId ? OFFER_PHOTOS[offer.mediaId] : undefined}
                 />
               ))
             ) : (
@@ -66,6 +71,15 @@ export function OffersScreen() {
       )}
       {activeTab === 'Ofertas' ? (
         <CouponCard onPress={() => setActiveTab('Cupons')} />
+      ) : catalog.coupons.length ? (
+        catalog.coupons.map((coupon) => (
+          <View key={coupon.id} style={[styles.couponCard, styles.couponDetails]}>
+            <SectionTitle compact title={coupon.name} />
+            <Text style={styles.couponDescription}>{coupon.benefit}</Text>
+            <Text style={styles.couponDescription}>{coupon.conditions}</Text>
+            <Text style={styles.couponDescription}>Até {date.format(new Date(coupon.endsAt))}</Text>
+          </View>
+        ))
       ) : (
         <CatalogEmpty message="Nenhum cupom disponível no momento." />
       )}
@@ -118,6 +132,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.card,
   },
   offers: { gap: tokens.spacing.sm },
+  couponDetails: { flexDirection: 'column', alignItems: 'stretch' },
   couponCard: {
     flexDirection: 'row',
     flexWrap: 'wrap',

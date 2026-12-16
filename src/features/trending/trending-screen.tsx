@@ -13,27 +13,14 @@ import { categoryDestination } from '@/features/categories/category-destination'
 import { useCatalogCity } from '@/features/location/catalog-city';
 import { tokens } from '@/theme';
 
-const STORE_CATEGORIES = new Set([
-  'supermarkets',
-  'stores',
-  'pharmacies',
-  'pet-shops',
-  'fashion',
-  'electronics',
-  'furniture',
-]);
-const SERVICE_CATEGORIES = new Set(['services', 'restaurants']);
-
 export function TrendingScreen() {
   const router = useRouter();
   const [selection, setSelection] = useState('Todos');
   const { catalog } = useCatalogCity();
-  const categories = catalog.categories.filter(({ id }) => {
-    if (id === 'beauty' || id === 'events') return false;
-    if (selection === 'Todos') return true;
-    if (selection === 'Lojas') return STORE_CATEGORIES.has(id);
-    if (selection === 'Serviços') return SERVICE_CATEGORIES.has(id);
-    return !STORE_CATEGORIES.has(id) && !SERVICE_CATEGORIES.has(id);
+  const categories = catalog.categories.filter(({ model }) => {
+    if (selection === 'Lojas') return model === 'commerce';
+    if (selection === 'Serviços') return model === 'services';
+    return true;
   });
   const offers = catalog.trendingOffers;
 
@@ -59,14 +46,14 @@ export function TrendingScreen() {
         <CatalogEmpty message="Nenhuma categoria neste filtro." />
       )}
       <View style={styles.section}>
-        <SectionTitle compact title="Ofertas em Alta" />
+        <SectionTitle compact title="Destaques editoriais" />
         {offers.length > 0 ? (
           offers.map((offer) => (
             <OfferCard
               key={offer.id}
               title={offer.title}
               priceInCents={offer.priceInCents}
-              photo={OFFER_PHOTOS[offer.id]}
+              photo={offer.mediaId ? OFFER_PHOTOS[offer.mediaId] : undefined}
             />
           ))
         ) : (

@@ -9,15 +9,9 @@ import { tokens } from '@/theme';
 
 export function EstablishmentDetailScreen({ id }: { id: string }) {
   const { catalog, city } = useCatalogCity();
-  const company =
-    catalog.establishments.find((entry) => entry.id === id) ??
-    catalog.categoryPages
-      .flatMap((page) => (page.variant === 'services' ? page.services : page.companies))
-      .find((entry) => entry.id === id);
-  const services = catalog.categoryPages
-    .flatMap((page) => (page.variant === 'services' ? page.services : []))
-    .filter((entry) => entry.id === id);
-  const listings = catalog.listings.filter((entry) => entry.active && entry.establishmentId === id);
+  const company = catalog.establishments.find((entry) => entry.id === id);
+  const services = catalog.services.filter((entry) => entry.establishmentId === id);
+  const listings = catalog.listings.filter((entry) => entry.establishmentId === id);
 
   return (
     <CatalogScreen title={company?.name ?? 'Estabelecimento'} showBack editorial>
@@ -31,17 +25,23 @@ export function EstablishmentDetailScreen({ id }: { id: string }) {
             <OfferCard
               key={listing.id}
               title={listing.name}
-              priceInCents={listing.priceInCents}
-              photo={
-                listing.catalogProductId ? PRODUCT_PHOTOS[listing.catalogProductId] : undefined
+              priceInCents={listing.effectivePriceInCents}
+              validityLabel={
+                listing.stale
+                  ? 'Preço desatualizado · ' +
+                    new Intl.DateTimeFormat('pt-BR', { timeZone: city.timezone }).format(
+                      new Date(listing.priceConfirmedAt),
+                    )
+                  : undefined
               }
+              photo={listing.media ? PRODUCT_PHOTOS[listing.media.id] : undefined}
             />
           ))}
           {services.map((entry) => (
             <OfferCard
               key={entry.id}
               title="Serviço anunciado"
-              priceInCents={entry.service.priceInCents}
+              priceInCents={entry.effectivePriceInCents}
             />
           ))}
           {!listings.length && !services.length && (

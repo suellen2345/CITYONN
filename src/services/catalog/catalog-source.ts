@@ -1,56 +1,82 @@
-import type { CatalogProduct, Category, City, Establishment, Listing } from '@/types';
-import type { AppIconName } from '@/components/app-icon';
+import type {
+  BusinessCategory,
+  BusinessContact,
+  BusinessLocation,
+  BusinessProfile,
+  CatalogCategory,
+  CatalogEventRecord,
+  CatalogProduct,
+  City,
+  Coupon,
+  EditorialFeature,
+  Listing,
+  Promotion,
+  ServiceListing,
+  Subcategory,
+} from '@/types';
+
+export type CatalogRecords = {
+  cities: readonly City[];
+  categories: readonly CatalogCategory[];
+  subcategories: readonly Subcategory[];
+  profiles: readonly BusinessProfile[];
+  classifications: readonly BusinessCategory[];
+  contacts: readonly BusinessContact[];
+  locations: readonly BusinessLocation[];
+  products: readonly CatalogProduct[];
+  listings: readonly Listing[];
+  services: readonly ServiceListing[];
+  promotions: readonly Promotion[];
+  coupons: readonly Coupon[];
+  events: readonly CatalogEventRecord[];
+  features: readonly EditorialFeature[];
+};
 
 export type OfferPreview = {
   id: string;
   title: string;
   priceInCents: number;
-  discountPercent?: number;
-  validUntil?: string;
+  discountPercent: number;
+  validUntil: string;
+  categoryId: string;
+  mediaId?: string;
 };
-
-export type CategoryCompany = Pick<Establishment, 'id' | 'name'>;
-
+export type CategoryCompany = Pick<BusinessProfile, 'id' | 'name'>;
 export type CategoryService = CategoryCompany & {
   kind: 'professional' | 'company';
-  service: { priceInCents: number; rating?: number };
+  service: { priceInCents?: number; name: string };
 };
+export type CatalogEvent = CatalogEventRecord & { dateLabel: string };
 
-export type CatalogEvent = { id: string; name: string; dateLabel: string; description: string };
-
-type CategoryPageBase = {
-  category: Category;
+// Projeção temporária para as rotas e os componentes existentes.
+export type CategoryPage = {
+  category: CatalogCategory;
   slug: string;
-  banner: { title: string; description: string; icon: AppIconName };
-};
-
-export type CategoryPage = CategoryPageBase &
-  (
-    | {
-        variant: 'companies';
-        companies: readonly CategoryCompany[];
-        offerIds?: readonly OfferPreview['id'][];
-      }
-    | {
-        variant: 'services';
-        services: readonly CategoryService[];
-        sectionTitle?: string;
-        footer?: { title: string; description: string };
-      }
-    | { variant: 'events'; companies: readonly CategoryCompany[] }
-  );
+  banner: { title: string; description: string };
+} & (
+  | { variant: 'companies'; companies: readonly CategoryCompany[] }
+  | { variant: 'services'; services: readonly CategoryService[] }
+  | { variant: 'events' }
+);
 
 export type CityCatalog = {
-  categories: readonly Category[];
-  establishments: readonly Establishment[];
+  city: City;
+  categories: readonly CatalogCategory[];
+  subcategories: readonly Subcategory[];
+  establishments: readonly CategoryCompany[];
+  contacts: readonly BusinessContact[];
+  mapLocations: readonly BusinessLocation[];
   products: readonly CatalogProduct[];
-  listings: readonly Listing[];
+  listings: readonly (Listing & { effectivePriceInCents: number; stale: boolean })[];
+  services: readonly (ServiceListing & { effectivePriceInCents?: number })[];
   dailyOffers: readonly OfferPreview[];
   promotionalOffers: readonly OfferPreview[];
   priceHighlights: readonly OfferPreview[];
   trendingOffers: readonly OfferPreview[];
   categoryPages: readonly CategoryPage[];
   events: readonly CatalogEvent[];
+  coupons: readonly Coupon[];
+  features: readonly EditorialFeature[];
 };
 
 export type CatalogSource = {

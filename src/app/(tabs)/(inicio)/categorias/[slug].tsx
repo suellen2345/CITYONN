@@ -1,10 +1,12 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { CategoryScreen } from '@/features/categories/category-screen';
-import { MOCK_CATEGORY_PAGES } from '@/services/catalog/category-pages';
+import { launchCatalogData } from '@/services/catalog/mock-catalog';
 
 export function generateStaticParams() {
-  return MOCK_CATEGORY_PAGES.filter(({ slug }) => slug !== 'beleza').map(({ slug }) => ({ slug }));
+  return launchCatalogData.catalog.categoryPages
+    .filter(({ slug }) => slug !== 'beleza')
+    .map(({ slug }) => ({ slug }));
 }
 
 export default function CategoryRoute() {
