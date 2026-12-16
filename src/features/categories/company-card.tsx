@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { AppIcon } from '@/components/app-icon';
 import { PriceText } from '@/components/price-text';
 import type { CategoryCompany, CategoryService } from '@/services/catalog/catalog-source';
 import { tokens } from '@/theme';
@@ -7,15 +8,16 @@ import { tokens } from '@/theme';
 type CompanyCardProps = {
   company: CategoryCompany;
   cityLabel?: string;
+  context?: string;
   service?: CategoryService['service'];
   onPress?: (companyId: CategoryCompany['id']) => void;
 };
 
-export function CompanyCard({ company, cityLabel, service, onPress }: CompanyCardProps) {
+export function CompanyCard({ company, cityLabel, context, service, onPress }: CompanyCardProps) {
   const initials = company.name
     .split(' ')
     .slice(0, 2)
-    .map((word) => word.charAt(0))
+    .map((word) => word.charAt(0).toLocaleUpperCase('pt-BR'))
     .join('');
 
   const content = (
@@ -26,12 +28,14 @@ export function CompanyCard({ company, cityLabel, service, onPress }: CompanyCar
         </Text>
       </View>
       <View style={styles.details}>
-        <Text style={styles.name}>{company.name}</Text>
+        <Text style={[styles.name, context && styles.discoveryName]}>{company.name}</Text>
+        {context && <Text style={styles.context}>{context}</Text>}
         {cityLabel && <Text style={styles.city}>{cityLabel}</Text>}
         {service?.priceInCents !== undefined && (
           <PriceText priceInCents={service.priceInCents} tone="offer" />
         )}
       </View>
+      {!!context && <AppIcon name="chevron-right" size={18} color={tokens.colors.textSecondary} />}
     </>
   );
 
@@ -42,7 +46,11 @@ export function CompanyCard({ company, cityLabel, service, onPress }: CompanyCar
       accessibilityRole="button"
       accessibilityLabel={company.name}
       onPress={() => onPress(company.id)}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.card,
+        context && styles.discoveryCard,
+        pressed && styles.pressed,
+      ]}
     >
       {content}
     </Pressable>
@@ -61,6 +69,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: tokens.colors.border,
   },
+  discoveryCard: {
+    borderWidth: 0,
+    backgroundColor: tokens.colors.card,
+    padding: tokens.spacing.md,
+  },
+  discoveryName: tokens.typography.emphasis,
+  context: { ...tokens.typography.secondary, color: tokens.colors.textSecondary },
   pressed: { backgroundColor: tokens.colors.background },
   avatar: {
     width: tokens.sizes.touchTarget,

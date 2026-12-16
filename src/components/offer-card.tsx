@@ -14,7 +14,7 @@ type OfferCardProps = {
   discountPercent?: number;
   validityLabel?: string;
   photo?: ImageSourcePropType;
-  variant?: 'row' | 'tile' | 'preview';
+  variant?: 'row' | 'tile' | 'preview' | 'editorial';
 };
 
 export function OfferCard({
@@ -28,11 +28,24 @@ export function OfferCard({
   variant = 'row',
 }: OfferCardProps) {
   const tile = variant === 'tile';
-  const preview = variant === 'preview';
+  const editorial = variant === 'editorial';
+  const preview = variant === 'preview' || editorial;
   return (
-    <View style={[styles.card, tile && styles.tile, preview && styles.preview]}>
+    <View
+      style={[
+        styles.card,
+        tile && styles.tile,
+        preview && styles.preview,
+        editorial && styles.editorial,
+      ]}
+    >
       <View
-        style={[styles.media, tile && styles.tileMedia, preview && styles.previewMedia]}
+        style={[
+          styles.media,
+          tile && styles.tileMedia,
+          preview && styles.previewMedia,
+          editorial && styles.editorialMedia,
+        ]}
         aria-hidden
       >
         {photo ? (
@@ -41,7 +54,7 @@ export function OfferCard({
           <AppIcon name="ticket" color={tokens.colors.textSecondary} />
         )}
       </View>
-      <View style={tile ? styles.tileDetails : styles.details}>
+      <View style={preview || tile ? styles.tileDetails : styles.details}>
         <Text style={tile ? styles.tileTitle : styles.title}>{title}</Text>
         {advertiserName && <Text style={styles.secondary}>{advertiserName}</Text>}
         {previousPriceInCents !== undefined &&
@@ -56,7 +69,11 @@ export function OfferCard({
         {validityLabel && <Text style={styles.secondary}>{validityLabel}</Text>}
       </View>
       {discountPercent !== undefined && (
-        <Text style={[styles.discount, tile && styles.tileDiscount]}>-{discountPercent}%</Text>
+        <Text
+          style={[styles.discount, tile && styles.tileDiscount, preview && styles.imageDiscount]}
+        >
+          -{discountPercent}%
+        </Text>
       )}
     </View>
   );
@@ -92,8 +109,25 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.sm,
     padding: tokens.spacing.sm,
   },
-  preview: { borderWidth: 0, alignItems: 'flex-start' },
-  previewMedia: { width: tokens.sizes.brandMarkLarge, height: tokens.sizes.brandMarkLarge },
+  preview: {
+    flex: 1,
+    flexDirection: 'column',
+    flexWrap: 'nowrap',
+    alignItems: 'stretch',
+    borderWidth: 0,
+    gap: tokens.spacing.sm,
+    padding: tokens.spacing.sm,
+  },
+  previewMedia: { width: '100%', height: tokens.sizes.offerTile },
+  editorial: { padding: tokens.spacing.md, backgroundColor: tokens.colors.elevated },
+  editorialMedia: { height: tokens.sizes.bottomBar * 2 },
+  imageDiscount: {
+    position: 'absolute',
+    top: tokens.spacing.md,
+    right: tokens.spacing.md,
+    backgroundColor: tokens.colors.background,
+    color: tokens.colors.onPrimary,
+  },
   tileMedia: { width: '100%', height: tokens.sizes.bottomBar },
   tileDetails: { gap: tokens.spacing.xs },
   tileTitle: { ...tokens.typography.caption, color: tokens.colors.textPrimary },

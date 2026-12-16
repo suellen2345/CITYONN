@@ -12,6 +12,8 @@ type CategoryGridProps = {
   renderIcon?: (category: Category) => ReactNode;
   columns?: 2 | 4;
   featuredId?: Category['id'];
+  discovery?: boolean;
+  extra?: { label: string; accessibilityLabel: string; onPress: () => void };
 };
 
 export function CategoryGrid({
@@ -20,6 +22,8 @@ export function CategoryGrid({
   renderIcon,
   columns,
   featuredId,
+  discovery = false,
+  extra,
 }: CategoryGridProps) {
   const { width, fontScale } = useWindowDimensions();
   const visibleColumns = columns ?? (width / fontScale < 360 ? 2 : 3);
@@ -35,6 +39,7 @@ export function CategoryGrid({
           disabled={!onCategoryPress}
           style={({ pressed }) => [
             styles.tile,
+            discovery && styles.discoveryTile,
             pressed && styles.pressed,
             columnStyles[visibleColumns],
             category.id === featuredId && styles.featured,
@@ -43,11 +48,36 @@ export function CategoryGrid({
           {renderIcon ? (
             renderIcon(category)
           ) : (
-            <AppIcon name={categoryIconName(category.id)} color={tokens.colors.primary} />
+            <View style={discovery && styles.iconSurface}>
+              <AppIcon
+                name={categoryIconName(category.id)}
+                size={discovery ? 24 : undefined}
+                color={discovery ? tokens.colors.accentText : tokens.colors.primary}
+              />
+            </View>
           )}
-          <Text style={styles.label}>{category.name}</Text>
+          <Text style={[styles.label, discovery && styles.discoveryLabel]}>{category.name}</Text>
         </Pressable>
       ))}
+      {extra && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={extra.accessibilityLabel}
+          onPress={extra.onPress}
+          style={({ pressed }) => [
+            styles.tile,
+            discovery && styles.discoveryTile,
+            columnStyles[visibleColumns],
+            styles.extra,
+            pressed && styles.pressed,
+          ]}
+        >
+          <View style={discovery && styles.iconSurface}>
+            <AppIcon name="chevron-right" size={24} color={tokens.colors.accentText} />
+          </View>
+          <Text style={[styles.label, discovery && styles.discoveryLabel]}>{extra.label}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -67,6 +97,24 @@ const styles = StyleSheet.create({
     minWidth: tokens.sizes.touchTarget,
     padding: tokens.spacing.xs,
   },
+  discoveryTile: {
+    borderWidth: 0,
+    backgroundColor: tokens.colors.card,
+    paddingVertical: tokens.spacing.sm,
+    paddingHorizontal: tokens.spacing.xs,
+    gap: tokens.spacing.sm,
+    minHeight: tokens.sizes.touchTarget * 1.75,
+  },
+  iconSurface: {
+    backgroundColor: tokens.colors.elevated,
+    width: tokens.sizes.brandMark + tokens.spacing.xs,
+    height: tokens.sizes.brandMark + tokens.spacing.xs,
+    borderRadius: tokens.radii.button,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  discoveryLabel: { ...tokens.typography.categoryLabel, fontWeight: '600' },
+  extra: { backgroundColor: tokens.colors.surface },
   pressed: { opacity: tokens.interaction.pressedOpacity },
   half: { flexBasis: '45%' },
   third: { flexBasis: '30%' },

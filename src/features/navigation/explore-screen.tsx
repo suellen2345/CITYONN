@@ -20,7 +20,7 @@ export function ExploreScreen() {
   const byCategory = catalog.categoryPages.flatMap((page) => {
     if (page.variant === 'events') return [];
     const first = page.variant === 'services' ? page.services[0] : page.companies[0];
-    return first ? [first] : [];
+    return first ? [{ ...first, categoryName: page.category.name }] : [];
   });
   const businesses = [
     ...new Map(byCategory.map((company) => [company.id, company])).values(),
@@ -44,6 +44,7 @@ export function ExploreScreen() {
         <SectionTitle title="Categorias" compact />
         {catalog.categories.length ? (
           <CategoryGrid
+            discovery
             categories={catalog.categories}
             onCategoryPress={({ id }) => openCategory(id)}
           />
@@ -67,6 +68,7 @@ export function ExploreScreen() {
             <CompanyCard
               key={company.id}
               company={company}
+              context={company.categoryName}
               onPress={(id) =>
                 router.navigate({
                   pathname: publicDetailPath(segments, 'estabelecimentos/[id]'),
@@ -84,7 +86,7 @@ export function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
-  search: { justifyContent: 'flex-start', backgroundColor: tokens.colors.elevated },
-  agenda: { justifyContent: 'flex-start' },
+  search: { justifyContent: 'flex-start', paddingHorizontal: 0, backgroundColor: 'transparent' },
+  agenda: { justifyContent: 'flex-start', backgroundColor: tokens.colors.card },
   section: { gap: tokens.spacing.sm },
 });
