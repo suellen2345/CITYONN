@@ -1,0 +1,17 @@
+# Navegação pública implementada na Fase 3.1
+
+O Stack raiz hospeda a Splash, as cinco abas, a busca transitória e os destinos de ajuda, sobre, entrada e cadastro empresarial. A Splash consulta a cidade inicial da fonte local e substitui a própria entrada por `/home`. Uma falha oferece nova tentativa. A cidade selecionada vive em memória.
+
+Cada aba tem uma pilha com âncora própria. Início abre `/home`, Explorar abre `/explorar`, Ofertas abre `/ofertas-e-cupons`, Mapa abre `/mapa` e Mais abre `/mais`. As rotas de categoria, perfil, evento e ofertas por categoria são declaradas uma vez em um grupo compartilhado do Expo Router. Os links internos qualificam a aba de origem. Assim, o detalhe permanece na pilha adequada e herda a barra inferior. Um link direto sem grupo usa a resolução padrão do Expo Router e a âncora do grupo resolvido.
+
+A troca de aba preserva as pilhas. Uma nova seleção da aba ativa usa a ação de retorno à raiz do Stack. Na raiz, o scroll usa `useScrollToTop`. Uma mudança de ID da cidade remonta o navegador público para descartar pilhas e estado anteriores. Os detalhes continuam consultando apenas as projeções públicas da cidade atual.
+
+| Caminho legado                 | Encaminhamento                                   |
+| ------------------------------ | ------------------------------------------------ |
+| `/em-alta`                     | Redireciona para Explorar.                       |
+| `/beleza`                      | Redireciona para a categoria Beleza em Explorar. |
+| `/comparacao-de-preco`         | Preserva a URL como tela interna de Início.      |
+| `/minha-localizacao`           | Redireciona para Mapa.                           |
+| `/ofertas-da-categoria/[slug]` | Preserva a listagem transitória por categoria.   |
+
+O Web estático gera parâmetros a partir do catálogo público disponível no build. IDs inexistentes ou excluídos da exportação dependem da página 404 e da configuração vigente do host. A entrada direta não carrega o histórico privado de uma aba. A rota de busca anuncia que a funcionalidade está em preparação. A pesquisa local da Home identifica seu escopo como ofertas do dia. A página unificada de produto e comparação e os detalhes de promoção, cupom e serviço seguem as fases previstas no roadmap.

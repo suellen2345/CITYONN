@@ -1,6 +1,6 @@
-import { Link, useRouter } from 'expo-router';
+import { useSegments, useRouter, useScrollToTop } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
-import { useState } from 'react';
+import { useRef, type ComponentRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -17,8 +17,7 @@ import { useCatalogCity } from '@/features/location/catalog-city';
 import { categoryDestination } from '@/features/categories/category-destination';
 import { tokens } from '@/theme';
 
-const SEARCH_LABEL = 'O que você deseja procurar?';
-const TRENDING_TILE = { id: 'trending', name: 'Em Alta' };
+const SEARCH_LABEL = 'Filtrar ofertas do dia';
 
 function searchKey(value: string) {
   return value.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '');
@@ -26,6 +25,9 @@ function searchKey(value: string) {
 
 export function HomeScreen() {
   const router = useRouter();
+  const segments: readonly string[] = useSegments();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  useScrollToTop(scroll);
   const focused = useIsFocused();
   const [query, setQuery] = useState('');
   const { city, catalog } = useCatalogCity();
@@ -34,12 +36,7 @@ export function HomeScreen() {
   const offers = catalog.dailyOffers.filter((offer) => searchKey(offer.title).includes(term));
 
   function openCategory(id: string) {
-    if (id === TRENDING_TILE.id) {
-      router.navigate('/em-alta');
-      return;
-    }
-
-    const destination = categoryDestination(catalog, id);
+    const destination = categoryDestination(catalog, id, segments);
     if (destination) router.navigate(destination);
   }
 
@@ -51,6 +48,7 @@ export function HomeScreen() {
       style={styles.screen}
     >
       <ScrollView
+        ref={scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -67,29 +65,19 @@ export function HomeScreen() {
           }
         />
 
-        <View style={styles.accountActions}>
-          <Link href="/entrar" push asChild>
-            <CatalogAction
-              label="Entrar"
-              accessibilityRole="link"
-              tone="secondary"
-              style={styles.accountAction}
-            />
-          </Link>
-          <Link href="/cadastro-de-empresa" push asChild>
-            <CatalogAction
-              label="Cadastrar-se"
-              accessibilityRole="link"
-              style={styles.accountAction}
-            />
-          </Link>
-        </View>
+        <CatalogAction
+          label="Busca global (em preparação)"
+          tone="text"
+          onPress={() => router.navigate('/busca')}
+        />
 
         <ShowcaseBanner
           editorial
           title="Compare preços e economize!"
           description="Encontre o menor preço perto de você."
           photo={SHOWCASE_PHOTOS.supermarket}
+          actionLabel="Comparar preços"
+          onAction={() => router.navigate('/comparacao-de-preco')}
         />
 
         <SearchField
@@ -106,8 +94,7 @@ export function HomeScreen() {
         <View style={styles.section}>
           <SectionTitle title="Categorias" compact />
           <CategoryGrid
-            categories={[TRENDING_TILE, ...catalog.categories]}
-            featuredId={TRENDING_TILE.id}
+            categories={catalog.categories}
             onCategoryPress={({ id }) => openCategory(id)}
           />
         </View>
@@ -164,8 +151,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  accountActions: { flexDirection: 'row', gap: tokens.spacing.sm },
-  accountAction: { flex: 1 },
   actionLabel: { ...tokens.typography.emphasis, color: tokens.colors.textPrimary },
   section: { gap: tokens.spacing.sm },
   offers: { gap: tokens.spacing.sm },

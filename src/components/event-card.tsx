@@ -1,15 +1,17 @@
-import { useRouter } from 'expo-router';
+import { useSegments, useRouter } from 'expo-router';
 import { CatalogAction } from './catalog-action';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import type { CatalogEvent } from '@/services/catalog/catalog-source';
+import { publicDetailPath } from '@/features/navigation/public-tabs';
 import { tokens } from '@/theme';
 
 import { CatalogPhoto } from './catalog-photo';
 
 export function EventCard({ event }: { event: CatalogEvent }) {
   const router = useRouter();
+  const segments = useSegments();
   return (
     <View style={styles.event}>
       <CatalogPhoto source={SHOWCASE_PHOTOS.concert} style={styles.eventImage} />
@@ -20,7 +22,12 @@ export function EventCard({ event }: { event: CatalogEvent }) {
         <CatalogAction
           label="Ver detalhes"
           tone="text"
-          onPress={() => router.push({ pathname: '/eventos/[id]', params: { id: event.id } })}
+          onPress={() =>
+            router.navigate({
+              pathname: publicDetailPath(segments, 'eventos/[id]'),
+              params: { id: event.id },
+            })
+          }
         />
       </View>
     </View>

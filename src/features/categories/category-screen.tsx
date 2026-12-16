@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useSegments, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -10,6 +10,7 @@ import { ShowcaseBanner } from '@/components/showcase-banner';
 import { VisualSelector } from '@/components/visual-selector';
 import { CATEGORY_PHOTOS, OFFER_PHOTOS } from '@/constants/catalog-photos';
 import { useCatalogCity } from '@/features/location/catalog-city';
+import { publicDetailPath } from '@/features/navigation/public-tabs';
 import { tokens } from '@/theme';
 
 import { categoryOffers } from './category-offers';
@@ -17,6 +18,7 @@ import { CompanyCard } from './company-card';
 
 export function CategoryScreen({ slug }: { slug: string }) {
   const router = useRouter();
+  const segments = useSegments();
   const [selection, setSelection] = useState('Empresas');
   const { city, catalog } = useCatalogCity();
   const page = catalog.categoryPages.find((entry) => entry.slug === slug);
@@ -24,7 +26,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
   if (!page) {
     return (
       <CatalogScreen title="Categorias" showBack editorial>
-        <CatalogEmpty />
+        <CatalogEmpty message="Categoria indisponível nesta cidade." />
       </CatalogScreen>
     );
   }
@@ -40,7 +42,10 @@ export function CategoryScreen({ slug }: { slug: string }) {
       : [];
 
   function openCompany(id: string) {
-    router.push({ pathname: '/estabelecimentos/[id]', params: { id } });
+    router.navigate({
+      pathname: publicDetailPath(segments, 'estabelecimentos/[id]'),
+      params: { id },
+    });
   }
 
   return (
@@ -61,7 +66,12 @@ export function CategoryScreen({ slug }: { slug: string }) {
         description={banner.description}
         actionLabel="Ver ofertas →"
         actionTone="yellow"
-        onAction={() => router.push({ pathname: '/ofertas-da-categoria/[slug]', params: { slug } })}
+        onAction={() =>
+          router.push({
+            pathname: publicDetailPath(segments, 'ofertas-da-categoria/[slug]'),
+            params: { slug },
+          })
+        }
         photo={CATEGORY_PHOTOS[category.id]}
       />
       {page.variant === 'companies' && (

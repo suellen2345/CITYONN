@@ -4,9 +4,7 @@ import { CategoryScreen } from '@/features/categories/category-screen';
 import { launchCatalogData } from '@/services/catalog/mock-catalog';
 
 export function generateStaticParams() {
-  return launchCatalogData.catalog.categoryPages
-    .filter(({ slug }) => slug !== 'beleza')
-    .map(({ slug }) => ({ slug }));
+  return launchCatalogData.catalog.categoryPages.map(({ slug }) => ({ slug }));
 }
 
 export default function CategoryRoute() {

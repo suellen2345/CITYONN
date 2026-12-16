@@ -1,6 +1,6 @@
-import { useRouter } from 'expo-router';
+import { useRouter, useScrollToTop, useSegments } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
-import type { ReactNode } from 'react';
+import { useRef, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -22,13 +22,16 @@ export function CatalogScreen({
   editorial = false,
 }: CatalogScreenProps) {
   const router = useRouter();
+  const segments: readonly string[] = useSegments();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  useScrollToTop(scroll);
   const focused = useIsFocused();
 
   function goBack() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.navigate('/home');
+      router.replace(segments.includes('(explorar)') ? '/explorar' : '/home');
     }
   }
 
@@ -40,6 +43,7 @@ export function CatalogScreen({
       style={styles.screen}
     >
       <ScrollView
+        ref={scroll}
         contentContainerStyle={[styles.content, editorial && styles.editorialContent]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={!editorial}

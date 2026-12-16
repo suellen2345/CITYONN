@@ -6,14 +6,14 @@ import { AppIcon, type AppIconName } from '@/components/app-icon';
 import { useCatalogCity } from '@/features/location/catalog-city';
 import { tokens } from '@/theme';
 
-const MENU_ITEMS: readonly { label: string; icon: AppIconName; href?: Href }[] = [
+const MENU_ITEMS: readonly { label: string; icon: AppIconName; href: Href }[] = [
   { label: 'Anuncie sua empresa', icon: 'megaphone', href: '/cadastro-de-empresa' },
   {
     label: 'Cupons de Desconto',
     icon: 'ticket',
     href: { pathname: '/ofertas-e-cupons', params: { aba: 'cupons' } },
   },
-  { label: 'Notificações', icon: 'bell' },
+  { label: 'Entrar como anunciante', icon: 'user', href: '/entrar' },
   { label: 'Ajuda e Suporte', icon: 'circle-help', href: '/ajuda-e-suporte' },
   { label: 'Sobre o CITYONN', icon: 'info', href: '/sobre' },
 ];
@@ -47,28 +47,15 @@ export function MoreScreen() {
                 <AppIcon name={icon} size={22} color={tokens.colors.primary} />
               </View>
               <Text style={styles.label}>{label}</Text>
-              {href ? (
-                <AppIcon name="chevron-right" size={18} color={tokens.colors.textMuted} />
-              ) : (
-                <Text style={styles.unavailable}>Indisponível</Text>
-              )}
+              <AppIcon name="chevron-right" size={18} color={tokens.colors.textMuted} />
             </>
           );
-          if (!href)
-            return (
-              <View key={label} style={row}>
-                {content}
-              </View>
-            );
           return (
             <Pressable
               key={label}
               accessibilityRole="link"
               style={row}
-              onPress={() => {
-                if (typeof href === 'string') router.push(href);
-                else router.navigate(href);
-              }}
+              onPress={() => router.navigate(href)}
             >
               {content}
             </Pressable>
@@ -115,7 +102,6 @@ const styles = StyleSheet.create({
     minHeight: tokens.sizes.touchTarget,
     padding: tokens.spacing.cardPadding,
   },
-  unavailable: { ...tokens.typography.caption, color: tokens.colors.textMuted },
   badge: {
     width: tokens.sizes.brandMark,
     height: tokens.sizes.brandMark,

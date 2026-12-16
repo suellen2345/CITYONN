@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -9,21 +8,19 @@ import { AppIcon } from '@/components/app-icon';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { EventCard } from '@/components/event-card';
 import { SectionTitle } from '@/components/section-title';
-import { ShowcaseBanner } from '@/components/showcase-banner';
 import { useCatalogCity } from '@/features/location/catalog-city';
 import { tokens } from '@/theme';
 
 import { IllustratedMap } from './illustrated-map';
 
 export function LocationScreen() {
-  const router = useRouter();
   const [cities, setCities] = useState<readonly City[]>();
   const [cityError, setCityError] = useState(false);
   const { city, catalog, selectCity } = useCatalogCity();
   const events = catalog.events;
 
   return (
-    <CatalogScreen title="Minha Localização" editorial>
+    <CatalogScreen title="Mapa" editorial>
       <View style={styles.location}>
         <IllustratedMap />
         <View style={styles.locationCard}>
@@ -73,16 +70,6 @@ export function LocationScreen() {
           <CatalogEmpty />
         )}
       </View>
-
-      <ShowcaseBanner
-        editorial
-        title="Anuncie no CITYONN"
-        description="Divulgue sua empresa!"
-        actionLabel="Anunciar Agora →"
-        onAction={() => router.push('/cadastro-de-empresa')}
-        icon="megaphone"
-        tone="advertise"
-      />
     </CatalogScreen>
   );
 }

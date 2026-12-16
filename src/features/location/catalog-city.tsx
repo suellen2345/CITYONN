@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 
 import { launchCatalogData, mockCatalog } from '@/services/catalog/mock-catalog';
 import type { City } from '@/types';
@@ -22,7 +30,7 @@ export function CatalogCityProvider({ children }: { children: ReactNode }) {
       const catalog = await mockCatalog.getCityCatalog(data.city.id);
       if (active && catalog && request === selection.current) {
         setData((current) =>
-          current.city.id === catalog.city.id ? { city: catalog.city, catalog } : current,
+          current.city.id === catalog.city.id ? { city: current.city, catalog } : current,
         );
       }
     }, 30_000);
@@ -32,13 +40,13 @@ export function CatalogCityProvider({ children }: { children: ReactNode }) {
     };
   }, [data.city.id]);
 
-  async function selectCity(city: City) {
+  const selectCity = useCallback(async (city: City) => {
     const request = ++selection.current;
     const catalog = await mockCatalog.getCityCatalog(city.id);
     if (!catalog || request !== selection.current) return false;
-    setData({ city: catalog.city, catalog });
+    setData({ city, catalog });
     return true;
-  }
+  }, []);
 
   return (
     <CatalogCityContext.Provider value={{ ...data, selectCity }}>

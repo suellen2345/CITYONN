@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useSegments, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -12,12 +12,14 @@ import { SearchField } from '@/components/search-field';
 import { SectionTitle } from '@/components/section-title';
 import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
 import { useCatalogCity } from '@/features/location/catalog-city';
+import { publicDetailPath } from '@/features/navigation/public-tabs';
 import { tokens } from '@/theme';
 
 import { comparePrices } from './compare-prices';
 
 export function PriceComparisonScreen() {
   const router = useRouter();
+  const segments = useSegments();
   const { catalog } = useCatalogCity();
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | undefined>(catalog.products.at(0)?.id);
@@ -34,7 +36,7 @@ export function PriceComparisonScreen() {
   const highlights = catalog.priceHighlights;
 
   return (
-    <CatalogScreen title="Comparação de Preço" editorial>
+    <CatalogScreen title="Comparação de Preço" showBack editorial>
       <View style={styles.banner}>
         <AppIcon name="chart" size={24} color={tokens.colors.primary} />
         <Text accessibilityRole="header" style={styles.bannerTitle}>
@@ -96,8 +98,8 @@ export function PriceComparisonScreen() {
                 accessibilityRole="link"
                 style={index > 0 && styles.quoteDivider}
                 onPress={() =>
-                  router.push({
-                    pathname: '/estabelecimentos/[id]',
+                  router.navigate({
+                    pathname: publicDetailPath(segments, 'estabelecimentos/[id]'),
                     params: { id: listing.establishmentId },
                   })
                 }
