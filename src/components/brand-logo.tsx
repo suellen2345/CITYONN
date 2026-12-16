@@ -18,7 +18,7 @@ export function BrandLogo({ variant = 'header' }: { variant?: 'header' | 'splash
       <Image
         accessible={false}
         source={splash ? SPLASH_LOGO : HEADER_LOGO}
-        resizeMode={splash ? 'contain' : 'cover'}
+        resizeMode="contain"
         style={styles.image}
       />
     </View>
