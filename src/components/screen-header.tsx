@@ -60,9 +60,9 @@ const styles = StyleSheet.create({
     minHeight: tokens.sizes.touchTarget,
     minWidth: tokens.sizes.touchTarget,
   },
-  centered: { textAlign: 'center', fontSize: 17 },
+  centered: { textAlign: 'center' },
   labelsWithBack: { paddingRight: tokens.sizes.touchTarget + tokens.spacing.sm },
-  labels: { flex: 1 },
-  title: { ...tokens.typography.heading, color: tokens.colors.text },
-  subtitle: { ...tokens.typography.caption, color: tokens.colors.textMuted },
+  labels: { flex: 1, minWidth: 0 },
+  title: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
+  subtitle: { ...tokens.typography.secondary, color: tokens.colors.textSecondary },
 });

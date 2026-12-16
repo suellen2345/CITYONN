@@ -72,7 +72,7 @@ export function ShowcaseBanner({
         <AppIcon
           name={icon}
           size={52}
-          color={tone === 'advertise' ? tokens.colors.background : tokens.colors.text}
+          color={tone === 'advertise' ? tokens.colors.background : tokens.colors.textPrimary}
         />
       ) : null}
     </View>
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.md,
     padding: tokens.spacing.lg,
     borderRadius: tokens.radii.card,
-    backgroundColor: tokens.colors.brand,
+    backgroundColor: tokens.colors.primary,
     backgroundImage: tokens.gradients.brand,
   },
   editorial: {
@@ -98,11 +98,14 @@ const styles = StyleSheet.create({
   editorialTitle: { fontSize: 20, fontWeight: '800', textTransform: 'uppercase' },
   editorialDescription: { color: tokens.colors.textSecondary },
   events: { backgroundColor: tokens.colors.events, backgroundImage: tokens.gradients.events },
-  advertise: { backgroundColor: tokens.colors.coupon, backgroundImage: tokens.gradients.advertise },
+  advertise: {
+    backgroundColor: tokens.colors.attention,
+    backgroundImage: tokens.gradients.advertise,
+  },
   onAdvertise: { color: tokens.colors.background },
   copy: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.xs },
-  title: { ...tokens.typography.heading, color: tokens.colors.text },
-  description: { ...tokens.typography.body, color: tokens.colors.text },
+  title: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
+  description: { ...tokens.typography.body, color: tokens.colors.textPrimary },
   photo: {
     width: tokens.sizes.offerTile,
     height: tokens.sizes.offerTile,

@@ -29,7 +29,7 @@ export function EventCard({ event }: { event: CatalogEvent }) {
 
 const styles = StyleSheet.create({
   copy: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.xs },
-  name: { ...tokens.typography.emphasis, color: tokens.colors.text },
+  name: { ...tokens.typography.emphasis, color: tokens.colors.textPrimary },
   event: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     width: tokens.sizes.brandMarkLarge,
     height: tokens.sizes.brandMarkLarge,
     borderRadius: tokens.radii.button,
-    backgroundColor: tokens.colors.surfaceElevated,
+    backgroundColor: tokens.colors.elevated,
   },
   detail: { ...tokens.typography.body, color: tokens.colors.textMuted },
 });

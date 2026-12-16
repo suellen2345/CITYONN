@@ -77,7 +77,7 @@ function CouponCard({ onPress }: { onPress: () => void }) {
   return (
     <View style={styles.couponCard}>
       <View aria-hidden style={styles.ticket}>
-        <AppIcon name="percent" color={tokens.colors.warning} />
+        <AppIcon name="percent" color={tokens.colors.attention} />
       </View>
       <View style={styles.couponCopy}>
         <SectionTitle title="Cupons de Desconto" compact />
@@ -134,10 +134,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: tokens.sizes.touchTarget,
     height: tokens.sizes.touchTarget,
-    backgroundColor: tokens.colors.surfaceElevated,
+    backgroundColor: tokens.colors.elevated,
     borderRadius: tokens.radii.button,
   },
   couponCopy: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.sm },
-  couponAction: { width: '100%', backgroundColor: tokens.colors.surfaceElevated },
+  couponAction: { width: '100%', backgroundColor: tokens.colors.elevated },
   couponDescription: { ...tokens.typography.body, color: tokens.colors.textMuted },
 });

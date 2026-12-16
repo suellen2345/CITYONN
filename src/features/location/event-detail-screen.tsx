@@ -38,6 +38,6 @@ const styles = StyleSheet.create({
     padding: tokens.spacing.cardPadding,
     gap: tokens.spacing.sm,
   },
-  detail: { ...tokens.typography.body, color: tokens.colors.text },
+  detail: { ...tokens.typography.body, color: tokens.colors.textPrimary },
   photo: { width: '100%', aspectRatio: 2, borderRadius: tokens.radii.card },
 });

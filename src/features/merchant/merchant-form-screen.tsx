@@ -146,11 +146,11 @@ export function MerchantFormScreen({ register = false }: { register?: boolean })
 
 const styles = StyleSheet.create({
   field: { gap: tokens.spacing.xs },
-  label: { ...tokens.typography.emphasis, color: tokens.colors.text },
+  label: { ...tokens.typography.emphasis, color: tokens.colors.textPrimary },
   copy: { ...tokens.typography.body, color: tokens.colors.textMuted },
   input: {
     ...tokens.typography.body,
-    color: tokens.colors.text,
+    color: tokens.colors.textPrimary,
     backgroundColor: tokens.colors.surface,
     borderRadius: tokens.radii.field,
     borderWidth: 1,
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: tokens.spacing.md,
     borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.surfaceElevated,
+    backgroundColor: tokens.colors.elevated,
     borderWidth: 1,
     borderColor: tokens.colors.border,
   },

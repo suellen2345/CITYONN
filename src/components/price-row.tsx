@@ -50,11 +50,11 @@ const styles = StyleSheet.create({
     height: tokens.sizes.touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.surfaceElevated,
+    backgroundColor: tokens.colors.elevated,
     borderRadius: tokens.radii.button,
   },
   details: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.xs },
-  name: { ...tokens.typography.body, color: tokens.colors.text },
+  name: { ...tokens.typography.body, color: tokens.colors.textPrimary },
   badge: {
     ...tokens.typography.caption,
     backgroundColor: tokens.colors.success,

@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: tokens.colors.border,
   },
-  bannerTitle: { ...tokens.typography.emphasis, flex: 1, color: tokens.colors.text },
+  bannerTitle: { ...tokens.typography.emphasis, flex: 1, color: tokens.colors.textPrimary },
   product: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -175,9 +175,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: tokens.radii.button,
-    backgroundColor: tokens.colors.surfaceElevated,
+    backgroundColor: tokens.colors.elevated,
   },
-  productName: { ...tokens.typography.emphasis, flex: 1, color: tokens.colors.text },
+  productName: { ...tokens.typography.emphasis, flex: 1, color: tokens.colors.textPrimary },
   quotes: {
     backgroundColor: tokens.colors.surface,
     borderColor: tokens.colors.border,

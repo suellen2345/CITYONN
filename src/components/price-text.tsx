@@ -17,6 +17,6 @@ export function PriceText({
 const styles = StyleSheet.create({
   price: tokens.typography.price,
   default: { color: tokens.colors.textPrimary },
-  offer: { color: tokens.colors.primaryBright },
+  offer: { color: tokens.colors.accentText },
   lowest: { color: tokens.colors.success },
 });

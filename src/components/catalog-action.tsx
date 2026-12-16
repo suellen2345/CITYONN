@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 
 import { tokens } from '@/theme';
 
@@ -7,25 +7,45 @@ export function CatalogAction({
   style,
   accessibilityRole = 'button',
   tone = 'brand',
+  loading = false,
+  disabled = false,
+  accessibilityState,
   ...props
 }: PressableProps & {
   label: string;
+  loading?: boolean;
   tone?: 'brand' | 'yellow' | 'blue' | 'neutral' | 'secondary' | 'text';
 }) {
+  const unavailable = disabled || loading;
+
   return (
     <Pressable
       {...props}
       accessibilityRole={accessibilityRole}
+      accessibilityLabel={props.accessibilityLabel ?? label}
+      accessibilityState={{
+        ...accessibilityState,
+        disabled: unavailable,
+        busy: loading || accessibilityState?.busy,
+      }}
+      disabled={unavailable}
       style={(state) => [
         styles.action,
         styles[tone],
-        state.pressed && styles.pressed,
+        unavailable && styles.disabled,
+        state.pressed && !unavailable && styles.pressed,
         typeof style === 'function' ? style(state) : style,
       ]}
     >
+      {loading && (
+        <ActivityIndicator
+          color={tone === 'yellow' ? tokens.colors.background : tokens.colors.onPrimary}
+        />
+      )}
       <Text
         style={[
           styles.label,
+          (tone === 'brand' || tone === 'blue') && styles.primaryLabel,
           tone === 'yellow' && styles.darkLabel,
           (tone === 'secondary' || tone === 'text') && styles.accentLabel,
         ]}
@@ -40,19 +60,29 @@ const styles = StyleSheet.create({
   action: {
     alignItems: 'center',
     justifyContent: 'center',
+    minWidth: tokens.sizes.touchTarget,
+    flexDirection: 'row',
+    gap: tokens.spacing.sm,
     minHeight: tokens.sizes.touchTarget,
     paddingHorizontal: tokens.spacing.md,
     paddingVertical: tokens.spacing.sm,
     borderRadius: tokens.radii.button,
   },
   brand: { backgroundColor: tokens.colors.primary },
-  yellow: { backgroundColor: tokens.colors.coupon },
+  yellow: { backgroundColor: tokens.colors.attention },
   blue: { backgroundColor: tokens.colors.primary },
   secondary: { borderWidth: 1, borderColor: tokens.colors.primary },
   text: { backgroundColor: 'transparent' },
-  accentLabel: { color: tokens.colors.primary },
-  pressed: { opacity: 0.75 },
+  accentLabel: { color: tokens.colors.accentText },
+  pressed: { opacity: tokens.interaction.pressedOpacity },
+  disabled: { opacity: tokens.interaction.disabledOpacity },
+  primaryLabel: { color: tokens.colors.onPrimary },
   neutral: { backgroundColor: tokens.colors.surface },
-  label: { ...tokens.typography.emphasis, color: tokens.colors.text, textAlign: 'center' },
+  label: {
+    ...tokens.typography.emphasis,
+    color: tokens.colors.textPrimary,
+    textAlign: 'center',
+    flexShrink: 1,
+  },
   darkLabel: { color: tokens.colors.background },
 });

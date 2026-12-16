@@ -76,5 +76,5 @@ const styles = StyleSheet.create({
   },
   editorialContent: { paddingHorizontal: tokens.spacing.screenPadding, gap: tokens.spacing.lg },
   header: { paddingHorizontal: 0, paddingBottom: 0 },
-  empty: { ...tokens.typography.body, color: tokens.colors.textMuted },
+  empty: { ...tokens.typography.body, color: tokens.colors.textSecondary },
 });

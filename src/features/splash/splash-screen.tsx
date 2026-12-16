@@ -56,19 +56,23 @@ const styles = StyleSheet.create({
   actions: { gap: tokens.spacing.lg, alignItems: 'stretch', paddingBottom: tokens.spacing.lg },
   motto: {
     ...tokens.typography.body,
-    color: tokens.colors.text,
+    color: tokens.colors.textPrimary,
     backgroundColor: tokens.colors.surface,
     borderRadius: tokens.radii.pill,
     textAlign: 'center',
     padding: tokens.spacing.md,
   },
   enter: {
-    backgroundColor: tokens.colors.brand,
+    backgroundColor: tokens.colors.primary,
     backgroundImage: tokens.gradients.brand,
     borderRadius: tokens.radii.pill,
     justifyContent: 'center',
     minHeight: tokens.sizes.touchTarget,
     padding: tokens.spacing.md,
   },
-  enterLabel: { ...tokens.typography.emphasis, color: tokens.colors.text, textAlign: 'center' },
+  enterLabel: {
+    ...tokens.typography.emphasis,
+    color: tokens.colors.textPrimary,
+    textAlign: 'center',
+  },
 });

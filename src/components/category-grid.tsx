@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { tokens } from '@/theme';
 import type { Category } from '@/types';
@@ -18,9 +18,11 @@ export function CategoryGrid({
   categories,
   onCategoryPress,
   renderIcon,
-  columns = 4,
+  columns,
   featuredId,
 }: CategoryGridProps) {
+  const { width, fontScale } = useWindowDimensions();
+  const visibleColumns = columns ?? (width / fontScale < 360 ? 2 : 3);
   const Tile = onCategoryPress ? Pressable : View;
 
   return (
@@ -33,7 +35,7 @@ export function CategoryGrid({
           onPress={onCategoryPress ? () => onCategoryPress(category) : undefined}
           style={[
             styles.tile,
-            columns === 2 ? styles.half : styles.quarter,
+            columnStyles[visibleColumns],
             category.id === featuredId && styles.featured,
           ]}
         >
@@ -65,13 +67,16 @@ const styles = StyleSheet.create({
     padding: tokens.spacing.xs,
   },
   half: { flexBasis: '45%' },
+  third: { flexBasis: '30%' },
   quarter: { flexBasis: '22%' },
   featured: { flexBasis: '100%', flexDirection: 'row', gap: tokens.spacing.sm },
   label: {
     ...tokens.typography.categoryLabel,
-    color: tokens.colors.text,
+    color: tokens.colors.textPrimary,
     flexShrink: 1,
     maxWidth: '100%',
     textAlign: 'center',
   },
 });
+
+const columnStyles = { 2: styles.half, 3: styles.third, 4: styles.quarter };

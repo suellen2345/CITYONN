@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '39%',
     height: '34%',
-    backgroundColor: tokens.colors.surfaceElevated,
+    backgroundColor: tokens.colors.elevated,
     borderRadius: tokens.radii.card,
   },
   parkNorth: { left: '-8%', top: '3%', transform: [{ rotate: '-14deg' }] },
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     height: tokens.spacing.xl,
     borderRadius: tokens.radii.pill,
     borderWidth: 2,
-    borderColor: tokens.colors.text,
+    borderColor: tokens.colors.textPrimary,
     backgroundColor: tokens.colors.mapLocation,
   },
   pin: {
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: tokens.radii.pill,
     borderBottomRightRadius: tokens.spacing.xs,
-    backgroundColor: tokens.colors.brand,
+    backgroundColor: tokens.colors.primary,
     transform: [{ rotate: '45deg' }],
   },
   pinCenter: {

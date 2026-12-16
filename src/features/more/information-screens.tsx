@@ -49,5 +49,5 @@ const styles = StyleSheet.create({
     padding: tokens.spacing.cardPadding,
     gap: tokens.spacing.sm,
   },
-  copy: { ...tokens.typography.body, color: tokens.colors.text },
+  copy: { ...tokens.typography.body, color: tokens.colors.textPrimary },
 });

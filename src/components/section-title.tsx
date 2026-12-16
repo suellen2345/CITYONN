@@ -11,6 +11,6 @@ export function SectionTitle({ title, compact = false }: { title: string; compac
 }
 
 const styles = StyleSheet.create({
-  compact: { fontSize: 17 },
-  title: { ...tokens.typography.heading, color: tokens.colors.text },
+  compact: tokens.typography.section,
+  title: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
 });

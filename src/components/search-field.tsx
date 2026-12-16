@@ -24,15 +24,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: tokens.spacing.sm,
     paddingHorizontal: tokens.spacing.md,
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: tokens.colors.elevated,
     borderColor: tokens.colors.border,
     borderWidth: 1,
-    borderRadius: tokens.radii.search,
+    borderRadius: tokens.radii.field,
   },
   input: {
     ...tokens.typography.body,
     color: tokens.colors.textPrimary,
     flex: 1,
+    minWidth: 0,
     minHeight: tokens.sizes.touchTarget,
   },
 });

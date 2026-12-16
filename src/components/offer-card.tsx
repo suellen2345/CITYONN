@@ -48,7 +48,7 @@ export function OfferCard({
 const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: tokens.colors.card,
     borderRadius: tokens.radii.card,
     borderWidth: 1,
     borderColor: tokens.colors.border,
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   media: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tokens.colors.surfaceElevated,
+    backgroundColor: tokens.colors.elevated,
     borderRadius: tokens.radii.button,
     height: tokens.sizes.touchTarget,
     width: tokens.sizes.touchTarget,
@@ -77,15 +77,15 @@ const styles = StyleSheet.create({
   },
   tileMedia: { width: '100%', height: tokens.sizes.bottomBar },
   tileDetails: { gap: tokens.spacing.xs },
-  tileTitle: { ...tokens.typography.caption, color: tokens.colors.text },
+  tileTitle: { ...tokens.typography.caption, color: tokens.colors.textPrimary },
   details: { flex: 1 },
-  title: { ...tokens.typography.body, color: tokens.colors.text },
+  title: { ...tokens.typography.body, color: tokens.colors.textPrimary },
   secondary: { ...tokens.typography.caption, color: tokens.colors.textMuted },
   tileDiscount: { alignSelf: 'flex-start' },
   discount: {
     ...tokens.typography.caption,
     backgroundColor: tokens.colors.primary,
-    color: tokens.colors.text,
+    color: tokens.colors.textPrimary,
     borderRadius: tokens.radii.pill,
     paddingHorizontal: tokens.spacing.sm,
     paddingVertical: tokens.spacing.xs,

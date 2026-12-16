@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: tokens.spacing.md,
     paddingVertical: tokens.spacing.sm,
     borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.surfaceElevated,
+    backgroundColor: tokens.colors.elevated,
   },
   tabs: {
     backgroundColor: tokens.colors.surface,
@@ -68,5 +68,5 @@ const styles = StyleSheet.create({
   tab: { flexBasis: '45%', backgroundColor: 'transparent', borderRadius: tokens.radii.button },
   selected: { backgroundColor: tokens.colors.primary },
   label: { ...tokens.typography.body, color: tokens.colors.textMuted, textAlign: 'center' },
-  selectedLabel: { ...tokens.typography.emphasis, color: tokens.colors.text },
+  selectedLabel: { ...tokens.typography.emphasis, color: tokens.colors.textPrimary },
 });

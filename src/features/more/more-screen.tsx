@@ -92,13 +92,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.surfaceElevated,
+    backgroundColor: tokens.colors.elevated,
     borderWidth: 1,
     borderColor: tokens.colors.border,
   },
   profileCopy: { flex: 1, gap: tokens.spacing.xs },
-  name: { ...tokens.typography.heading, color: tokens.colors.text },
-  initial: { ...tokens.typography.emphasis, color: tokens.colors.primaryBright },
+  name: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
+  initial: { ...tokens.typography.emphasis, color: tokens.colors.brandAccent },
   city: { ...tokens.typography.body, color: tokens.colors.textMuted },
   menu: {
     backgroundColor: tokens.colors.surface,
@@ -122,5 +122,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { ...tokens.typography.emphasis, flex: 1, color: tokens.colors.text },
+  label: { ...tokens.typography.emphasis, flex: 1, color: tokens.colors.textPrimary },
 });

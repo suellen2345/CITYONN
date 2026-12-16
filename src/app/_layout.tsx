@@ -9,10 +9,10 @@ const theme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    primary: tokens.colors.brand,
+    primary: tokens.colors.primary,
     background: tokens.colors.background,
     card: tokens.colors.surface,
-    text: tokens.colors.text,
+    text: tokens.colors.textPrimary,
     border: tokens.colors.surface,
   },
 };
