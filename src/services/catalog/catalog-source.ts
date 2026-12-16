@@ -37,6 +37,8 @@ export type OfferPreview = {
   title: string;
   priceInCents: number;
   discountPercent: number;
+  previousPriceInCents: number;
+  advertiserName: string;
   validUntil: string;
   categoryId: string;
   mediaId?: string;
@@ -75,6 +77,7 @@ export type CityCatalog = {
   trendingOffers: readonly OfferPreview[];
   categoryPages: readonly CategoryPage[];
   events: readonly CatalogEvent[];
+  upcomingEvents: readonly CatalogEvent[];
   coupons: readonly Coupon[];
   features: readonly EditorialFeature[];
 };

@@ -140,9 +140,12 @@ export function projectCity(
     (item) => candidates.filter((other) => other.key === item.key).length === 1,
   );
   const effective = new Map(active.map(({ key, promotion }) => [key, promotion.priceInCents]));
+  const profileNames = new Map(profiles.map(({ id, name }) => [id, name]));
   const promotionalOffers = active.map(({ promotion, target, basePrice }) => ({
     id: promotion.id,
     title: target.name,
+    advertiserName: profileNames.get(target.establishmentId) ?? '',
+    previousPriceInCents: basePrice,
     priceInCents: promotion.priceInCents,
     discountPercent: Math.floor(((basePrice - promotion.priceInCents) * 100) / basePrice),
     validUntil: promotion.endsAt,
@@ -265,6 +268,7 @@ export function projectCity(
         : [],
     ),
     events,
+    upcomingEvents: events.filter((event) => Date.parse(event.startsAt) > now),
     coupons: records.coupons.filter((coupon) => isPublic(coupon) && isInPeriod(coupon, now)),
     features,
   };

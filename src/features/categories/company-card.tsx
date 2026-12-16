@@ -40,6 +40,7 @@ export function CompanyCard({ company, cityLabel, service, onPress }: CompanyCar
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={company.name}
       onPress={() => onPress(company.id)}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
@@ -72,5 +73,5 @@ const styles = StyleSheet.create({
   initials: { ...tokens.typography.emphasis, color: tokens.colors.brandAccent },
   details: { flexGrow: 1, flexShrink: 1 },
   name: { ...tokens.typography.body, color: tokens.colors.textPrimary },
-  city: { ...tokens.typography.body, color: tokens.colors.textMuted },
+  city: { ...tokens.typography.body, color: tokens.colors.textSecondary },
 });

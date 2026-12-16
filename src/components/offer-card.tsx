@@ -9,24 +9,32 @@ import { CatalogPhoto } from './catalog-photo';
 type OfferCardProps = {
   title: string;
   priceInCents?: number;
+  advertiserName?: string;
+  previousPriceInCents?: number;
   discountPercent?: number;
   validityLabel?: string;
   photo?: ImageSourcePropType;
-  variant?: 'row' | 'tile';
+  variant?: 'row' | 'tile' | 'preview';
 };
 
 export function OfferCard({
   title,
   priceInCents,
+  advertiserName,
+  previousPriceInCents,
   discountPercent,
   validityLabel,
   photo,
   variant = 'row',
 }: OfferCardProps) {
   const tile = variant === 'tile';
+  const preview = variant === 'preview';
   return (
-    <View style={[styles.card, tile && styles.tile]}>
-      <View style={[styles.media, tile && styles.tileMedia]} aria-hidden>
+    <View style={[styles.card, tile && styles.tile, preview && styles.preview]}>
+      <View
+        style={[styles.media, tile && styles.tileMedia, preview && styles.previewMedia]}
+        aria-hidden
+      >
         {photo ? (
           <CatalogPhoto source={photo} style={styles.photo} />
         ) : (
@@ -35,6 +43,11 @@ export function OfferCard({
       </View>
       <View style={tile ? styles.tileDetails : styles.details}>
         <Text style={tile ? styles.tileTitle : styles.title}>{title}</Text>
+        {advertiserName && <Text style={styles.secondary}>{advertiserName}</Text>}
+        {previousPriceInCents !== undefined &&
+          previousPriceInCents > (priceInCents ?? Infinity) && (
+            <PriceText priceInCents={previousPriceInCents} tone="previous" />
+          )}
         {priceInCents === undefined ? (
           <Text style={styles.secondary}>Sob consulta</Text>
         ) : (
@@ -79,12 +92,14 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.sm,
     padding: tokens.spacing.sm,
   },
+  preview: { borderWidth: 0, alignItems: 'flex-start' },
+  previewMedia: { width: tokens.sizes.brandMarkLarge, height: tokens.sizes.brandMarkLarge },
   tileMedia: { width: '100%', height: tokens.sizes.bottomBar },
   tileDetails: { gap: tokens.spacing.xs },
   tileTitle: { ...tokens.typography.caption, color: tokens.colors.textPrimary },
-  details: { flex: 1 },
+  details: { flex: 1, gap: tokens.spacing.xs, minWidth: 0 },
   title: { ...tokens.typography.body, color: tokens.colors.textPrimary },
-  secondary: { ...tokens.typography.caption, color: tokens.colors.textMuted },
+  secondary: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   tileDiscount: { alignSelf: 'flex-start' },
   discount: {
     ...tokens.typography.caption,

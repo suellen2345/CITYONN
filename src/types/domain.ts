@@ -6,6 +6,7 @@ export type CatalogCategory = Category & {
   model: CategoryModel;
   order: number;
   enabled: boolean;
+  homeOrder?: number;
   presentation: { bannerTitle: string; bannerDescription: string };
 };
 export type Subcategory = Category & { categoryId: string; order: number; enabled: boolean };

@@ -23,18 +23,19 @@ export function CategoryGrid({
 }: CategoryGridProps) {
   const { width, fontScale } = useWindowDimensions();
   const visibleColumns = columns ?? (width / fontScale < 360 ? 2 : 3);
-  const Tile = onCategoryPress ? Pressable : View;
 
   return (
     <View style={styles.grid}>
       {categories.map((category) => (
-        <Tile
+        <Pressable
           key={category.id}
           accessibilityRole={onCategoryPress ? 'button' : undefined}
           accessibilityLabel={onCategoryPress ? category.name : undefined}
           onPress={onCategoryPress ? () => onCategoryPress(category) : undefined}
-          style={[
+          disabled={!onCategoryPress}
+          style={({ pressed }) => [
             styles.tile,
+            pressed && styles.pressed,
             columnStyles[visibleColumns],
             category.id === featuredId && styles.featured,
           ]}
@@ -45,7 +46,7 @@ export function CategoryGrid({
             <AppIcon name={categoryIconName(category.id)} color={tokens.colors.primary} />
           )}
           <Text style={styles.label}>{category.name}</Text>
-        </Tile>
+        </Pressable>
       ))}
     </View>
   );
@@ -66,6 +67,7 @@ const styles = StyleSheet.create({
     minWidth: tokens.sizes.touchTarget,
     padding: tokens.spacing.xs,
   },
+  pressed: { opacity: tokens.interaction.pressedOpacity },
   half: { flexBasis: '45%' },
   third: { flexBasis: '30%' },
   quarter: { flexBasis: '22%' },

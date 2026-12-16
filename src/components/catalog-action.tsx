@@ -2,18 +2,22 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, type PressableProps } f
 
 import { tokens } from '@/theme';
 
+import { AppIcon, type AppIconName } from './app-icon';
+
 export function CatalogAction({
   label,
   style,
   accessibilityRole = 'button',
   tone = 'brand',
   loading = false,
+  icon,
   disabled = false,
   accessibilityState,
   ...props
 }: PressableProps & {
   label: string;
   loading?: boolean;
+  icon?: AppIconName;
   tone?: 'brand' | 'yellow' | 'blue' | 'neutral' | 'secondary' | 'text';
 }) {
   const unavailable = disabled || loading;
@@ -40,6 +44,13 @@ export function CatalogAction({
       {loading && (
         <ActivityIndicator
           color={tone === 'yellow' ? tokens.colors.background : tokens.colors.onPrimary}
+        />
+      )}
+      {icon && !loading && (
+        <AppIcon
+          name={icon}
+          size={20}
+          color={tone === 'brand' ? tokens.colors.onPrimary : tokens.colors.accentText}
         />
       )}
       <Text

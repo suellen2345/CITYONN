@@ -9,7 +9,7 @@ import { tokens } from '@/theme';
 
 import { CatalogPhoto } from './catalog-photo';
 
-export function EventCard({ event }: { event: CatalogEvent }) {
+export function EventCard({ event, compact = false }: { event: CatalogEvent; compact?: boolean }) {
   const router = useRouter();
   const segments = useSegments();
   return (
@@ -18,9 +18,11 @@ export function EventCard({ event }: { event: CatalogEvent }) {
       <View style={styles.copy}>
         <Text style={styles.name}>{event.name}</Text>
         <Text style={styles.detail}>{event.dateLabel}</Text>
-        <Text style={styles.detail}>{event.description}</Text>
+        {!!event.venue && <Text style={styles.detail}>{event.venue}</Text>}
+        {!compact && <Text style={styles.detail}>{event.description}</Text>}
         <CatalogAction
           label="Ver detalhes"
+          accessibilityLabel={'Ver detalhes de ' + event.name}
           tone="text"
           onPress={() =>
             router.navigate({
@@ -53,5 +55,5 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.button,
     backgroundColor: tokens.colors.elevated,
   },
-  detail: { ...tokens.typography.body, color: tokens.colors.textMuted },
+  detail: { ...tokens.typography.body, color: tokens.colors.textSecondary },
 });

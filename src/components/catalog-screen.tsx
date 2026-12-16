@@ -1,6 +1,6 @@
 import { useRouter, useScrollToTop, useSegments } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
-import { useRef, type ComponentRef, type ReactNode } from 'react';
+import { useRef, type ComponentRef, type ReactElement, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,7 +9,9 @@ import { tokens } from '@/theme';
 import { ScreenHeader } from './screen-header';
 
 type CatalogScreenProps = {
-  title: string;
+  title: string | ReactElement;
+  subtitle?: string;
+  accessory?: ReactNode;
   children: ReactNode;
   showBack?: boolean;
   editorial?: boolean;
@@ -17,6 +19,8 @@ type CatalogScreenProps = {
 
 export function CatalogScreen({
   title,
+  subtitle,
+  accessory,
   children,
   showBack = false,
   editorial = false,
@@ -50,9 +54,11 @@ export function CatalogScreen({
       >
         <ScreenHeader
           title={title}
+          subtitle={subtitle}
+          accessory={accessory}
           onBack={showBack ? goBack : undefined}
           style={styles.header}
-          centered={editorial}
+          centered={editorial && !subtitle}
         />
         {children}
       </ScrollView>

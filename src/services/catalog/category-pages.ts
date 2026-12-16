@@ -96,6 +96,7 @@ export const categories: readonly CatalogCategory[] = classification.map(
     slug,
     model,
     order,
+    homeOrder: order < 5 ? order : undefined,
     enabled: true,
     presentation: {
       bannerTitle: name,
