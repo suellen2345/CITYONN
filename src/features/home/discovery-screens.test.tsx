@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Pressable } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -267,4 +268,45 @@ it('distingue categoria habilitada vazia de rota inválida', async () => {
   expect(screen.getByText('Ainda não há conteúdo público nesta categoria.')).toBeTruthy();
   await view.rerender(<CategoryScreen slug="inexistente" />);
   expect(screen.getByText('Categoria indisponível nesta cidade.')).toBeTruthy();
+});
+
+it('busca dentro do segmento, mantém controles em resultado vazio e limpa o termo', async () => {
+  await renderScreen(<CategoryScreen slug="restaurantes" />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Pratos' }));
+  const field = screen.getByRole('searchbox', { name: 'Buscar nesta categoria' });
+  await fireEvent.changeText(field, '  HAMBURGUER ');
+  expect(screen.getByText('Hambúrguer')).toBeTruthy();
+  expect(screen.queryByText('Pizza Grande')).toBeNull();
+  await fireEvent.changeText(field, 'inexistente');
+  expect(screen.getByText('Nenhum resultado para esta busca na categoria.')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Limpar busca' }));
+  expect(screen.getByText('Pizza Grande')).toBeTruthy();
+});
+
+it('mantém a faixa no segmento de produtos e limpa estado ao trocar de categoria', async () => {
+  function Harness() {
+    const [slug, setSlug] = useState('supermercados');
+    return (
+      <>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Abrir Restaurantes"
+          onPress={() => setSlug('restaurantes')}
+        />
+        <CategoryScreen slug={slug} />
+      </>
+    );
+  }
+  await renderScreen(<Harness />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Produtos' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Filtros' }));
+  await fireEvent.changeText(screen.getByLabelText('Preço máximo'), '1');
+  expect(screen.getByText('Nenhum resultado com os filtros selecionados.')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Lojas' }));
+  expect(screen.getByText('Estabelecimentos')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Produtos' }));
+  expect(screen.getByText('Nenhum resultado com os filtros selecionados.')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Abrir Restaurantes' }));
+  expect(screen.queryByText('Faixa até R$ 1 ×')).toBeNull();
+  expect(screen.getByText('Onde comer')).toBeTruthy();
 });

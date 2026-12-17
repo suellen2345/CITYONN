@@ -10,6 +10,8 @@ export function resolveCategoryContent(catalog: CityCatalog, slug: string) {
 
   return {
     category,
+    projectedAt: catalog.projectedAt,
+    classifications: catalog.classifications.filter(belongs),
     subcategories: catalog.subcategories.filter(belongs),
     profiles: catalog.establishments.filter(({ id }) => classified.has(id)),
     products: catalog.listings.filter(belongs),

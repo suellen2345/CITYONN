@@ -21,7 +21,7 @@ export type BusinessProfile = {
   status: 'draft' | 'review' | 'changes-requested' | 'approved' | 'suspended';
   media?: MediaReference;
 };
-export type BusinessCategory = { businessId: string; categoryId: string };
+export type BusinessCategory = { businessId: string; categoryId: string; subcategoryId?: string };
 export type BusinessContact = {
   businessId: string;
   kind: 'phone' | 'whatsapp' | 'website';
@@ -64,6 +64,8 @@ export type ServiceListing = Publication & {
   name: string;
   priceInCents?: number;
   priceMode: 'fixed' | 'from' | 'quote';
+  description?: string;
+  attendance?: readonly ('onsite' | 'home' | 'remote')[];
 };
 export type Period = { startsAt: string; endsAt: string };
 export type Promotion = Publication &
@@ -75,7 +77,13 @@ export type Promotion = Publication &
 export type Coupon = Publication &
   Period & { name: string; benefit: string; conditions: string; code?: string };
 export type CatalogEventRecord = Publication &
-  Period & { name: string; description: string; venue: string; cancelled: boolean };
+  Period & {
+    name: string;
+    description: string;
+    venue: string;
+    cancelled: boolean;
+    access?: 'free' | 'paid';
+  };
 export type EditorialFeature = Period & {
   id: string;
   cityId: string;

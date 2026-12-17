@@ -145,6 +145,8 @@ export function projectCity(
     id: promotion.id,
     title: target.name,
     advertiserName: profileNames.get(target.establishmentId) ?? '',
+    advertiserId: target.establishmentId,
+    target: promotion.target,
     previousPriceInCents: basePrice,
     priceInCents: promotion.priceInCents,
     discountPercent: Math.floor(((basePrice - promotion.priceInCents) * 100) / basePrice),
@@ -226,6 +228,7 @@ export function projectCity(
   });
   return {
     city,
+    projectedAt: now,
     categories,
     subcategories,
     categoryPages,

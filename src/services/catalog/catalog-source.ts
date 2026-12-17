@@ -39,6 +39,8 @@ export type OfferPreview = {
   discountPercent: number;
   previousPriceInCents: number;
   advertiserName: string;
+  advertiserId?: string;
+  target?: Promotion['target'];
   validUntil: string;
   categoryId: string;
   subcategoryId?: string;
@@ -63,6 +65,7 @@ export type CategoryPage = {
 );
 
 export type CityCatalog = {
+  projectedAt: number;
   city: City;
   categories: readonly CatalogCategory[];
   subcategories: readonly Subcategory[];

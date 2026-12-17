@@ -23,3 +23,7 @@ Ofertas e cupons mostram as informações disponíveis nos próprios cartões. O
 ## Categorias na Fase 4.1
 
 A rota parametrizada resolve a categoria na cidade ativa e usa o modelo configurado no catálogo. Produtos e serviços exibem a oferta de cada anunciante separadamente e dão acesso ao perfil público. As promoções mantêm a listagem transitória por categoria e os eventos abrem o detalhe público existente. Os detalhes individuais de produto e serviço e a comparação por produto ficam para a Fase 5. A rota antiga de Beleza encaminha para a categoria no modelo Serviços.
+
+## Busca contextual da Fase 4.2
+
+Termo e subcategorias são compartilhados entre segmentos da mesma categoria. Filtros detalhados ficam no segmento em que foram aplicados. A seleção vive em memória na tela de origem e é reiniciada ao mudar categoria ou cidade. O filtro temporal usa a data local da cidade. No protótipo, fim de semana significa o próximo sábado e domingo, incluindo o restante do fim de semana atual, e próximos sete dias inclui hoje e os seis dias seguintes. Proximidade depende da Fase 7. Atendimento e entrada gratuita exigem informação explícita no catálogo.
