@@ -195,6 +195,7 @@ export function createDemoRecords(epoch: number): CatalogRecords {
         ...publication('coupon-demo', 'restaurant-panelinha', 'restaurants'),
         ...period(-1, 5),
         name: 'Cupom de demonstração',
+        demo: true,
         benefit: '10% de desconto',
         conditions: 'Exemplo fictício, sem resgate.',
       },

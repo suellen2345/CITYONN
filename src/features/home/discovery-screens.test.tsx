@@ -14,6 +14,9 @@ import { ExploreScreen } from '@/features/navigation/explore-screen';
 import { createDemoRecords, PASSOS } from '@/services/catalog/catalog-fixtures';
 import { PriceComparisonScreen } from '@/features/price-comparison/price-comparison-screen';
 import { ProductDetailScreen } from '@/features/products/product-detail-screen';
+import { CouponDetailScreen } from '@/features/publications/coupon-detail-screen';
+import { PromotionDetailScreen } from '@/features/publications/promotion-detail-screen';
+import { EventDetailScreen } from '@/features/location/event-detail-screen';
 import { GlobalSearchScreen } from '@/features/search/global-search-screen';
 import { projectCity } from '@/services/catalog/catalog-queries';
 
@@ -91,10 +94,10 @@ it('limita as categorias da Home e abre destinos reais para catálogo e conteúd
     pathname: '/(tabs)/(inicio)/categorias/[slug]',
     params: { slug: 'supermercados' },
   });
-  await fireEvent.press(screen.getByRole('button', { name: 'Ofertas de Restaurantes' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver promoção' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(inicio)/ofertas-da-categoria/[slug]',
-    params: { slug: 'restaurantes' },
+    pathname: '/(tabs)/(inicio)/promocoes/[id]',
+    params: { id: 'large-pizza' },
   });
   await fireEvent.press(screen.getByRole('button', { name: 'Ver detalhes de Dourada FG' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
@@ -435,5 +438,53 @@ it('detalhe de serviço distingue preço inicial e abre o perfil do prestador', 
   expect(mockNavigate).toHaveBeenLastCalledWith({
     pathname: '/(tabs)/(inicio)/estabelecimentos/[id]',
     params: { id: 'service-rapido' },
+  });
+});
+
+it('abre a promoção encontrada e preserva o destino do anúncio original', async () => {
+  const view = await renderScreen(<GlobalSearchScreen />);
+  await fireEvent.changeText(screen.getByRole('searchbox', { name: 'Buscar no CITYONN' }), 'pizza');
+  await fireEvent.press(screen.getByRole('link', { name: 'Ver promoção: Pizza Grande' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith({
+    pathname: '/resultado-da-busca',
+    params: { kind: 'promocao', id: 'large-pizza', cityId: PASSOS.id },
+  });
+  await view.rerender(<PromotionDetailScreen id="large-pizza" fromSearch />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver anúncio do produto' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith({
+    pathname: '/resultado-da-busca',
+    params: { kind: 'anuncio', id: 'pizza', cityId: PASSOS.id },
+  });
+});
+
+it('exibe código apenas no cupom que o possui e o retira ao expirar', async () => {
+  const view = await renderScreen(<CouponDetailScreen id="coupon-demo" />);
+  expect(screen.queryByText('Código do cupom')).toBeNull();
+  jest.mocked(useCatalogCity).mockReturnValue({
+    city: PASSOS,
+    selectCity: jest.fn(),
+    catalog: {
+      ...catalog,
+      coupons: catalog.coupons.map((item) => ({ ...item, code: 'CUPOM-TESTE' })),
+    },
+  });
+  await view.rerender(<CouponDetailScreen id="coupon-demo" />);
+  expect(screen.getByText('CUPOM-TESTE')).toBeTruthy();
+  jest
+    .mocked(useCatalogCity)
+    .mockReturnValue({ city: PASSOS, selectCity: jest.fn(), catalog: { ...catalog, coupons: [] } });
+  await view.rerender(<CouponDetailScreen id="coupon-demo" />);
+  expect(screen.getByText('Cupom indisponível')).toBeTruthy();
+  expect(screen.queryByText('CUPOM-TESTE')).toBeNull();
+});
+
+it('não infere gratuidade nem endereço do evento e oferece acesso ao organizador', async () => {
+  await renderScreen(<EventDetailScreen id="dourada-fg" />);
+  expect(screen.getByText('Informações de entrada não divulgadas')).toBeTruthy();
+  expect(screen.queryByText('Endereço do evento')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver organizador' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith({
+    pathname: '/(tabs)/(inicio)/estabelecimentos/[id]',
+    params: { id: 'events-luz' },
   });
 });

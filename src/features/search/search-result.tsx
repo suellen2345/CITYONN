@@ -1,6 +1,3 @@
-import { StyleSheet, View } from 'react-native';
-
-import { CatalogAction } from '@/components/catalog-action';
 import { CouponCard } from '@/components/coupon-card';
 import { EventCard } from '@/components/event-card';
 import { OfferCard } from '@/components/offer-card';
@@ -9,7 +6,6 @@ import { ServiceCard } from '@/features/business/service-card';
 import { CompanyCard } from '@/features/categories/company-card';
 import type { CityCatalog } from '@/services/catalog/catalog-source';
 import type { SearchHit } from '@/services/catalog/global-search';
-import { tokens } from '@/theme';
 
 import type { SearchDestination } from './search-destination-screen';
 
@@ -58,32 +54,22 @@ export function SearchResult({
     case 'coupons':
       return (
         <CouponCard
+          onOpen={() => open({ kind: 'cupom', id: hit.id })}
           benefit={hit.entity.benefit}
           advertiser={hit.advertiserName}
           conditions={hit.entity.conditions}
           validity={'Até ' + date.format(new Date(hit.entity.endsAt))}
         />
       );
-    case 'offers': {
-      const category = catalog.categories.find(({ id }) => id === hit.entity.categoryId);
+    case 'offers':
       return (
-        <View style={styles.result}>
-          <OfferCard
-            {...hit.entity}
-            photo={photo(hit.entity.mediaId)}
-            validityLabel={'Até ' + date.format(new Date(hit.entity.validUntil))}
-          />
-          {category && (
-            <CatalogAction
-              label={'Ver ofertas de ' + category.name}
-              tone="text"
-              style={styles.action}
-              onPress={() => open({ kind: 'ofertas', id: category.slug })}
-            />
-          )}
-        </View>
+        <OfferCard
+          {...hit.entity}
+          photo={photo(hit.entity.mediaId)}
+          validityLabel={'Até ' + date.format(new Date(hit.entity.validUntil))}
+          onOpen={() => open({ kind: 'promocao', id: hit.id })}
+        />
       );
-    }
     case 'services':
       return (
         <ServiceCard
@@ -94,8 +80,3 @@ export function SearchResult({
       );
   }
 }
-
-const styles = StyleSheet.create({
-  result: { backgroundColor: tokens.colors.card, borderRadius: tokens.radii.card },
-  action: { alignSelf: 'flex-start', marginHorizontal: tokens.spacing.sm },
-});

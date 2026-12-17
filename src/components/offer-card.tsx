@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 
 import { tokens } from '@/theme';
 
@@ -8,6 +8,7 @@ import { CatalogPhoto } from './catalog-photo';
 
 type OfferCardProps = {
   title: string;
+  onOpen?: () => void;
   priceInCents?: number;
   advertiserName?: string;
   previousPriceInCents?: number;
@@ -28,12 +29,17 @@ export function OfferCard({
   pricePrefix,
   photo,
   variant = 'row',
+  onOpen,
 }: OfferCardProps) {
   const tile = variant === 'tile';
   const editorial = variant === 'editorial';
   const preview = variant === 'preview' || editorial;
+  const Card = onOpen ? Pressable : View;
   return (
-    <View
+    <Card
+      onPress={onOpen}
+      accessibilityRole={onOpen ? 'link' : undefined}
+      accessibilityLabel={onOpen ? 'Ver promoção: ' + title : undefined}
       style={[
         styles.card,
         tile && styles.tile,
@@ -78,7 +84,7 @@ export function OfferCard({
           -{discountPercent}%
         </Text>
       )}
-    </View>
+    </Card>
   );
 }
 

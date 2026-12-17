@@ -29,6 +29,7 @@ type ModelProps = {
   timezone: string;
   openProfile: (id: string) => void;
   openOffers: () => void;
+  openPromotion: (id: string) => void;
 };
 
 type Group = { id: Segment; title: string; items: readonly ReactNode[]; action?: ReactNode };
@@ -93,7 +94,7 @@ function profiles({ content, openProfile }: ModelProps, title: string): Group {
   };
 }
 
-function offers({ content, timezone, openOffers }: ModelProps, food = false): Group {
+function offers({ content, timezone, openOffers, openPromotion }: ModelProps, food = false): Group {
   const date = dateFormatter(timezone);
   return {
     id: 'offers',
@@ -110,6 +111,7 @@ function offers({ content, timezone, openOffers }: ModelProps, food = false): Gr
       <OfferCard
         key={offer.id}
         {...offer}
+        onOpen={() => openPromotion(offer.id)}
         variant={food ? 'editorial' : 'row'}
         photo={photo(offer.mediaId)}
         validityLabel={'Até ' + date.format(new Date(offer.validUntil))}

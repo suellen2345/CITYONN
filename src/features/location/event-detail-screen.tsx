@@ -1,43 +1,85 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
-import { CatalogPhoto } from '@/components/catalog-photo';
+import { CatalogAction } from '@/components/catalog-action';
+import { CatalogScreen } from '@/components/catalog-screen';
+import { PriceText } from '@/components/price-text';
 import { SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
+import { ContactChannels } from '@/features/business/contact-channels';
+import { useBusinessNavigation } from '@/features/business/use-business-navigation';
+import {
+  PublicationLine,
+  PublicationMedia,
+  PublicationUnavailable,
+  publicationDate,
+} from '@/features/publications/publication-ui';
+import { resolveEvent } from '@/services/catalog/publication-details';
 import { tokens } from '@/theme';
 
 import { useCatalogCity } from './catalog-city';
 
-export function EventDetailScreen({ id }: { id: string }) {
-  const { catalog, city } = useCatalogCity();
-  const event = catalog.events.find((item) => item.id === id);
-
+export function EventDetailScreen({
+  id,
+  fromSearch = false,
+}: {
+  id: string;
+  fromSearch?: boolean;
+}) {
+  const { city, catalog } = useCatalogCity();
+  const navigation = useBusinessNavigation(city.id, fromSearch);
+  const detail = resolveEvent(catalog, id);
+  if (!detail) return <PublicationUnavailable title="Evento indisponível" />;
+  const { event, business } = detail;
+  const category = catalog.categories.find(({ id }) => id === event.categoryId);
+  const subcategory = catalog.subcategories.find(({ id }) => id === event.subcategoryId);
   return (
-    <CatalogScreen title={event?.name ?? 'Evento'} showBack editorial>
-      {event ? (
-        <View style={styles.card}>
-          <CatalogPhoto source={SHOWCASE_PHOTOS.concert} style={styles.photo} />
-          <Text style={styles.detail}>{event.dateLabel}</Text>
-          <Text style={styles.detail}>
-            {city.name} - {city.state}
-          </Text>
-          <Text style={styles.detail}>{event.description}</Text>
-        </View>
-      ) : (
-        <CatalogEmpty message="Evento não encontrado." />
+    <CatalogScreen title={event.name} subtitle={city.name + ' – ' + city.state} showBack editorial>
+      <PublicationMedia
+        icon="calendar"
+        source={event.media?.id === 'concert' ? SHOWCASE_PHOTOS.concert : undefined}
+      />
+      <View style={styles.program}>
+        <Text style={styles.classification}>
+          {[category?.name, subcategory?.name].filter(Boolean).join(' · ')}
+        </Text>
+        <PublicationLine label="Início" value={publicationDate(event.startsAt, city.timezone)} />
+        <PublicationLine label="Término" value={publicationDate(event.endsAt, city.timezone)} />
+        <PublicationLine label="Local" value={event.venue || 'Local ainda não informado'} />
+        <PublicationLine label="Endereço do evento" value={event.publicAddress} />
+      </View>
+      <PublicationLine label="Sobre o evento" value={event.description} />
+      <PublicationLine
+        label="Entrada"
+        value={
+          event.access === 'free'
+            ? 'Gratuita'
+            : event.access === 'paid'
+              ? 'Paga'
+              : 'Informações de entrada não divulgadas'
+        }
+      />
+      {event.access === 'paid' && event.priceInCents !== undefined && (
+        <PriceText priceInCents={event.priceInCents} />
       )}
+      <PublicationLine label="Condições de participação" value={event.conditions} />
+      <PublicationLine label="Organização" value={business.profile.name} />
+      <CatalogAction
+        label="Ver organizador"
+        tone="neutral"
+        style={styles.inline}
+        onPress={() => navigation.profile(business.profile.id)}
+      />
+      <ContactChannels contacts={business.contacts} />
     </CatalogScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: tokens.colors.surface,
-    borderColor: tokens.colors.border,
-    borderWidth: 1,
+  program: {
+    gap: tokens.spacing.md,
+    padding: tokens.spacing.md,
     borderRadius: tokens.radii.card,
-    padding: tokens.spacing.cardPadding,
-    gap: tokens.spacing.sm,
+    backgroundColor: tokens.colors.card,
   },
-  detail: { ...tokens.typography.body, color: tokens.colors.textPrimary },
-  photo: { width: '100%', aspectRatio: 2, borderRadius: tokens.radii.card },
+  classification: { ...tokens.typography.secondary, color: tokens.colors.accentText },
+  inline: { alignSelf: 'flex-start' },
 });

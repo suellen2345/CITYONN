@@ -6,10 +6,11 @@ import { EstablishmentDetailScreen } from '@/features/categories/establishment-d
 import { EventDetailScreen } from '@/features/location/event-detail-screen';
 import { useCatalogCity } from '@/features/location/catalog-city';
 import { ProductDetailScreen } from '@/features/products/product-detail-screen';
-import { CategoryOffersScreen } from '@/features/offers/category-offers-screen';
+import { PromotionDetailScreen } from '@/features/publications/promotion-detail-screen';
+import { CouponDetailScreen } from '@/features/publications/coupon-detail-screen';
 
 export type SearchDestination = {
-  kind: 'perfil' | 'evento' | 'ofertas' | 'catalogo' | 'anuncio' | 'servico';
+  kind: 'perfil' | 'evento' | 'promocao' | 'cupom' | 'catalogo' | 'anuncio' | 'servico';
   id: string;
 };
 
@@ -27,9 +28,9 @@ export function SearchDestinationScreen() {
       return <EstablishmentDetailScreen id={id} fromSearch />;
     if (kind === 'servico') return <ServiceDetailScreen id={id} fromSearch />;
     if (kind === 'evento' && catalog.events.some((item) => item.id === id))
-      return <EventDetailScreen id={id} />;
-    if (kind === 'ofertas' && catalog.categories.some(({ slug }) => slug === id))
-      return <CategoryOffersScreen slug={id} />;
+      return <EventDetailScreen id={id} fromSearch />;
+    if (kind === 'promocao') return <PromotionDetailScreen id={id} fromSearch />;
+    if (kind === 'cupom') return <CouponDetailScreen id={id} fromSearch />;
   }
   return (
     <CatalogScreen title="Resultado indisponível" showBack editorial>

@@ -44,4 +44,10 @@ O agrupamento acontece após a busca ou os filtros, antes da contagem e da pagin
 
 Os perfis existentes usam a cidade ativa e exibem Sobre e os segmentos com conteúdo público disponível. Produtos do anunciante abrem o próprio anúncio, mesmo com vínculo confirmado. O acesso ao catálogo é separado. A nova rota /servicos/id compartilha as pilhas públicas. A busca usa o encaminhamento raiz já existente para serviço, perfil, anúncio, catálogo e evento, preservando a origem.
 
-Ofertas e cupons exibem os dados vigentes nos cartões dos perfis. Eventos usam o detalhe público existente. Canais externos são validados no momento da apresentação e acionados por toque. Contatos fictícios são identificados e bloqueados. Endereços exibidos vêm da projeção comercial pública e não acionam rotas nesta fase. A lista de comparação exige pelo menos dois estabelecimentos com preços elegíveis.
+Na Fase 5.2, ofertas e cupons exibiam os dados vigentes nos cartões dos perfis. Eventos já usavam um detalhe público. Canais externos são validados no momento da apresentação e acionados por toque. Contatos fictícios são identificados e bloqueados. Endereços exibidos vêm da projeção comercial pública e não acionam rotas nesta fase. A lista de comparação exige pelo menos dois estabelecimentos com preços elegíveis.
+
+## Detalhes de publicações na Fase 5.3
+
+As pilhas públicas compartilham os destinos parametrizados /promocoes/id, /cupons/id e /eventos/id. A busca abre os mesmos detalhes na rota de encaminhamento, preservando seu contexto no retorno. Cards de promoção e cupom de Ofertas, perfil, categoria e busca levam ao item individual. Os destaques da Home abrem a promoção correspondente. A rota de ofertas da categoria permanece como listagem, quando escolhida explicitamente.
+
+Detalhes usam as projeções elegíveis da cidade ativa e acompanham sua atualização. O detalhe da promoção abre anúncio ou serviço e, quando confirmado, o produto de catálogo. Cupom com código cadastrado permite seleção manual e cópia somente onde o navegador oferece Clipboard API. Links dinâmicos pré-renderizados na exportação estática usam IDs públicos disponíveis no build. URLs sem arquivo gerado dependem do fallback do host.

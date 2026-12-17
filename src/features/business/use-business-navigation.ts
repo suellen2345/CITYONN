@@ -9,6 +9,14 @@ export function useBusinessNavigation(cityId: string, fromSearch: boolean) {
   const search = (kind: string, id: string) =>
     router.push({ pathname: '/resultado-da-busca', params: { kind, id, cityId } });
   return {
+    promotion: (id: string) =>
+      fromSearch
+        ? search('promocao', id)
+        : router.push({ pathname: publicDetailPath(segments, 'promocoes/[id]'), params: { id } }),
+    coupon: (id: string) =>
+      fromSearch
+        ? search('cupom', id)
+        : router.push({ pathname: publicDetailPath(segments, 'cupons/[id]'), params: { id } }),
     profile: (id: string) =>
       fromSearch
         ? search('perfil', id)

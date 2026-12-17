@@ -58,6 +58,12 @@ export function CategoryScreen({ slug }: { slug: string }) {
                 params: { id },
               })
             }
+            openPromotion={(id) =>
+              router.push({
+                pathname: publicDetailPath(segments, 'promocoes/[id]'),
+                params: { id },
+              })
+            }
             openOffers={() =>
               router.push({
                 pathname: publicDetailPath(segments, 'ofertas-da-categoria/[slug]'),

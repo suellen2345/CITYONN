@@ -193,6 +193,7 @@ function Profile({
           <OfferCard
             key={offer.id}
             {...offer}
+            onOpen={() => navigate.promotion(offer.id)}
             photo={offer.mediaId ? MEDIA[offer.mediaId] : undefined}
             validityLabel={'Até ' + date.format(new Date(offer.validUntil))}
           />
@@ -202,6 +203,7 @@ function Profile({
           <CouponCard
             key={coupon.id}
             benefit={coupon.benefit}
+            onOpen={() => navigate.coupon(coupon.id)}
             advertiser={profile.name}
             conditions={coupon.conditions}
             validity={'Até ' + date.format(new Date(coupon.endsAt))}

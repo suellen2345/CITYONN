@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { tokens } from '@/theme';
 
@@ -10,20 +10,28 @@ export function CouponCard({
   advertiser,
   conditions,
   validity,
+  onOpen,
 }: {
   benefit: string;
   advertiser?: string;
   conditions?: string;
   validity: string;
+  onOpen?: () => void;
 }) {
+  const Card = onOpen ? Pressable : View;
   return (
-    <View style={styles.card}>
+    <Card
+      style={styles.card}
+      onPress={onOpen}
+      accessibilityRole={onOpen ? 'link' : undefined}
+      accessibilityLabel={onOpen ? 'Ver cupom: ' + benefit : undefined}
+    >
       <AppIcon name="ticket" color={tokens.colors.attention} />
       <SectionTitle compact title={benefit} />
       {!!advertiser && <Text style={styles.copy}>{advertiser}</Text>}
       {!!conditions && <Text style={styles.copy}>{conditions}</Text>}
       <Text style={styles.validity}>{validity}</Text>
-    </View>
+    </Card>
   );
 }
 

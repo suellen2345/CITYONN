@@ -9,6 +9,7 @@ import { OfferCard } from '@/components/offer-card';
 import { SectionTitle } from '@/components/section-title';
 import { VisualSelector } from '@/components/visual-selector';
 import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
+import { useBusinessNavigation } from '@/features/business/use-business-navigation';
 import { useCatalogCity } from '@/features/location/catalog-city';
 import { tokens } from '@/theme';
 
@@ -27,6 +28,7 @@ export function OffersScreen() {
   const { aba } = useLocalSearchParams<{ aba?: string }>();
   const tab = aba === 'cupons' ? 'Cupons' : 'Ofertas';
   const { catalog, city } = useCatalogCity();
+  const publication = useBusinessNavigation(city.id, false);
   const [perTab, setPerTab] = useState({ Ofertas: DEFAULT, Cupons: DEFAULT });
   const [expanded, setExpanded] = useState(false);
   const filters = perTab[tab];
@@ -182,6 +184,7 @@ export function OffersScreen() {
             return (
               <CouponCard
                 key={row.id}
+                onOpen={() => publication.coupon(row.id)}
                 benefit={row.coupon.benefit}
                 advertiser={row.advertiserName}
                 conditions={row.coupon.conditions}
@@ -193,6 +196,7 @@ export function OffersScreen() {
               <OfferCard
                 key={row.id}
                 {...row}
+                onOpen={() => publication.promotion(row.id)}
                 validityLabel={validityLabel}
                 photo={
                   row.mediaId

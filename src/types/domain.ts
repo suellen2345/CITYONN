@@ -84,12 +84,21 @@ export type ServiceListing = Publication & {
 export type Period = { startsAt: string; endsAt: string };
 export type Promotion = Publication &
   Period & {
+    description?: string;
     target: { kind: 'product' | 'service'; id: string };
     priceInCents: number;
     conditions: string;
   };
 export type Coupon = Publication &
-  Period & { name: string; benefit: string; conditions: string; code?: string };
+  Period & {
+    name: string;
+    benefit: string;
+    conditions: string;
+    code?: string;
+    demo?: boolean;
+    description?: string;
+    instructions?: string;
+  };
 export type CatalogEventRecord = Publication &
   Period & {
     name: string;
@@ -97,6 +106,9 @@ export type CatalogEventRecord = Publication &
     venue: string;
     cancelled: boolean;
     access?: 'free' | 'paid';
+    publicAddress?: string;
+    priceInCents?: number;
+    conditions?: string;
   };
 export type EditorialFeature = Period & {
   id: string;

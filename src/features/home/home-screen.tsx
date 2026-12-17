@@ -46,6 +46,10 @@ export function HomeScreen() {
     if (destination) router.navigate(destination);
   }
 
+  function openPromotion(id: string) {
+    router.push({ pathname: publicDetailPath(segments, 'promocoes/[id]'), params: { id } });
+  }
+
   function renderOffer(offer: OfferPreview, variant: 'preview' | 'editorial' = 'preview') {
     const photo = offer.mediaId
       ? (OFFER_PHOTOS[offer.mediaId] ?? PRODUCT_PHOTOS[offer.mediaId])
@@ -54,6 +58,7 @@ export function HomeScreen() {
       <OfferCard
         key={offer.id}
         variant={variant}
+        onOpen={variant === 'preview' ? () => openPromotion(offer.id) : undefined}
         {...offer}
         photo={photo}
         validityLabel={
@@ -211,23 +216,14 @@ export function HomeScreen() {
                   dateLabel={eventLabel(item.event.startsAt)}
                 />
               );
-            const page = catalog.categoryPages.find(
-              (entry) => entry.category.id === item.offer.categoryId,
-            );
-            if (!page) return null;
             return (
               <View key={'promotion:' + item.offer.id} style={styles.highlight}>
                 {renderOffer(item.offer, 'editorial')}
                 <CatalogAction
-                  label={'Ofertas de ' + page.category.name}
+                  label="Ver promoção"
                   tone="text"
                   style={styles.highlightAction}
-                  onPress={() =>
-                    router.navigate({
-                      pathname: publicDetailPath(segments, 'ofertas-da-categoria/[slug]'),
-                      params: { slug: page.slug },
-                    })
-                  }
+                  onPress={() => openPromotion(item.offer.id)}
                 />
               </View>
             );

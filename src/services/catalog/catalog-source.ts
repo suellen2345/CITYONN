@@ -42,6 +42,9 @@ export type OfferPreview = {
   advertiserId?: string;
   target?: Promotion['target'];
   validUntil: string;
+  startsAt?: string;
+  conditions?: string;
+  description?: string;
   categoryId: string;
   subcategoryId?: string;
   mediaId?: string;

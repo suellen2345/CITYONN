@@ -27,7 +27,7 @@ export function EventCard({
   return (
     <View style={[styles.event, compact && styles.feature]}>
       <CatalogPhoto
-        source={SHOWCASE_PHOTOS.concert}
+        source={event.media?.id === 'concert' ? SHOWCASE_PHOTOS.concert : undefined}
         style={[styles.eventImage, compact && styles.featureImage]}
       />
       <View style={styles.copy}>

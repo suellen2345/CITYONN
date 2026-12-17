@@ -15,7 +15,9 @@ type DetailPath =
   | 'eventos/[id]'
   | 'ofertas-da-categoria/[slug]'
   | 'produtos/[kind]/[id]'
-  | 'servicos/[id]';
+  | 'servicos/[id]'
+  | 'promocoes/[id]'
+  | 'cupons/[id]';
 
 export function publicDetailPath<Path extends DetailPath>(
   segments: readonly string[],
