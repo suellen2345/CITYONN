@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { CategoryScreen } from '@/features/categories/category-screen';
 import { useCatalogCity } from '@/features/location/catalog-city';
 import { LocationScreen } from '@/features/location/location-screen';
 import { MoreScreen } from '@/features/more/more-screen';
@@ -182,4 +183,88 @@ it('organiza os destinos empresariais e institucionais em Mais', async () => {
   expect(
     screen.getByText('O documento oficial ainda não está disponível no aplicativo.'),
   ).toBeTruthy();
+});
+
+it('Comércio separa a lista de produtos das promoções e abre o anunciante na pilha atual', async () => {
+  await renderScreen(<CategoryScreen slug="supermercados" />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Produtos' }));
+  expect(screen.getByText('Produtos anunciados')).toBeTruthy();
+  expect(screen.queryByText('Promoções vigentes')).toBeNull();
+  await fireEvent.press(
+    screen.getAllByRole('button', { name: 'Ver perfil de Mercado Santa Clara' })[0]!,
+  );
+  expect(mockNavigate).toHaveBeenLastCalledWith({
+    pathname: '/(tabs)/(inicio)/estabelecimentos/[id]',
+    params: { id: 'atacadao' },
+  });
+});
+
+it('Alimentação dá acesso aos locais e separa os pratos anunciados', async () => {
+  await renderScreen(<CategoryScreen slug="restaurantes" />);
+  expect(screen.getByText('Onde comer')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Pratos' }));
+  expect(screen.getByText('Hambúrguer')).toBeTruthy();
+  expect(screen.queryByText('Onde comer')).toBeNull();
+});
+
+it('Serviços preserva preço fixo, a partir de e sob consulta', async () => {
+  jest.mocked(useCatalogCity).mockReturnValue({
+    city: PASSOS,
+    selectCity: jest.fn(),
+    catalog: {
+      ...catalog,
+      services: [
+        ...catalog.services,
+        {
+          ...catalog.services.find(({ id }) => id === 'hair-demo')!,
+          id: 'from',
+          name: 'Escova',
+          priceMode: 'from',
+        },
+        {
+          ...catalog.services.find(({ id }) => id === 'hair-demo')!,
+          id: 'quote',
+          name: 'Coloração',
+          priceMode: 'quote',
+          effectivePriceInCents: undefined,
+        },
+      ],
+    },
+  });
+  await renderScreen(<CategoryScreen slug="beleza" />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Serviços' }));
+  expect(screen.getByText('A partir de')).toBeTruthy();
+  expect(screen.getByText('Sob consulta')).toBeTruthy();
+  expect(screen.getByText('Corte')).toBeTruthy();
+  expect(screen.queryByText('Conserto')).toBeNull();
+});
+
+it('Eventos abre o detalhe da agenda na pilha de Explorar', async () => {
+  mockSegments[1] = '(explorar)';
+  await renderScreen(<CategoryScreen slug="eventos" />);
+  expect(screen.getByText('Próximos eventos')).toBeTruthy();
+  expect(screen.queryByText('Evento encerrado')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver detalhes de Dourada FG' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith({
+    pathname: '/(tabs)/(explorar)/eventos/[id]',
+    params: { id: 'dourada-fg' },
+  });
+});
+
+it('distingue categoria habilitada vazia de rota inválida', async () => {
+  jest.mocked(useCatalogCity).mockReturnValue({
+    city: PASSOS,
+    selectCity: jest.fn(),
+    catalog: {
+      ...catalog,
+      classifications: [],
+      listings: [],
+      services: [],
+      promotionalOffers: [],
+    },
+  });
+  const view = await renderScreen(<CategoryScreen slug="lojas" />);
+  expect(screen.getByText('Ainda não há conteúdo público nesta categoria.')).toBeTruthy();
+  await view.rerender(<CategoryScreen slug="inexistente" />);
+  expect(screen.getByText('Categoria indisponível nesta cidade.')).toBeTruthy();
 });

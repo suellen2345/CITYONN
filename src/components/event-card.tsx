@@ -13,10 +13,12 @@ export function EventCard({
   event,
   compact = false,
   dateLabel,
+  organizerName,
 }: {
   event: CatalogEvent;
   compact?: boolean;
   dateLabel?: string;
+  organizerName?: string;
 }) {
   const router = useRouter();
   const segments = useSegments();
@@ -30,6 +32,7 @@ export function EventCard({
         <Text style={styles.name}>{event.name}</Text>
         <Text style={[styles.detail, compact && styles.date]}>{dateLabel ?? event.dateLabel}</Text>
         {!!event.venue && <Text style={styles.detail}>{event.venue}</Text>}
+        {!!organizerName && <Text style={styles.detail}>{organizerName}</Text>}
         {!compact && <Text style={styles.detail}>{event.description}</Text>}
         <CatalogAction
           label="Ver detalhes"

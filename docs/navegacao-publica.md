@@ -19,3 +19,7 @@ O Web estático gera parâmetros a partir do catálogo público disponível no b
 ## Destinos transitórios da Fase 3.3
 
 Ofertas e cupons mostram as informações disponíveis nos próprios cartões. O link direto para cupons é `/ofertas-e-cupons?aba=cupons`. Os detalhes individuais ficam para a Fase 5. O Mapa abre o perfil na pilha de origem e apresenta uma ilustração sem pins. Mais usa o seletor de cidade em memória e os destinos empresariais e institucionais existentes. Termos e privacidade têm avisos no próprio menu enquanto os documentos oficiais estiverem pendentes.
+
+## Categorias na Fase 4.1
+
+A rota parametrizada resolve a categoria na cidade ativa e usa o modelo configurado no catálogo. Produtos e serviços exibem a oferta de cada anunciante separadamente e dão acesso ao perfil público. As promoções mantêm a listagem transitória por categoria e os eventos abrem o detalhe público existente. Os detalhes individuais de produto e serviço e a comparação por produto ficam para a Fase 5. A rota antiga de Beleza encaminha para a categoria no modelo Serviços.

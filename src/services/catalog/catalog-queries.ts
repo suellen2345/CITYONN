@@ -229,7 +229,7 @@ export function projectCity(
     categories,
     subcategories,
     categoryPages,
-    establishments: profiles.map(({ id, name }) => ({ id, name })),
+    establishments: profiles.map(({ id, name, kind }) => ({ id, name, kind })),
     contacts: records.contacts.filter(
       (contact) => contact.public && profileIds.has(contact.businessId),
     ),
