@@ -47,7 +47,7 @@ Nome, descrição, categoria/subcategoria, imagem, modalidade de atendimento, re
 
 ### L11 Promoção
 
-Escolher produto ou serviço próprio ativo, herdar identidade, categoria e preço base. Informar preço promocional inferior ao base, início/fim, condições e imagem opcional própria. Desconto calculado, prévia de economia. Proposta: apenas um intervalo promocional sobreposto por anúncio; negar conflito com orientação de editar/encerrar anterior. Serviços sob consulta não recebem desconto percentual baseado em preço inexistente. Encerrar agora pausa oferta e restaura preço normal. Alterações de preço base durante promoção seguem 07.
+Escolher produto ou serviço próprio ativo, herdar identidade, categoria e preço base. Informar preço promocional inferior ao base, início/fim, condições e imagem opcional própria. Desconto calculado, prévia de economia. Impedir sobreposição para o mesmo anúncio, permitindo intervalos adjacentes e simultaneidade entre anúncios distintos. Serviços sob consulta não recebem desconto percentual baseado em preço inexistente. Encerrar antecipadamente a promoção retira sua divulgação e restaura o preço normal. Cupons e eventos também podem ser encerrados antecipadamente. Alterações de preço base durante promoção seguem 07.
 
 ### L12 Cupom
 
