@@ -95,7 +95,7 @@ it('aplica vigência e mantém o mesmo preço nas projeções', () => {
     'large-pizza',
     'burger',
   ]);
-  expect(catalog.dailyOffers.find((item) => item.id === 'rice-promo')?.priceInCents).toBe(
+  expect(catalog.promotionalOffers.find((item) => item.id === 'rice-promo')?.priceInCents).toBe(
     catalog.listings.find((item) => item.id === 'rice-atacadao')?.effectivePriceInCents,
   );
   const expired = projectCity(records, PASSOS.id, now + 3 * 86_400_000)!;

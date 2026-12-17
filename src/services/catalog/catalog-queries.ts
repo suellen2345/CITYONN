@@ -9,8 +9,18 @@ export function isCurrentPrice(confirmedAt: string, now: number) {
   return age >= 0 && age <= PRICE_MAX_AGE;
 }
 
+function isNotEnded(period: Period, now: number) {
+  return period.endedAt === undefined || now < Date.parse(period.endedAt);
+}
+
+function isPositivePrice(price: number | undefined): price is number {
+  return price !== undefined && Number.isSafeInteger(price) && price > 0;
+}
+
 export function isInPeriod(period: Period, now: number) {
-  return Date.parse(period.startsAt) <= now && now < Date.parse(period.endsAt);
+  return (
+    isNotEnded(period, now) && Date.parse(period.startsAt) <= now && now < Date.parse(period.endsAt)
+  );
 }
 
 export function sameIdentity(a: ProductIdentity, b: ProductIdentity) {
@@ -82,11 +92,17 @@ export function projectCity(
   const subcategories = records.subcategories.filter(
     (item) => item.enabled && categoryIds.has(item.categoryId),
   );
+  const subcategoryById = new Map(subcategories.map((item) => [item.id, item]));
+  const activeClassifications = records.classifications.filter(
+    ({ categoryId, subcategoryId }) =>
+      categoryIds.has(categoryId) &&
+      (!subcategoryId || subcategoryById.get(subcategoryId)?.categoryId === categoryId),
+  );
   const profiles = records.profiles.filter(
     (profile) =>
       profile.cityId === cityId &&
       profile.status === 'approved' &&
-      records.classifications.some(
+      activeClassifications.some(
         (link) => link.businessId === profile.id && categoryIds.has(link.categoryId),
       ),
   );
@@ -97,8 +113,11 @@ export function projectCity(
       item.status === 'published' &&
       !item.moderated &&
       categoryIds.has(item.categoryId) &&
-      records.classifications.some(
-        (link) => link.businessId === item.establishmentId && link.categoryId === item.categoryId,
+      activeClassifications.some(
+        (link) =>
+          link.businessId === item.establishmentId &&
+          link.categoryId === item.categoryId &&
+          (!link.subcategoryId || link.subcategoryId === item.subcategoryId),
       ) &&
       (!item.subcategoryId ||
         subcategories.some(
@@ -108,11 +127,11 @@ export function projectCity(
   }
 
   const products = records.listings.filter(
-    (item) => isPublic(item) && Number.isSafeInteger(item.priceInCents) && item.priceInCents > 0,
+    (item) => isPublic(item) && isPositivePrice(item.priceInCents),
   );
   const services = records.services.filter(isPublic);
   const candidates = records.promotions.flatMap((promotion) => {
-    if (!isPublic(promotion) || !isInPeriod(promotion, now)) return [];
+    if (!isInPeriod(promotion, now)) return [];
     const target = (promotion.target.kind === 'product' ? products : services).find(
       (item) => item.id === promotion.target.id,
     );
@@ -120,7 +139,10 @@ export function projectCity(
       !target ||
       target.establishmentId !== promotion.establishmentId ||
       target.categoryId !== promotion.categoryId ||
-      target.priceInCents === undefined ||
+      (promotion.subcategoryId !== undefined && promotion.subcategoryId !== target.subcategoryId) ||
+      !isPublic({ ...promotion, subcategoryId: target.subcategoryId }) ||
+      ('priceMode' in target && target.priceMode === 'quote') ||
+      !isPositivePrice(target.priceInCents) ||
       !Number.isSafeInteger(promotion.priceInCents) ||
       promotion.priceInCents <= 0 ||
       promotion.priceInCents >= target.priceInCents
@@ -135,7 +157,7 @@ export function projectCity(
       },
     ];
   });
-  // Um conflito de vigência mantém o preço base até que a regra seja definida.
+  // Durante conflito de dados ativos, nenhuma promoção prevalece no read model.
   const active = candidates.filter(
     (item) => candidates.filter((other) => other.key === item.key).length === 1,
   );
@@ -155,7 +177,7 @@ export function projectCity(
     conditions: promotion.conditions,
     description: promotion.description,
     categoryId: target.categoryId,
-    subcategoryId: promotion.subcategoryId ?? target.subcategoryId,
+    subcategoryId: target.subcategoryId,
     mediaId: (promotion.media ?? target.media)?.id,
   }));
 
@@ -169,11 +191,13 @@ export function projectCity(
       (event) =>
         isPublic(event) &&
         !event.cancelled &&
+        isNotEnded(event, now) &&
         Date.parse(event.startsAt) < Date.parse(event.endsAt) &&
         now < Date.parse(event.endsAt),
     )
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
     .map((event) => ({ ...event, dateLabel: format.format(new Date(event.startsAt)) }));
+  const featured = new Set<string>();
   const features = records.features
     .filter((feature) => {
       if (!feature.enabled || feature.cityId !== cityId || !isInPeriod(feature, now)) return false;
@@ -182,11 +206,20 @@ export function projectCity(
       if (kind === 'event') return events.some((event) => event.id === id);
       return promotionalOffers.some((offer) => offer.id === id);
     })
-    .sort((a, b) => a.order - b.order);
+    .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+    .filter(({ target }) => {
+      const key = target.kind + ':' + target.id;
+      if (featured.has(key)) return false;
+      featured.add(key);
+      return true;
+    });
 
   const publicServices = services.map((service) => ({
     ...service,
-    effectivePriceInCents: effective.get('service:' + service.id) ?? service.priceInCents,
+    effectivePriceInCents:
+      service.priceMode === 'quote' || !isPositivePrice(service.priceInCents)
+        ? undefined
+        : (effective.get('service:' + service.id) ?? service.priceInCents),
   }));
   const categoryPages: CityCatalog['categoryPages'] = categories.map((category) => {
     const page = {
@@ -222,7 +255,7 @@ export function projectCity(
       variant: 'companies',
       companies: profiles
         .filter((profile) =>
-          records.classifications.some(
+          activeClassifications.some(
             (link) => link.businessId === profile.id && link.categoryId === category.id,
           ),
         )
@@ -251,7 +284,7 @@ export function projectCity(
     contacts: records.contacts.filter(
       (contact) => contact.public && profileIds.has(contact.businessId),
     ),
-    classifications: records.classifications.filter(
+    classifications: activeClassifications.filter(
       (link) => profileIds.has(link.businessId) && categoryIds.has(link.categoryId),
     ),
     mapLocations: records.locations.filter(
@@ -277,18 +310,7 @@ export function projectCity(
       effectivePriceInCents: effective.get('product:' + listing.id) ?? listing.priceInCents,
     })),
     services: publicServices,
-    dailyOffers: promotionalOffers,
     promotionalOffers,
-    priceHighlights: promotionalOffers.filter((offer) =>
-      categories.some(
-        (category) => category.id === offer.categoryId && category.model === 'commerce',
-      ),
-    ),
-    trendingOffers: features.flatMap(({ target }) =>
-      target.kind === 'promotion'
-        ? promotionalOffers.filter((offer) => offer.id === target.id)
-        : [],
-    ),
     events,
     upcomingEvents: events.filter((event) => Date.parse(event.startsAt) > now),
     coupons: records.coupons.filter((coupon) => isPublic(coupon) && isInPeriod(coupon, now)),

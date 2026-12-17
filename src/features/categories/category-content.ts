@@ -17,7 +17,7 @@ export function resolveCategoryContent(catalog: CityCatalog, slug: string) {
     products: catalog.listings.filter(belongs),
     services: catalog.services.filter(belongs),
     offers: catalog.promotionalOffers.filter(belongs),
-    events: catalog.upcomingEvents.filter(belongs),
+    events: catalog.events.filter(belongs),
   };
 }
 

@@ -83,10 +83,7 @@ export type CityCatalog = {
   products: readonly CatalogProduct[];
   listings: readonly (Listing & { effectivePriceInCents: number; stale: boolean })[];
   services: readonly (ServiceListing & { effectivePriceInCents?: number })[];
-  dailyOffers: readonly OfferPreview[];
   promotionalOffers: readonly OfferPreview[];
-  priceHighlights: readonly OfferPreview[];
-  trendingOffers: readonly OfferPreview[];
   categoryPages: readonly CategoryPage[];
   events: readonly CatalogEvent[];
   upcomingEvents: readonly CatalogEvent[];

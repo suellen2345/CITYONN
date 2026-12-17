@@ -81,7 +81,7 @@ export type ServiceListing = Publication & {
   description?: string;
   attendance?: readonly ('onsite' | 'home' | 'remote')[];
 };
-export type Period = { startsAt: string; endsAt: string };
+export type Period = { startsAt: string; endsAt: string; endedAt?: string };
 export type Promotion = Publication &
   Period & {
     description?: string;

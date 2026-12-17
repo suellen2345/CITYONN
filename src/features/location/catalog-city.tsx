@@ -30,7 +30,9 @@ export function CatalogCityProvider({ children }: { children: ReactNode }) {
       const catalog = await mockCatalog.getCityCatalog(data.city.id);
       if (active && catalog && request === selection.current) {
         setData((current) =>
-          current.city.id === catalog.city.id ? { city: current.city, catalog } : current,
+          current.city.id === catalog.city.id && catalog.projectedAt >= current.catalog.projectedAt
+            ? { city: current.city, catalog }
+            : current,
         );
       }
     }, 30_000);

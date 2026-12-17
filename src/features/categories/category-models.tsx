@@ -202,7 +202,14 @@ function EventsModel({ content, original, timezone }: ModelProps) {
   const date = dateFormatter(timezone);
   return (
     <View style={styles.section}>
-      <SectionTitle title="Próximos eventos" compact />
+      <SectionTitle
+        title={
+          content.events.some(({ startsAt }) => Date.parse(startsAt) <= content.projectedAt)
+            ? 'Agenda de eventos'
+            : 'Próximos eventos'
+        }
+        compact
+      />
       {content.events.length ? (
         content.events.map((event) => (
           <EventCard

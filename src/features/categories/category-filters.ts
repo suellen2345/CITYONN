@@ -139,7 +139,6 @@ export function filterCategory(
   const events = content.events.filter(
     (item) =>
       Date.parse(item.endsAt) > now &&
-      Date.parse(item.startsAt) > now &&
       subMatches(item.subcategoryId) &&
       (!filters.free || item.access === 'free') &&
       inEventPeriod(item.startsAt, filters.period ?? 'upcoming', timezone, now) &&
