@@ -1,23 +1,16 @@
-import { StyleSheet, View, type DimensionValue } from 'react-native';
+import { StyleSheet, Text, View, type DimensionValue } from 'react-native';
 
 import { tokens } from '@/theme';
 
 const VERTICAL_ROADS: readonly DimensionValue[] = ['13%', '27%', '41%', '57%', '72%', '86%'];
 const HORIZONTAL_ROADS: readonly DimensionValue[] = ['13%', '31%', '51%', '69%', '86%'];
-const MARKERS: readonly { left: DimensionValue; top: DimensionValue }[] = [
-  { left: '19%', top: '16%' },
-  { left: '72%', top: '12%' },
-  { left: '11%', top: '62%' },
-  { left: '83%', top: '57%' },
-  { left: '55%', top: '73%' },
-];
 
 export function IllustratedMap() {
   return (
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel="Mapa ilustrativo de Passos com ruas e marcadores"
+      accessibilityLabel="Mapa ilustrativo, sem geolocalização"
       style={styles.map}
     >
       <View aria-hidden style={[styles.park, styles.parkNorth]} />
@@ -31,14 +24,7 @@ export function IllustratedMap() {
         ))}
       </View>
       <View aria-hidden style={styles.avenue} />
-      <View aria-hidden style={styles.locationHalo}>
-        <View style={styles.locationDot} />
-      </View>
-      {MARKERS.map(({ left, top }) => (
-        <View key={String(left)} aria-hidden style={[styles.pin, { top, left }]}>
-          <View style={styles.pinCenter} />
-        </View>
-      ))}
+      <Text style={styles.label}>Mapa ilustrativo · sem geolocalização</Text>
     </View>
   );
 }
@@ -88,37 +74,10 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.textSecondary,
     transform: [{ rotate: '22deg' }],
   },
-  locationHalo: {
-    width: tokens.sizes.touchTarget,
-    height: tokens.sizes.touchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.mapHalo,
-  },
-  locationDot: {
-    width: tokens.spacing.xl,
-    height: tokens.spacing.xl,
-    borderRadius: tokens.radii.pill,
-    borderWidth: 2,
-    borderColor: tokens.colors.textPrimary,
-    backgroundColor: tokens.colors.mapLocation,
-  },
-  pin: {
-    position: 'absolute',
-    width: tokens.spacing.xl,
-    height: tokens.spacing.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: tokens.radii.pill,
-    borderBottomRightRadius: tokens.spacing.xs,
-    backgroundColor: tokens.colors.primary,
-    transform: [{ rotate: '45deg' }],
-  },
-  pinCenter: {
-    width: tokens.spacing.sm,
-    height: tokens.spacing.sm,
-    borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.textPrimary,
+  label: {
+    ...tokens.typography.emphasis,
+    color: tokens.colors.textPrimary,
+    backgroundColor: tokens.colors.surface,
+    padding: tokens.spacing.md,
   },
 });

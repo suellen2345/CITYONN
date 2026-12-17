@@ -1,7 +1,11 @@
+import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useCatalogCity } from '@/features/location/catalog-city';
+import { LocationScreen } from '@/features/location/location-screen';
+import { MoreScreen } from '@/features/more/more-screen';
+import { OffersScreen } from '@/features/offers/offers-screen';
 import { ExploreScreen } from '@/features/navigation/explore-screen';
 import { createDemoRecords, PASSOS } from '@/services/catalog/catalog-fixtures';
 import { projectCity } from '@/services/catalog/catalog-queries';
@@ -9,9 +13,16 @@ import { projectCity } from '@/services/catalog/catalog-queries';
 import { HomeScreen } from './home-screen';
 
 const mockNavigate = jest.fn();
+let mockTab: string | undefined;
+const mockSetParams = jest.fn();
 const mockSegments: string[] = ['(tabs)', '(inicio)'];
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ navigate: mockNavigate }),
+  useRouter: () => ({
+    navigate: mockNavigate,
+    push: mockNavigate,
+    setParams: mockSetParams,
+  }),
+  useLocalSearchParams: () => ({ aba: mockTab }),
   useSegments: () => mockSegments,
   useScrollToTop: jest.fn(),
 }));
@@ -42,6 +53,8 @@ function renderScreen(component: React.ReactElement) {
 }
 
 beforeEach(() => {
+  mockTab = undefined;
+  mockSetParams.mockReset();
   mockNavigate.mockClear();
   mockSegments[1] = '(inicio)';
   jest.mocked(useCatalogCity).mockReturnValue({ city: PASSOS, catalog, selectCity: jest.fn() });
@@ -116,4 +129,57 @@ it('Explorar abre as doze categorias, a agenda e um perfil na sua pilha', async 
     pathname: '/(tabs)/(explorar)/estabelecimentos/[id]',
     params: { id: 'atacadao' },
   });
+});
+
+it('preserva o filtro de Ofertas ao consultar Cupons e distingue a busca sem resultados', async () => {
+  function Harness() {
+    const [, setTab] = useState<string>();
+    mockSetParams.mockImplementation(({ aba }: { aba: string }) => {
+      mockTab = aba;
+      setTab(aba);
+    });
+    return <OffersScreen />;
+  }
+  await renderScreen(<Harness />);
+  await fireEvent.press(screen.getByText('Filtros e ordenação'));
+  await fireEvent.press(screen.getByText('Restaurantes'));
+  expect(screen.getByText('Pizza Grande')).toBeTruthy();
+  expect(screen.queryByText('Arroz 5kg')).toBeNull();
+  await fireEvent.press(screen.getByText('Mercado Santa Clara'));
+  expect(screen.getByText('Nenhum resultado com estes filtros.')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('tab', { name: 'Cupons' }));
+  expect(screen.getByText('10% de desconto')).toBeTruthy();
+  expect(screen.queryByText('5% de desconto')).toBeNull();
+  await fireEvent.press(screen.getByRole('tab', { name: 'Ofertas' }));
+  expect(screen.getByText('Nenhum resultado com estes filtros.')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Limpar filtros'));
+  expect(screen.getByText('Arroz 5kg')).toBeTruthy();
+});
+
+it('abre somente perfis com localização pública na pilha do Mapa', async () => {
+  mockSegments[1] = '(mapa)';
+  await renderScreen(<LocationScreen />);
+  expect(screen.queryByText('Conserto Rápido')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Mercado Santa Clara' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith({
+    pathname: '/(tabs)/(mapa)/estabelecimentos/[id]',
+    params: { id: 'atacadao' },
+  });
+});
+
+it('organiza os destinos empresariais e institucionais em Mais', async () => {
+  await renderScreen(<MoreScreen />);
+  for (const [label, path] of [
+    ['Quero anunciar', '/cadastro-de-empresa'],
+    ['Área do anunciante', '/entrar'],
+    ['Ajuda e suporte', '/ajuda-e-suporte'],
+    ['Sobre o CITYONN', '/sobre'],
+  ]) {
+    await fireEvent.press(screen.getByText(label));
+    expect(mockNavigate).toHaveBeenLastCalledWith(path);
+  }
+  await fireEvent.press(screen.getByText('Política de privacidade'));
+  expect(
+    screen.getByText('O documento oficial ainda não está disponível no aplicativo.'),
+  ).toBeTruthy();
 });

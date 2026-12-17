@@ -77,6 +77,10 @@ it('restringe as projeções e o acesso por ID à cidade e ao estado público', 
   expect(catalog.listings.find((item) => item.id === 'rice-atacadao')?.effectivePriceInCents).toBe(
     2290,
   );
+  expect(catalog.classifications.some((link) => link.businessId === foreign.id)).toBe(false);
+  expect(projectCity(data, other.id, now)?.mapLocations).toEqual([]);
+  expect(projectCity(data, other.id, now)?.coupons).toEqual([]);
+  expect(projectCity(data, other.id, now)?.promotionalOffers).toEqual([]);
   expect(catalog.mapLocations.map(({ businessId }) => businessId)).toEqual(['atacadao']);
   expect(catalog.establishments.some((item) => item.id === 'service-rapido')).toBe(true);
 });
@@ -95,6 +99,7 @@ it('aplica vigência e mantém o mesmo preço nas projeções', () => {
     catalog.listings.find((item) => item.id === 'rice-atacadao')?.effectivePriceInCents,
   );
   const expired = projectCity(records, PASSOS.id, now + 3 * 86_400_000)!;
+  expect(projectCity(records, PASSOS.id, now + 5 * 86_400_000)?.coupons).toEqual([]);
   expect(expired.events).toEqual([]);
   expect(expired.features).toEqual([]);
   expect(expired.promotionalOffers).toEqual([]);

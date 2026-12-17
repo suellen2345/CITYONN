@@ -15,3 +15,7 @@ A troca de aba preserva as pilhas. Uma nova seleção da aba ativa usa a ação 
 | `/ofertas-da-categoria/[slug]` | Preserva a listagem transitória por categoria.   |
 
 O Web estático gera parâmetros a partir do catálogo público disponível no build. IDs inexistentes ou excluídos da exportação dependem da página 404 e da configuração vigente do host. A entrada direta não carrega o histórico privado de uma aba. A rota de busca anuncia que a funcionalidade está em preparação. A pesquisa local da Home identifica seu escopo como ofertas do dia. A página unificada de produto e comparação e os detalhes de promoção, cupom e serviço seguem as fases previstas no roadmap.
+
+## Destinos transitórios da Fase 3.3
+
+Ofertas e cupons mostram as informações disponíveis nos próprios cartões. O link direto para cupons é `/ofertas-e-cupons?aba=cupons`. Os detalhes individuais ficam para a Fase 5. O Mapa abre o perfil na pilha de origem e apresenta uma ilustração sem pins. Mais usa o seletor de cidade em memória e os destinos empresariais e institucionais existentes. Termos e privacidade têm avisos no próprio menu enquanto os documentos oficiais estiverem pendentes.

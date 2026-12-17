@@ -57,8 +57,8 @@ export function MerchantFormScreen({ register = false }: { register?: boolean })
     setCategories([]);
     setMessage(
       register
-        ? 'Cadastro simulado concluído. Status: Pendente.'
-        : 'Entrada simulada de lojista concluída.',
+        ? 'Demonstração do formulário. Nenhum cadastro foi enviado.'
+        : 'Demonstração do formulário. Nenhuma sessão foi iniciada.',
     );
     setComplete(true);
   }

@@ -41,6 +41,7 @@ export type OfferPreview = {
   advertiserName: string;
   validUntil: string;
   categoryId: string;
+  subcategoryId?: string;
   mediaId?: string;
 };
 export type CategoryCompany = Pick<BusinessProfile, 'id' | 'name'>;
@@ -67,6 +68,7 @@ export type CityCatalog = {
   subcategories: readonly Subcategory[];
   establishments: readonly CategoryCompany[];
   contacts: readonly BusinessContact[];
+  classifications: readonly BusinessCategory[];
   mapLocations: readonly BusinessLocation[];
   products: readonly CatalogProduct[];
   listings: readonly (Listing & { effectivePriceInCents: number; stale: boolean })[];

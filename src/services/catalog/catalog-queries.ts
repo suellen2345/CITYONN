@@ -150,6 +150,7 @@ export function projectCity(
     discountPercent: Math.floor(((basePrice - promotion.priceInCents) * 100) / basePrice),
     validUntil: promotion.endsAt,
     categoryId: target.categoryId,
+    subcategoryId: promotion.subcategoryId ?? target.subcategoryId,
     mediaId: (promotion.media ?? target.media)?.id,
   }));
 
@@ -231,6 +232,9 @@ export function projectCity(
     establishments: profiles.map(({ id, name }) => ({ id, name })),
     contacts: records.contacts.filter(
       (contact) => contact.public && profileIds.has(contact.businessId),
+    ),
+    classifications: records.classifications.filter(
+      (link) => profileIds.has(link.businessId) && categoryIds.has(link.categoryId),
     ),
     mapLocations: records.locations.filter(
       (location) =>

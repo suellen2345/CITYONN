@@ -1,158 +1,250 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-
-import { CatalogAction } from '@/components/catalog-action';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { AppIcon } from '@/components/app-icon';
-import { CatalogPhoto } from '@/components/catalog-photo';
+import { CatalogAction } from '@/components/catalog-action';
+import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { OfferCard } from '@/components/offer-card';
-import { VisualSelector } from '@/components/visual-selector';
 import { SectionTitle } from '@/components/section-title';
-import { OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
+import { VisualSelector } from '@/components/visual-selector';
+import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
 import { useCatalogCity } from '@/features/location/catalog-city';
 import { tokens } from '@/theme';
 
 const TABS = ['Ofertas', 'Cupons'] as const;
+const ALL = 'Todas';
+type Filters = { category: string; subcategory: string; advertiser: string; order: string };
+const DEFAULT: Filters = {
+  category: ALL,
+  subcategory: ALL,
+  advertiser: 'Todos',
+  order: 'Validade',
+};
 
 export function OffersScreen() {
   const router = useRouter();
-  const { aba } = useLocalSearchParams<{ aba?: string | string[] }>();
-  const activeTab = aba === 'cupons' ? 'Cupons' : 'Ofertas';
+  const { aba } = useLocalSearchParams<{ aba?: string }>();
+  const tab = aba === 'cupons' ? 'Cupons' : 'Ofertas';
+  const { catalog, city } = useCatalogCity();
+  const [perTab, setPerTab] = useState({ Ofertas: DEFAULT, Cupons: DEFAULT });
+  const [expanded, setExpanded] = useState(false);
+  const filters = perTab[tab];
+  const update = (next: Filters) => setPerTab((current) => ({ ...current, [tab]: next }));
 
-  function setActiveTab(tab: string) {
-    router.setParams({ aba: tab === 'Cupons' ? 'cupons' : 'ofertas' });
-  }
-  const { catalog } = useCatalogCity();
-  const offers = catalog.promotionalOffers;
+  const rows =
+    tab === 'Ofertas'
+      ? catalog.promotionalOffers.map((offer) => ({
+          ...offer,
+          coupon: undefined,
+          expires: offer.validUntil,
+        }))
+      : catalog.coupons.map((coupon) => ({
+          id: coupon.id,
+          categoryId: coupon.categoryId,
+          subcategoryId: coupon.subcategoryId,
+          advertiserName:
+            catalog.establishments.find(({ id }) => id === coupon.establishmentId)?.name ?? '',
+          expires: coupon.endsAt,
+          coupon,
+        }));
+  const categories = catalog.categories.filter(({ id }) =>
+    rows.some((row) => row.categoryId === id),
+  );
+  const subcategories = catalog.subcategories.filter(
+    ({ id, categoryId }) =>
+      categories.some(
+        (category) =>
+          category.id === categoryId &&
+          (filters.category === ALL || category.name === filters.category),
+      ) && rows.some((row) => row.subcategoryId === id),
+  );
+  const advertisers = [...new Set(rows.map((row) => row.advertiserName).filter(Boolean))];
+  const visible = rows
+    .filter(
+      (row) =>
+        (filters.category === ALL ||
+          categories.some(({ id, name }) => id === row.categoryId && name === filters.category)) &&
+        (filters.subcategory === ALL ||
+          subcategories.some(
+            ({ id, name }) => id === row.subcategoryId && name === filters.subcategory,
+          )) &&
+        (filters.advertiser === 'Todos' || row.advertiserName === filters.advertiser),
+    )
+    .sort((a, b) => {
+      if (filters.order === 'Menor preço' && 'priceInCents' in a && 'priceInCents' in b)
+        return a.priceInCents - b.priceInCents;
+      if (filters.order === 'Maior desconto' && 'discountPercent' in a && 'discountPercent' in b)
+        return b.discountPercent - a.discountPercent;
+      return Date.parse(a.expires) - Date.parse(b.expires);
+    });
+  const active = Object.keys(DEFAULT).some(
+    (key) => filters[key as keyof Filters] !== DEFAULT[key as keyof Filters],
+  );
   const date = new Intl.DateTimeFormat('pt-BR', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-    timeZone: catalog.city.timezone,
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: city.timezone,
   });
 
   return (
-    <CatalogScreen title="Ofertas e Cupons" editorial>
+    <CatalogScreen title="Ofertas e Cupons" subtitle={city.name + ' – ' + city.state} editorial>
+      <CatalogAction
+        label="Busca global"
+        icon="search"
+        tone="neutral"
+        onPress={() => router.navigate('/busca')}
+      />
       <VisualSelector
         options={TABS}
-        label="Ofertas e Cupons"
+        label="Tipo de benefício"
         variant="tabs"
-        selection={activeTab}
-        onSelect={setActiveTab}
+        selection={tab}
+        onSelect={(value) => router.setParams({ aba: value === 'Cupons' ? 'cupons' : 'ofertas' })}
       />
-
-      {activeTab === 'Ofertas' && (
-        <>
-          <View style={styles.banner}>
-            <View style={styles.bannerCopy}>
-              <Text accessibilityRole="header" style={styles.bannerTitle}>
-                PROMOÇÕES VIGENTES
+      {rows.length > 0 && (
+        <View style={styles.group}>
+          <CatalogAction
+            label={expanded ? 'Ocultar filtros' : 'Filtros e ordenação'}
+            tone="neutral"
+            onPress={() => setExpanded(!expanded)}
+          />
+          {active && (
+            <>
+              <Text style={styles.copy}>
+                {[
+                  filters.category !== ALL && filters.category,
+                  filters.subcategory !== ALL && filters.subcategory,
+                  filters.advertiser !== 'Todos' && filters.advertiser,
+                  filters.order !== DEFAULT.order && filters.order,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </Text>
-            </View>
-            <CatalogPhoto source={SHOWCASE_PHOTOS.store} style={styles.bannerPhoto} />
-          </View>
-          <View style={styles.offers}>
-            {offers.length > 0 ? (
-              offers.map((offer) => (
-                <OfferCard
-                  key={offer.id}
-                  title={offer.title}
-                  priceInCents={offer.priceInCents}
-                  discountPercent={offer.discountPercent}
-                  validityLabel={'Até ' + date.format(new Date(offer.validUntil))}
-                  photo={offer.mediaId ? OFFER_PHOTOS[offer.mediaId] : undefined}
+              <CatalogAction label="Limpar filtros" tone="text" onPress={() => update(DEFAULT)} />
+            </>
+          )}
+          {expanded && (
+            <>
+              <Filter
+                label="Categoria"
+                options={[ALL, ...categories.map(({ name }) => name)]}
+                value={filters.category}
+                onSelect={(category) => update({ ...filters, category, subcategory: ALL })}
+              />
+              {subcategories.length > 0 && (
+                <Filter
+                  label="Subcategoria"
+                  options={[ALL, ...new Set(subcategories.map(({ name }) => name))]}
+                  value={filters.subcategory}
+                  onSelect={(subcategory) => update({ ...filters, subcategory })}
                 />
-              ))
-            ) : (
-              <CatalogEmpty />
-            )}
-          </View>
-        </>
+              )}
+              {advertisers.length > 0 && (
+                <Filter
+                  label="Anunciante"
+                  options={['Todos', ...advertisers]}
+                  value={filters.advertiser}
+                  onSelect={(advertiser) => update({ ...filters, advertiser })}
+                />
+              )}
+              {tab === 'Ofertas' && (
+                <Filter
+                  label="Ordenar por"
+                  options={['Validade', 'Menor preço', 'Maior desconto']}
+                  value={filters.order}
+                  onSelect={(order) => update({ ...filters, order })}
+                />
+              )}
+            </>
+          )}
+        </View>
       )}
-      {activeTab === 'Ofertas' ? (
-        <CouponCard onPress={() => setActiveTab('Cupons')} />
-      ) : catalog.coupons.length ? (
-        catalog.coupons.map((coupon) => (
-          <View key={coupon.id} style={[styles.couponCard, styles.couponDetails]}>
-            <SectionTitle compact title={coupon.name} />
-            <Text style={styles.couponDescription}>{coupon.benefit}</Text>
-            <Text style={styles.couponDescription}>{coupon.conditions}</Text>
-            <Text style={styles.couponDescription}>Até {date.format(new Date(coupon.endsAt))}</Text>
-          </View>
-        ))
-      ) : (
-        <CatalogEmpty message="Nenhum cupom disponível no momento." />
-      )}
+      <View style={styles.group}>
+        <SectionTitle
+          compact
+          title={tab === 'Ofertas' ? 'Promoções vigentes' : 'Cupons vigentes'}
+        />
+        {visible.length === 0 && (
+          <CatalogEmpty
+            message={
+              rows.length
+                ? 'Nenhum resultado com estes filtros.'
+                : 'Nenhum conteúdo vigente neste segmento.'
+            }
+          />
+        )}
+        {visible.map((row) => {
+          const validityLabel = 'Até ' + date.format(new Date(row.expires));
+          if (row.coupon)
+            return (
+              <View key={row.id} style={styles.coupon}>
+                <AppIcon name="ticket" color={tokens.colors.attention} />
+                <SectionTitle compact title={row.coupon.benefit} />
+                <Text style={styles.copy}>{row.advertiserName}</Text>
+                {!!row.coupon.conditions && (
+                  <Text style={styles.copy}>{row.coupon.conditions}</Text>
+                )}
+                <Text style={styles.validity}>{validityLabel}</Text>
+              </View>
+            );
+          if ('priceInCents' in row)
+            return (
+              <OfferCard
+                key={row.id}
+                {...row}
+                validityLabel={validityLabel}
+                photo={
+                  row.mediaId
+                    ? (OFFER_PHOTOS[row.mediaId] ?? PRODUCT_PHOTOS[row.mediaId])
+                    : undefined
+                }
+              />
+            );
+          return null;
+        })}
+      </View>
     </CatalogScreen>
   );
 }
 
-function CouponCard({ onPress }: { onPress: () => void }) {
+function Filter({
+  label,
+  options,
+  value,
+  onSelect,
+}: {
+  label: string;
+  options: [string, ...string[]];
+  value: string;
+  onSelect: (value: string) => void;
+}) {
   return (
-    <View style={styles.couponCard}>
-      <View aria-hidden style={styles.ticket}>
-        <AppIcon name="percent" color={tokens.colors.attention} />
-      </View>
-      <View style={styles.couponCopy}>
-        <SectionTitle title="Cupons de Desconto" compact />
-        <Text style={styles.couponDescription}>Use cupons e economize ainda mais!</Text>
-      </View>
-      <CatalogAction
-        label="Ver cupons"
-        tone="neutral"
-        style={styles.couponAction}
-        onPress={onPress}
+    <View style={styles.group}>
+      <Text style={styles.copy}>{label}</Text>
+      <VisualSelector
+        label={label}
+        options={options}
+        selection={value}
+        variant="chips"
+        onSelect={onSelect}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  banner: {
-    flexDirection: 'row',
+  group: { gap: tokens.spacing.sm },
+  coupon: {
     gap: tokens.spacing.sm,
-    alignItems: 'center',
-    borderRadius: tokens.radii.card,
-    backgroundColor: tokens.colors.surface,
-    backgroundImage: tokens.gradients.editorialBanner,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
     padding: tokens.spacing.lg,
-  },
-  bannerCopy: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.xs },
-  bannerTitle: {
-    ...tokens.typography.heading,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    color: tokens.colors.textPrimary,
-  },
-  bannerPhoto: {
-    width: tokens.sizes.offerTile,
-    height: tokens.sizes.offerTile,
+    backgroundColor: tokens.colors.card,
     borderRadius: tokens.radii.card,
+    borderLeftWidth: 2,
+    borderLeftColor: tokens.colors.attention,
   },
-  offers: { gap: tokens.spacing.sm },
-  couponDetails: { flexDirection: 'column', alignItems: 'stretch' },
-  couponCard: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    alignItems: 'center',
-    gap: tokens.spacing.md,
-    padding: tokens.spacing.lg,
-    borderRadius: tokens.radii.card,
-    backgroundColor: tokens.colors.surface,
-  },
-  ticket: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: tokens.sizes.touchTarget,
-    height: tokens.sizes.touchTarget,
-    backgroundColor: tokens.colors.elevated,
-    borderRadius: tokens.radii.button,
-  },
-  couponCopy: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.sm },
-  couponAction: { width: '100%', backgroundColor: tokens.colors.elevated },
-  couponDescription: { ...tokens.typography.body, color: tokens.colors.textMuted },
+  copy: { ...tokens.typography.body, color: tokens.colors.textSecondary },
+  validity: { ...tokens.typography.secondary, color: tokens.colors.attention },
 });
