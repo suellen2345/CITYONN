@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AppIcon } from '@/components/app-icon';
+import { CouponCard } from '@/components/coupon-card';
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { OfferCard } from '@/components/offer-card';
@@ -180,15 +180,13 @@ export function OffersScreen() {
           const validityLabel = 'Até ' + date.format(new Date(row.expires));
           if (row.coupon)
             return (
-              <View key={row.id} style={styles.coupon}>
-                <AppIcon name="ticket" color={tokens.colors.attention} />
-                <SectionTitle compact title={row.coupon.benefit} />
-                <Text style={styles.copy}>{row.advertiserName}</Text>
-                {!!row.coupon.conditions && (
-                  <Text style={styles.copy}>{row.coupon.conditions}</Text>
-                )}
-                <Text style={styles.validity}>{validityLabel}</Text>
-              </View>
+              <CouponCard
+                key={row.id}
+                benefit={row.coupon.benefit}
+                advertiser={row.advertiserName}
+                conditions={row.coupon.conditions}
+                validity={validityLabel}
+              />
             );
           if ('priceInCents' in row)
             return (
@@ -237,14 +235,5 @@ function Filter({
 
 const styles = StyleSheet.create({
   group: { gap: tokens.spacing.sm },
-  coupon: {
-    gap: tokens.spacing.sm,
-    padding: tokens.spacing.lg,
-    backgroundColor: tokens.colors.card,
-    borderRadius: tokens.radii.card,
-    borderLeftWidth: 2,
-    borderLeftColor: tokens.colors.attention,
-  },
   copy: { ...tokens.typography.body, color: tokens.colors.textSecondary },
-  validity: { ...tokens.typography.secondary, color: tokens.colors.attention },
 });

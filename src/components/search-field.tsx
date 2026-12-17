@@ -1,10 +1,16 @@
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useRef, type ComponentRef } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { tokens } from '@/theme';
 
 import { AppIcon } from './app-icon';
 
-export function SearchField({ style, ...props }: TextInputProps) {
+export function SearchField({
+  style,
+  onClear,
+  ...props
+}: TextInputProps & { onClear?: () => void }) {
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
   return (
     <View style={styles.field}>
       <AppIcon name="search" size={20} color={tokens.colors.textSecondary} />
@@ -12,8 +18,22 @@ export function SearchField({ style, ...props }: TextInputProps) {
         accessibilityRole="searchbox"
         placeholderTextColor={tokens.colors.textSecondary}
         {...props}
+        ref={input}
         style={[styles.input, style]}
       />
+      {!!props.value && onClear && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Limpar busca"
+          onPress={() => {
+            onClear();
+            input.current?.focus();
+          }}
+          style={styles.clear}
+        >
+          <Text style={styles.clearLabel}>×</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -29,6 +49,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: tokens.radii.field,
   },
+  clear: {
+    width: tokens.sizes.touchTarget,
+    minHeight: tokens.sizes.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearLabel: { ...tokens.typography.heading, color: tokens.colors.textSecondary },
   input: {
     ...tokens.typography.body,
     color: tokens.colors.textPrimary,

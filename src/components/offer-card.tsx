@@ -13,6 +13,7 @@ type OfferCardProps = {
   previousPriceInCents?: number;
   discountPercent?: number;
   validityLabel?: string;
+  pricePrefix?: string;
   photo?: ImageSourcePropType;
   variant?: 'row' | 'tile' | 'preview' | 'editorial';
 };
@@ -24,6 +25,7 @@ export function OfferCard({
   previousPriceInCents,
   discountPercent,
   validityLabel,
+  pricePrefix,
   photo,
   variant = 'row',
 }: OfferCardProps) {
@@ -61,6 +63,7 @@ export function OfferCard({
           previousPriceInCents > (priceInCents ?? Infinity) && (
             <PriceText priceInCents={previousPriceInCents} tone="previous" />
           )}
+        {!!pricePrefix && <Text style={styles.secondary}>{pricePrefix}</Text>}
         {priceInCents === undefined ? (
           <Text style={styles.secondary}>Sob consulta</Text>
         ) : (

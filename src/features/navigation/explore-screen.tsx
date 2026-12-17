@@ -34,7 +34,7 @@ export function ExploreScreen() {
   return (
     <CatalogScreen title="Explorar" subtitle={city.name + ' – ' + city.state} editorial>
       <CatalogAction
-        label="Busca global (em preparação)"
+        label="Busca global"
         icon="search"
         tone="neutral"
         style={styles.search}

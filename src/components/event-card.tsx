@@ -14,11 +14,13 @@ export function EventCard({
   compact = false,
   dateLabel,
   organizerName,
+  onOpen,
 }: {
   event: CatalogEvent;
   compact?: boolean;
   dateLabel?: string;
   organizerName?: string;
+  onOpen?: () => void;
 }) {
   const router = useRouter();
   const segments = useSegments();
@@ -38,11 +40,13 @@ export function EventCard({
           label="Ver detalhes"
           accessibilityLabel={'Ver detalhes de ' + event.name}
           tone="text"
-          onPress={() =>
-            router.navigate({
-              pathname: publicDetailPath(segments, 'eventos/[id]'),
-              params: { id: event.id },
-            })
+          onPress={
+            onOpen ??
+            (() =>
+              router.navigate({
+                pathname: publicDetailPath(segments, 'eventos/[id]'),
+                params: { id: event.id },
+              }))
           }
         />
       </View>

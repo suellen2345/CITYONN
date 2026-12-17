@@ -1,6 +1,6 @@
 # Navegação pública implementada na Fase 3.1
 
-O Stack raiz hospeda a Splash, as cinco abas, a busca transitória e os destinos de ajuda, sobre, entrada e cadastro empresarial. A Splash consulta a cidade inicial da fonte local e substitui a própria entrada por `/home`. Uma falha oferece nova tentativa. A cidade selecionada vive em memória.
+O Stack raiz hospeda a Splash, as cinco abas, a busca global e os destinos de ajuda, sobre, entrada e cadastro empresarial. A Splash consulta a cidade inicial da fonte local e substitui a própria entrada por `/home`. Uma falha oferece nova tentativa. A cidade selecionada vive em memória.
 
 Cada aba tem uma pilha com âncora própria. Início abre `/home`, Explorar abre `/explorar`, Ofertas abre `/ofertas-e-cupons`, Mapa abre `/mapa` e Mais abre `/mais`. As rotas de categoria, perfil, evento e ofertas por categoria são declaradas uma vez em um grupo compartilhado do Expo Router. Os links internos qualificam a aba de origem. Assim, o detalhe permanece na pilha adequada e herda a barra inferior. Um link direto sem grupo usa a resolução padrão do Expo Router e a âncora do grupo resolvido.
 
@@ -14,7 +14,7 @@ A troca de aba preserva as pilhas. Uma nova seleção da aba ativa usa a ação 
 | `/minha-localizacao`           | Redireciona para Mapa.                           |
 | `/ofertas-da-categoria/[slug]` | Preserva a listagem transitória por categoria.   |
 
-O Web estático gera parâmetros a partir do catálogo público disponível no build. IDs inexistentes ou excluídos da exportação dependem da página 404 e da configuração vigente do host. A entrada direta não carrega o histórico privado de uma aba. A rota de busca anuncia que a funcionalidade está em preparação. A pesquisa local da Home identifica seu escopo como ofertas do dia. A página unificada de produto e comparação e os detalhes de promoção, cupom e serviço seguem as fases previstas no roadmap.
+O Web estático gera parâmetros a partir do catálogo público disponível no build. IDs inexistentes ou excluídos da exportação dependem da página 404 e da configuração vigente do host. A entrada direta não carrega o histórico privado de uma aba. A busca global é acessível no Início, em Explorar e em Ofertas. A página unificada de produto e comparação e os detalhes de promoção, cupom e serviço seguem as fases previstas no roadmap.
 
 ## Destinos transitórios da Fase 3.3
 
@@ -27,3 +27,9 @@ A rota parametrizada resolve a categoria na cidade ativa e usa o modelo configur
 ## Busca contextual da Fase 4.2
 
 Termo e subcategorias são compartilhados entre segmentos da mesma categoria. Filtros detalhados ficam no segmento em que foram aplicados. A seleção vive em memória na tela de origem e é reiniciada ao mudar categoria ou cidade. O filtro temporal usa a data local da cidade. No protótipo, fim de semana significa o próximo sábado e domingo, incluindo o restante do fim de semana atual, e próximos sete dias inclui hoje e os seis dias seguintes. Proximidade depende da Fase 7. Atendimento e entrada gratuita exigem informação explícita no catálogo.
+
+## Busca global da Fase 4.3
+
+A pesquisa deriva documentos das seis projeções públicas da cidade ativa. A ordem textual prioriza título exato, prefixo, correspondência no título, identificações e classificações, depois descrições públicas. Empates usam título normalizado, tipo e ID. Todos exibe até dois resultados por grupo. Os segmentos abrem listas paginadas com os mesmos filtros. Ofertas e cupons podem ordenar pela validade e eventos pela data.
+
+A busca abre sobre a aba de origem. Uma rota de encaminhamento na pilha raiz reaproveita os componentes existentes de perfil, evento e ofertas por categoria, preservando termo, tipo e filtros no retorno. Produtos e serviços apontam ao anunciante, e cupons mostram suas informações no cartão. O encaminhamento resolve conteúdo público pela cidade atual. Detalhes individuais e produto agregado permanecem na Fase 5.

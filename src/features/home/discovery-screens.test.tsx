@@ -10,6 +10,7 @@ import { MoreScreen } from '@/features/more/more-screen';
 import { OffersScreen } from '@/features/offers/offers-screen';
 import { ExploreScreen } from '@/features/navigation/explore-screen';
 import { createDemoRecords, PASSOS } from '@/services/catalog/catalog-fixtures';
+import { GlobalSearchScreen } from '@/features/search/global-search-screen';
 import { projectCity } from '@/services/catalog/catalog-queries';
 
 import { HomeScreen } from './home-screen';
@@ -76,7 +77,7 @@ it('limita as categorias da Home e abre destinos reais para catálogo e conteúd
     ['Ver ofertas', '/ofertas-e-cupons'],
     ['Mapa da cidade', '/mapa'],
     ['Comparar preços', '/comparacao-de-preco'],
-    ['Busca global (em preparação)', '/busca'],
+    ['Busca global', '/busca'],
   ]) {
     await fireEvent.press(screen.getByRole('button', { name: label }));
     expect(mockNavigate).toHaveBeenLastCalledWith(path);
@@ -309,4 +310,53 @@ it('mantém a faixa no segmento de produtos e limpa estado ao trocar de categori
   await fireEvent.press(screen.getByRole('button', { name: 'Abrir Restaurantes' }));
   expect(screen.queryByText('Faixa até R$ 1 ×')).toBeNull();
   expect(screen.getByText('Onde comer')).toBeTruthy();
+});
+
+it('busca por tipo, distingue ausência de resultados e abre o destino com a cidade ativa', async () => {
+  await renderScreen(<GlobalSearchScreen />);
+  expect(screen.getByText(/Busque produtos/)).toBeTruthy();
+  const input = screen.getByRole('searchbox', { name: 'Buscar no CITYONN' });
+  await fireEvent.changeText(input, '  PIZZA  ');
+  expect(screen.getByText('Produtos (1)')).toBeTruthy();
+  expect(screen.getByText('Ofertas (1)')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Serviços' }));
+  expect(screen.getByText('Nenhum resultado com os filtros selecionados.')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Limpar filtros' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver anunciante de Pizza Grande' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith({
+    pathname: '/resultado-da-busca',
+    params: { kind: 'perfil', id: 'restaurant-panelinha', cityId: PASSOS.id },
+  });
+  await fireEvent.changeText(input, 'inexistente');
+  expect(screen.getByText(/Nenhuma correspondência/)).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Limpar busca' }));
+  expect(screen.getByText(/Busque produtos/)).toBeTruthy();
+});
+
+it('reinicia a pesquisa quando o contexto de cidade muda', async () => {
+  const other = { ...PASSOS, id: 'outra', name: 'Outra cidade' };
+  const empty = projectCity({ ...records, cities: [...records.cities, other] }, other.id, now)!;
+  function Harness() {
+    const [changed, setChanged] = useState(false);
+    if (changed)
+      jest
+        .mocked(useCatalogCity)
+        .mockReturnValue({ city: other, catalog: empty, selectCity: jest.fn() });
+    return (
+      <>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Mudar cidade de teste"
+          onPress={() => setChanged(true)}
+        />
+        <GlobalSearchScreen />
+      </>
+    );
+  }
+  await renderScreen(<Harness />);
+  await fireEvent.changeText(screen.getByRole('searchbox', { name: 'Buscar no CITYONN' }), 'pizza');
+  expect(screen.getByText('Produtos (1)')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Mudar cidade de teste' }));
+  expect(screen.getByText('Ainda não há conteúdo público nesta cidade.')).toBeTruthy();
+  expect(screen.queryByText('Produtos (1)')).toBeNull();
 });
