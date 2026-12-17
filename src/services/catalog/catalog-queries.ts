@@ -232,7 +232,19 @@ export function projectCity(
     categories,
     subcategories,
     categoryPages,
-    establishments: profiles.map(({ id, name, kind }) => ({ id, name, kind })),
+    establishments: profiles.map(
+      ({ id, name, kind, media, description, cover, serviceArea, hours, attendance }) => ({
+        id,
+        name,
+        kind,
+        media,
+        description,
+        cover,
+        serviceArea,
+        hours,
+        attendance,
+      }),
+    ),
     contacts: records.contacts.filter(
       (contact) => contact.public && profileIds.has(contact.businessId),
     ),

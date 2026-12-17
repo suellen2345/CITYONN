@@ -3,6 +3,8 @@ import { Pressable } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ServiceDetailScreen } from '@/features/business/service-detail-screen';
+import { EstablishmentDetailScreen } from '@/features/categories/establishment-detail-screen';
 import { CategoryScreen } from '@/features/categories/category-screen';
 import { useCatalogCity } from '@/features/location/catalog-city';
 import { LocationScreen } from '@/features/location/location-screen';
@@ -373,6 +375,7 @@ it('mostra comparação empatada apenas para os estabelecimentos elegíveis', as
 it('a rota legada seleciona o produto sem renderizar um ranking próprio', async () => {
   await renderScreen(<PriceComparisonScreen />);
   expect(screen.queryByText('Menor preço empatado')).toBeNull();
+  expect(screen.queryByText('Smart TV 55 polegadas')).toBeNull();
   await fireEvent.press(screen.getByRole('link', { name: 'Ver produto: Arroz 5kg' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
     pathname: '/(tabs)/(inicio)/produtos/[kind]/[id]',
@@ -383,4 +386,54 @@ it('a rota legada seleciona o produto sem renderizar um ranking próprio', async
 it('exibe o estado público de indisponibilidade em link de anúncio moderado', async () => {
   await renderScreen(<ProductDetailScreen destination={{ kind: 'anuncio', id: 'rice-hidden' }} />);
   expect(screen.getByText('Produto indisponível')).toBeTruthy();
+});
+
+it('o perfil oferece apenas segmentos com conteúdo e separa anúncio e catálogo', async () => {
+  await renderScreen(<EstablishmentDetailScreen id="atacadao" />);
+  expect(screen.queryByRole('button', { name: 'Serviços' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Cupons' })).toBeNull();
+  expect(screen.getByText('Site · Demonstração')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Produtos' }));
+  await fireEvent.press(
+    screen.getByRole('link', { name: 'Ver produto: Arroz 5kg · Mercado Santa Clara' }),
+  );
+  expect(mockNavigate).toHaveBeenLastCalledWith({
+    pathname: '/(tabs)/(inicio)/produtos/[kind]/[id]',
+    params: { kind: 'anuncio', id: 'rice-atacadao' },
+  });
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver produto no catálogo: Arroz 5kg' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith({
+    pathname: '/(tabs)/(inicio)/produtos/[kind]/[id]',
+    params: { kind: 'catalogo', id: 'rice-5kg' },
+  });
+});
+
+it('busca por serviço abre o anúncio, e a categoria preserva sua pilha', async () => {
+  const view = await renderScreen(<GlobalSearchScreen />);
+  await fireEvent.changeText(
+    screen.getByRole('searchbox', { name: 'Buscar no CITYONN' }),
+    'conserto',
+  );
+  await fireEvent.press(screen.getByRole('link', { name: 'Ver serviço: Conserto' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith({
+    pathname: '/resultado-da-busca',
+    params: { kind: 'servico', id: 'repair-demo', cityId: PASSOS.id },
+  });
+  await view.rerender(<CategoryScreen slug="servicos" />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Serviços' }));
+  await fireEvent.press(screen.getByRole('link', { name: 'Ver serviço: Conserto' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith({
+    pathname: '/(tabs)/(inicio)/servicos/[id]',
+    params: { id: 'repair-demo' },
+  });
+});
+
+it('detalhe de serviço distingue preço inicial e abre o perfil do prestador', async () => {
+  await renderScreen(<ServiceDetailScreen id="repair-demo" />);
+  expect(screen.getByText('A partir de')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver perfil do prestador' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith({
+    pathname: '/(tabs)/(inicio)/estabelecimentos/[id]',
+    params: { id: 'service-rapido' },
+  });
 });

@@ -1,12 +1,11 @@
 import { type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { CatalogAction } from '@/components/catalog-action';
-import { CatalogPhoto } from '@/components/catalog-photo';
 import { CatalogEmpty } from '@/components/catalog-screen';
 import { EventCard } from '@/components/event-card';
 import { OfferCard } from '@/components/offer-card';
-import { PriceText } from '@/components/price-text';
+import { ServiceCard } from '@/features/business/service-card';
 import { ProductCard } from '@/features/products/product-card';
 import type { CityCatalog } from '@/services/catalog/catalog-source';
 import { discoverProducts, type ProductDestination } from '@/services/catalog/product-discovery';
@@ -23,6 +22,7 @@ type ModelProps = {
   content: CategoryContent;
   catalog: CityCatalog;
   openProduct: (destination: ProductDestination) => void;
+  openService: (id: string) => void;
   original: CategoryContent;
   segment: Segment;
   onSegment: (segment: Segment) => void;
@@ -127,53 +127,20 @@ function products({ content, catalog, openProduct }: ModelProps, food = false): 
     )),
   };
 }
-function services({ content, original, openProfile }: ModelProps): Group {
+function services({ content, original, openService }: ModelProps): Group {
   return {
     id: 'services',
     title: 'Serviços anunciados',
     items: content.services.map((service) => (
-      <View key={service.id} style={styles.card}>
-        <CatalogPhoto source={photo(service.media?.id)} style={styles.photo} />
-        <View style={styles.details}>
-          <Text style={styles.title}>{service.name}</Text>
-          {service.priceMode === 'quote' || service.effectivePriceInCents === undefined ? (
-            <Text style={styles.copy}>Sob consulta</Text>
-          ) : (
-            <>
-              {service.priceMode === 'from' && <Text style={styles.copy}>A partir de</Text>}
-              <PriceText priceInCents={service.effectivePriceInCents} />
-            </>
-          )}
-          <ProfileAction
-            content={original}
-            id={service.establishmentId}
-            openProfile={openProfile}
-          />
-        </View>
-      </View>
+      <ServiceCard
+        key={service.id}
+        service={service}
+        provider={original.profiles.find(({ id }) => id === service.establishmentId)?.name}
+        onOpen={() => openService(service.id)}
+      />
     )),
   };
 }
-
-function ProfileAction({
-  content,
-  id,
-  openProfile,
-}: Pick<ModelProps, 'content' | 'openProfile'> & { id: string }) {
-  const profile = content.profiles.find((entry) => entry.id === id);
-  return (
-    profile && (
-      <CatalogAction
-        label={profile.name}
-        accessibilityLabel={'Ver perfil de ' + profile.name}
-        tone="text"
-        style={styles.profileAction}
-        onPress={() => openProfile(id)}
-      />
-    )
-  );
-}
-
 function CommerceModel(props: ModelProps) {
   return (
     <SegmentedCategory
@@ -260,20 +227,5 @@ export const CATEGORY_MODELS = {
 
 const styles = StyleSheet.create({
   section: { gap: tokens.spacing.sm },
-  card: {
-    flexDirection: 'row',
-    gap: tokens.spacing.md,
-    padding: tokens.spacing.md,
-    backgroundColor: tokens.colors.card,
-    borderRadius: tokens.radii.card,
-  },
-  photo: {
-    width: tokens.sizes.bottomBar,
-    height: tokens.sizes.bottomBar,
-    borderRadius: tokens.radii.button,
-  },
-  details: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
-  title: { ...tokens.typography.emphasis, color: tokens.colors.textPrimary },
-  copy: { ...tokens.typography.secondary, color: tokens.colors.textSecondary },
   profileAction: { alignSelf: 'flex-start', paddingHorizontal: 0 },
 });

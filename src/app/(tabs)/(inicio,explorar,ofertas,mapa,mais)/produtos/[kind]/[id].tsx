@@ -5,7 +5,13 @@ import { launchCatalogData } from '@/services/catalog/mock-catalog';
 import { discoverProducts } from '@/services/catalog/product-discovery';
 
 export function generateStaticParams() {
-  return discoverProducts(launchCatalogData.catalog).map(({ kind, id }) => ({ kind, id }));
+  const { catalog } = launchCatalogData;
+  return [
+    ...discoverProducts(catalog)
+      .filter(({ kind }) => kind === 'catalogo')
+      .map(({ kind, id }) => ({ kind, id })),
+    ...catalog.listings.map(({ id }) => ({ kind: 'anuncio', id })),
+  ];
 }
 
 export default function ProductRoute() {

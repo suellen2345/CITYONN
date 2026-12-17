@@ -75,10 +75,20 @@ export function discoverProducts(
 }
 
 export function resolveProduct(catalog: CityCatalog, destination: ProductDestination) {
-  const permitted =
-    destination.kind === 'anuncio'
-      ? catalog.listings.filter(({ id }) => id === destination.id)
-      : catalog.listings.filter((listing) => listing.catalogLink?.productId === destination.id);
+  if (destination.kind === 'anuncio') {
+    const listing = catalog.listings.find(({ id }) => id === destination.id);
+    if (!listing) return;
+    return {
+      kind: 'anuncio' as const,
+      id: listing.id,
+      listing,
+      advertiserName:
+        catalog.establishments.find(({ id }) => id === listing.establishmentId)?.name ?? '',
+    };
+  }
+  const permitted = catalog.listings.filter(
+    (listing) => listing.catalogLink?.productId === destination.id,
+  );
   return discoverProducts(catalog, permitted).find(
     ({ kind, id }) => kind === destination.kind && id === destination.id,
   );

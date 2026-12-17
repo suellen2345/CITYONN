@@ -13,6 +13,11 @@ export type Subcategory = Category & { categoryId: string; order: number; enable
 export type Account = { id: string; role: 'advertiser' | 'admin' };
 export type MediaReference = { id: string; alt?: string };
 export type BusinessProfile = {
+  description?: string;
+  cover?: MediaReference;
+  serviceArea?: string;
+  hours?: string;
+  attendance?: readonly ('onsite' | 'home' | 'remote')[];
   id: string;
   ownerId: Account['id'];
   cityId: string;
@@ -24,7 +29,8 @@ export type BusinessProfile = {
 export type BusinessCategory = { businessId: string; categoryId: string; subcategoryId?: string };
 export type BusinessContact = {
   businessId: string;
-  kind: 'phone' | 'whatsapp' | 'website';
+  kind: 'phone' | 'whatsapp' | 'website' | 'email' | 'social';
+  demo?: boolean;
   value: string;
   public: boolean;
 };
@@ -67,6 +73,8 @@ export type Listing = Publication & {
   priceConfirmedAt: string;
 };
 export type ServiceListing = Publication & {
+  conditions?: string;
+  serviceArea?: string;
   name: string;
   priceInCents?: number;
   priceMode: 'fixed' | 'from' | 'quote';

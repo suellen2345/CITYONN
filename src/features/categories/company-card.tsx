@@ -49,6 +49,7 @@ export function CompanyCard({ company, cityLabel, context, service, onPress }: C
       style={({ pressed }) => [
         styles.card,
         context && styles.discoveryCard,
+        cityLabel && context && styles.addressCard,
         pressed && styles.pressed,
       ]}
     >
@@ -74,6 +75,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.card,
     padding: tokens.spacing.md,
   },
+  addressCard: { flexWrap: 'nowrap' },
   discoveryName: tokens.typography.emphasis,
   context: { ...tokens.typography.secondary, color: tokens.colors.textSecondary },
   pressed: { backgroundColor: tokens.colors.background },

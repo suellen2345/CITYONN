@@ -38,4 +38,10 @@ A busca abre sobre a aba de origem. Uma rota de encaminhamento na pilha raiz rea
 
 As pilhas públicas compartilham a rota parametrizada de produto. O caminho direto usa /produtos/catalogo/id para uma identidade confirmada, ou /produtos/anuncio/id para um anúncio individual. A busca abre os mesmos componentes na sua pilha de origem, preservando termo, tipo e filtros. O produto abre o perfil existente e mantém o retorno à página de produto.
 
-O agrupamento acontece após a busca ou os filtros, antes da contagem e da paginação. A página de catálogo consulta a cidade ativa e usa a comparação já definida. Preços desatualizados ficam em seção separada, com acesso ao perfil. A rota /comparacao-de-preco agora seleciona produtos com ao menos um preço atualizado e abre a página unificada, sem ranking próprio.
+O agrupamento acontece após a busca ou os filtros, antes da contagem e da paginação. A página de catálogo consulta a cidade ativa e usa a comparação já definida. Preços desatualizados ficam em seção separada, com acesso ao perfil. A rota /comparacao-de-preco passou a abrir uma seleção que encaminha à página unificada, sem ranking próprio.
+
+## Perfis e serviços na Fase 5.2
+
+Os perfis existentes usam a cidade ativa e exibem Sobre e os segmentos com conteúdo público disponível. Produtos do anunciante abrem o próprio anúncio, mesmo com vínculo confirmado. O acesso ao catálogo é separado. A nova rota /servicos/id compartilha as pilhas públicas. A busca usa o encaminhamento raiz já existente para serviço, perfil, anúncio, catálogo e evento, preservando a origem.
+
+Ofertas e cupons exibem os dados vigentes nos cartões dos perfis. Eventos usam o detalhe público existente. Canais externos são validados no momento da apresentação e acionados por toque. Contatos fictícios são identificados e bloqueados. Endereços exibidos vêm da projeção comercial pública e não acionam rotas nesta fase. A lista de comparação exige pelo menos dois estabelecimentos com preços elegíveis.

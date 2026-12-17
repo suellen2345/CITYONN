@@ -39,6 +39,9 @@ export function CategoryScreen({ slug }: { slug: string }) {
           <Model
             content={filtered}
             catalog={catalog}
+            openService={(id) =>
+              router.push({ pathname: publicDetailPath(segments, 'servicos/[id]'), params: { id } })
+            }
             openProduct={(params) =>
               router.push({
                 pathname: publicDetailPath(segments, 'produtos/[kind]/[id]'),

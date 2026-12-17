@@ -69,7 +69,11 @@ export type CityCatalog = {
   city: City;
   categories: readonly CatalogCategory[];
   subcategories: readonly Subcategory[];
-  establishments: readonly (CategoryCompany & Pick<BusinessProfile, 'kind'>)[];
+  establishments: readonly (CategoryCompany &
+    Pick<
+      BusinessProfile,
+      'kind' | 'media' | 'description' | 'cover' | 'serviceArea' | 'hours' | 'attendance'
+    >)[];
   contacts: readonly BusinessContact[];
   classifications: readonly BusinessCategory[];
   mapLocations: readonly BusinessLocation[];

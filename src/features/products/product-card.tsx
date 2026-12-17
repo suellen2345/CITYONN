@@ -25,8 +25,12 @@ export function productAttributes(identity: ProductIdentity) {
 export function ProductCard({
   entry,
   onOpen,
+  confirmation,
+  promotion,
 }: {
   entry: ProductDiscovery;
+  confirmation?: string;
+  promotion?: { previousPriceInCents: number; discountPercent: number; validity: string };
   onOpen: (destination: ProductDestination) => void;
 }) {
   const grouped = entry.kind === 'catalogo';
@@ -56,9 +60,18 @@ export function ProductCard({
           ) : (
             <View style={styles.price}>
               {grouped && count > 1 && <Text style={styles.copy}>A partir de</Text>}
-              <PriceText priceInCents={price} />
+              <PriceText priceInCents={price} tone={promotion ? 'offer' : 'default'} />
             </View>
           ))}
+        {!!promotion && !stale && (
+          <View style={styles.price}>
+            <PriceText priceInCents={promotion.previousPriceInCents} tone="previous" />
+            <Text style={styles.copy}>
+              -{promotion.discountPercent}% · Até {promotion.validity}
+            </Text>
+          </View>
+        )}
+        {!!confirmation && <Text style={styles.copy}>{confirmation}</Text>}
         {grouped && (
           <Text style={styles.copy}>
             {count

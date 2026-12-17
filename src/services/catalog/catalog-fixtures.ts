@@ -98,6 +98,7 @@ export function createDemoRecords(epoch: number): CatalogRecords {
         businessId,
         kind: 'website',
         value: 'https://' + businessId + '.example.invalid',
+        demo: true,
         public: true,
       })),
     locations: [

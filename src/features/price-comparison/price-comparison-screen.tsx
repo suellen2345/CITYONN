@@ -16,7 +16,7 @@ export function PriceComparisonScreen() {
   const [query, setQuery] = useState('');
   const eligible = discoverProducts(catalog)
     .filter((entry) => entry.kind === 'catalogo')
-    .filter((entry) => entry.quotes.length > 0);
+    .filter((entry) => entry.quotes.length >= 2);
   const results = eligible.filter((entry) =>
     matchesSearch(query, [entry.product.name, entry.product.brand, entry.product.model]),
   );
@@ -49,7 +49,7 @@ export function PriceComparisonScreen() {
           message={
             eligible.length
               ? 'Nenhum produto encontrado com este termo.'
-              : 'Nenhum produto com preço atualizado nesta cidade.'
+              : 'Nenhum produto tem preços atualizados em dois estabelecimentos nesta cidade.'
           }
         />
       )}

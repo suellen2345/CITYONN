@@ -5,6 +5,7 @@ import { CouponCard } from '@/components/coupon-card';
 import { EventCard } from '@/components/event-card';
 import { OfferCard } from '@/components/offer-card';
 import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
+import { ServiceCard } from '@/features/business/service-card';
 import { CompanyCard } from '@/features/categories/company-card';
 import type { CityCatalog } from '@/services/catalog/catalog-source';
 import type { SearchHit } from '@/services/catalog/global-search';
@@ -15,8 +16,6 @@ import type { SearchDestination } from './search-destination-screen';
 function photo(id?: string) {
   return id ? (OFFER_PHOTOS[id] ?? PRODUCT_PHOTOS[id]) : undefined;
 }
-
-const ATTENDANCE = { onsite: 'Presencial', home: 'Em domicílio', remote: 'Remoto' };
 
 export function SearchResult({
   hit,
@@ -29,7 +28,6 @@ export function SearchResult({
   date: Intl.DateTimeFormat;
   open: (destination: SearchDestination) => void;
 }) {
-  const advertiser = hit.advertiserId;
   const openProfile = (id: string) => open({ kind: 'perfil', id });
   switch (hit.type) {
     case 'businesses': {
@@ -86,35 +84,14 @@ export function SearchResult({
         </View>
       );
     }
-    case 'services': {
-      const item = hit.entity;
-      const service = hit.entity;
+    case 'services':
       return (
-        <View style={styles.result}>
-          <OfferCard
-            title={hit.title}
-            advertiserName={hit.advertiserName}
-            photo={photo(item.media?.id)}
-            priceInCents={service?.priceMode === 'quote' ? undefined : item.effectivePriceInCents}
-            pricePrefix={
-              service?.priceMode === 'from' && item.effectivePriceInCents !== undefined
-                ? 'A partir de'
-                : undefined
-            }
-            validityLabel={service.attendance?.map((mode) => ATTENDANCE[mode]).join(' · ')}
-          />
-          {advertiser && (
-            <CatalogAction
-              label="Ver anunciante"
-              accessibilityLabel={'Ver anunciante de ' + hit.title}
-              tone="text"
-              style={styles.action}
-              onPress={() => openProfile(advertiser)}
-            />
-          )}
-        </View>
+        <ServiceCard
+          service={hit.entity}
+          provider={hit.advertiserName}
+          onOpen={() => open({ kind: 'servico', id: hit.id })}
+        />
       );
-    }
   }
 }
 
