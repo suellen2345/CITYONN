@@ -99,7 +99,7 @@ export function HomeScreen() {
             Descubra {city.name}
           </Text>
           <Text style={styles.description}>
-            Comércio local, serviços, ofertas e eventos em um só lugar.
+            Explore o comércio local com dados fictícios de demonstração.
           </Text>
           <CatalogAction
             label="Explorar a cidade"

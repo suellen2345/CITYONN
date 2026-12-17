@@ -1,9 +1,10 @@
-import { createDemoRecords, PASSOS } from './catalog-fixtures';
+import { PASSOS } from './catalog-fixtures';
+import { createCommercialDemoRecords } from './commercial-demo';
 import { projectCity } from './catalog-queries';
 import type { CatalogSource } from './catalog-source';
 
 // Datas relativas mantêm a demonstração útil em cada execução.
-const records = createDemoRecords(Date.now());
+const records = createCommercialDemoRecords(Date.now());
 
 export function getDemoCityCatalog(cityId: string, now = Date.now()) {
   return projectCity(records, cityId, now);
