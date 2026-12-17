@@ -21,6 +21,7 @@ Leia 00 e 01 antes de qualquer alteração. Consulte 02–09 conforme o módulo 
 | [10-roadmap.md](10-roadmap.md)                                   | Implementação incremental         |
 | [decisoes.md](decisoes.md)                                       | Registro de decisões              |
 | [auditoria-regras-comerciais.md](auditoria-regras-comerciais.md) | Auditoria da Fase 6.1             |
+| [catalogo-demonstrativo.md](catalogo-demonstrativo.md)           | Catálogo da Fase 6.2              |
 | [11-validacao.md](11-validacao.md)                               | Testes e aceite                   |
 
 ## Precedência e limites
