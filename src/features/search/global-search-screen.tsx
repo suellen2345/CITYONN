@@ -7,6 +7,8 @@ import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { SearchField } from '@/components/search-field';
 import { SectionTitle } from '@/components/section-title';
 import { VisualSelector } from '@/components/visual-selector';
+import { ProductCard } from '@/features/products/product-card';
+import { groupProductHits } from '@/services/catalog/product-discovery';
 import { useCatalogCity } from '@/features/location/catalog-city';
 import type { CityCatalog } from '@/services/catalog/catalog-source';
 import {
@@ -49,7 +51,7 @@ function CitySearch({ catalog }: { catalog: CityCatalog }) {
   const query = normalizeSearch(term);
   const documents = projectSearchDocuments(catalog);
   const matches = searchCatalog(documents, query);
-  const results = filterSearch(matches, filters);
+  const results = groupProductHits(catalog, filterSearch(matches, filters));
   const typeMatches = filterSearch(matches, { type: filters.type });
   const categories = catalog.categories.filter(
     ({ id }) =>
@@ -91,7 +93,9 @@ function CitySearch({ catalog }: { catalog: CityCatalog }) {
     router.push({ pathname: '/resultado-da-busca', params: { ...destination, cityId: city.id } });
   };
   const groups = (type ? [type] : SEARCH_TYPES).flatMap((id) => {
-    const items = results.filter((hit) => hit.type === id);
+    const items = results.filter(
+      (hit) => (hit.type === 'product-card' ? 'products' : hit.type) === id,
+    );
     return items.length ? [{ id, items }] : [];
   });
   return (
@@ -225,9 +229,13 @@ function CitySearch({ catalog }: { catalog: CityCatalog }) {
           {(type
             ? items.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE)
             : items.slice(0, PREVIEW_SIZE)
-          ).map((hit) => (
-            <SearchResult key={hit.id} hit={hit} catalog={catalog} date={date} open={open} />
-          ))}
+          ).map((hit) =>
+            hit.type === 'product-card' ? (
+              <ProductCard key={hit.id} entry={hit.product} onOpen={open} />
+            ) : hit.type !== 'products' ? (
+              <SearchResult key={hit.id} hit={hit} catalog={catalog} date={date} open={open} />
+            ) : null,
+          )}
           {!type && items.length > PREVIEW_SIZE && (
             <CatalogAction
               label={'Ver todos: ' + LABELS[id]}

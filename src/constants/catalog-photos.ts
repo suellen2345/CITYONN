@@ -1,5 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
+const television = require('@/assets/images/catalog/television.jpg');
 const pizza = require('@/assets/images/catalog/pizza.jpg');
 const burger = require('@/assets/images/catalog/burger.jpg');
 const supermarket = require('@/assets/images/catalog/supermarket.jpg');
@@ -13,13 +14,14 @@ export const OFFER_PHOTOS: Readonly<Partial<Record<string, ImageSourcePropType>>
   'daily-burger': burger,
   burger,
   'daily-soda': require('@/assets/images/catalog/soda.jpg'),
-  'smart-tv': require('@/assets/images/catalog/television.jpg'),
+  'smart-tv': television,
   detergent: require('@/assets/images/catalog/detergent.jpg'),
   milk: require('@/assets/images/catalog/milk.jpg'),
   shampoo: require('@/assets/images/catalog/shampoo.jpg'),
 };
 
 export const PRODUCT_PHOTOS: Readonly<Partial<Record<string, ImageSourcePropType>>> = {
+  'tv-55': television,
   'rice-5kg': require('@/assets/images/catalog/rice.jpg'),
 };
 

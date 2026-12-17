@@ -43,7 +43,12 @@ export type ProductIdentity = {
   quantity: number;
   unit: string;
 };
-export type CatalogProduct = ProductIdentity & { id: string; name: string; media?: MediaReference };
+export type CatalogProduct = ProductIdentity & {
+  id: string;
+  name: string;
+  media?: MediaReference;
+  description?: string;
+};
 export type Publication = {
   id: string;
   establishmentId: string;
@@ -56,6 +61,7 @@ export type Publication = {
 export type Listing = Publication & {
   name: string;
   identity: ProductIdentity;
+  description?: string;
   catalogLink?: { productId: string; confirmed: boolean };
   priceInCents: number;
   priceConfirmedAt: string;

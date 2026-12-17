@@ -32,4 +32,10 @@ Termo e subcategorias são compartilhados entre segmentos da mesma categoria. Fi
 
 A pesquisa deriva documentos das seis projeções públicas da cidade ativa. A ordem textual prioriza título exato, prefixo, correspondência no título, identificações e classificações, depois descrições públicas. Empates usam título normalizado, tipo e ID. Todos exibe até dois resultados por grupo. Os segmentos abrem listas paginadas com os mesmos filtros. Ofertas e cupons podem ordenar pela validade e eventos pela data.
 
-A busca abre sobre a aba de origem. Uma rota de encaminhamento na pilha raiz reaproveita os componentes existentes de perfil, evento e ofertas por categoria, preservando termo, tipo e filtros no retorno. Produtos e serviços apontam ao anunciante, e cupons mostram suas informações no cartão. O encaminhamento resolve conteúdo público pela cidade atual. Detalhes individuais e produto agregado permanecem na Fase 5.
+A busca abre sobre a aba de origem. Uma rota de encaminhamento na pilha raiz reaproveita os componentes existentes de perfil, evento e ofertas por categoria, preservando termo, tipo e filtros no retorno. Na Fase 4.3, produtos e serviços apontavam ao anunciante, e cupons apresentavam suas informações no cartão. O encaminhamento resolve conteúdo público pela cidade atual. Detalhes individuais e produto agregado permanecem na Fase 5.
+
+## Produto e comparação na Fase 5.1
+
+As pilhas públicas compartilham a rota parametrizada de produto. O caminho direto usa /produtos/catalogo/id para uma identidade confirmada, ou /produtos/anuncio/id para um anúncio individual. A busca abre os mesmos componentes na sua pilha de origem, preservando termo, tipo e filtros. O produto abre o perfil existente e mantém o retorno à página de produto.
+
+O agrupamento acontece após a busca ou os filtros, antes da contagem e da paginação. A página de catálogo consulta a cidade ativa e usa a comparação já definida. Preços desatualizados ficam em seção separada, com acesso ao perfil. A rota /comparacao-de-preco agora seleciona produtos com ao menos um preço atualizado e abre a página unificada, sem ranking próprio.

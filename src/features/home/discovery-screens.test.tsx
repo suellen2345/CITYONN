@@ -10,6 +10,8 @@ import { MoreScreen } from '@/features/more/more-screen';
 import { OffersScreen } from '@/features/offers/offers-screen';
 import { ExploreScreen } from '@/features/navigation/explore-screen';
 import { createDemoRecords, PASSOS } from '@/services/catalog/catalog-fixtures';
+import { PriceComparisonScreen } from '@/features/price-comparison/price-comparison-screen';
+import { ProductDetailScreen } from '@/features/products/product-detail-screen';
 import { GlobalSearchScreen } from '@/features/search/global-search-screen';
 import { projectCity } from '@/services/catalog/catalog-queries';
 
@@ -187,17 +189,15 @@ it('organiza os destinos empresariais e institucionais em Mais', async () => {
   ).toBeTruthy();
 });
 
-it('Comércio separa a lista de produtos das promoções e abre o anunciante na pilha atual', async () => {
+it('Comércio separa a lista de produtos das promoções e abre o produto na pilha atual', async () => {
   await renderScreen(<CategoryScreen slug="supermercados" />);
   await fireEvent.press(screen.getByRole('button', { name: 'Produtos' }));
   expect(screen.getByText('Produtos anunciados')).toBeTruthy();
   expect(screen.queryByText('Promoções vigentes')).toBeNull();
-  await fireEvent.press(
-    screen.getAllByRole('button', { name: 'Ver perfil de Mercado Santa Clara' })[0]!,
-  );
+  await fireEvent.press(screen.getByRole('link', { name: 'Ver produto: Arroz 5kg' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(inicio)/estabelecimentos/[id]',
-    params: { id: 'atacadao' },
+    pathname: '/(tabs)/(inicio)/produtos/[kind]/[id]',
+    params: { kind: 'catalogo', id: 'rice-5kg' },
   });
 });
 
@@ -322,10 +322,12 @@ it('busca por tipo, distingue ausência de resultados e abre o destino com a cid
   await fireEvent.press(screen.getByRole('button', { name: 'Serviços' }));
   expect(screen.getByText('Nenhum resultado com os filtros selecionados.')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Limpar filtros' }));
-  await fireEvent.press(screen.getByRole('button', { name: 'Ver anunciante de Pizza Grande' }));
+  await fireEvent.press(
+    screen.getByRole('link', { name: 'Ver produto: Pizza Grande · Restaurante Panelinha' }),
+  );
   expect(mockNavigate).toHaveBeenLastCalledWith({
     pathname: '/resultado-da-busca',
-    params: { kind: 'perfil', id: 'restaurant-panelinha', cityId: PASSOS.id },
+    params: { kind: 'anuncio', id: 'pizza', cityId: PASSOS.id },
   });
   await fireEvent.changeText(input, 'inexistente');
   expect(screen.getByText(/Nenhuma correspondência/)).toBeTruthy();
@@ -359,4 +361,26 @@ it('reinicia a pesquisa quando o contexto de cidade muda', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Mudar cidade de teste' }));
   expect(screen.getByText('Ainda não há conteúdo público nesta cidade.')).toBeTruthy();
   expect(screen.queryByText('Produtos (1)')).toBeNull();
+});
+
+it('mostra comparação empatada apenas para os estabelecimentos elegíveis', async () => {
+  await renderScreen(<ProductDetailScreen destination={{ kind: 'catalogo', id: 'rice-5kg' }} />);
+  expect(screen.getAllByText('Menor preço empatado')).toHaveLength(2);
+  expect(screen.getByText('Anúncios com preço desatualizado')).toBeTruthy();
+  expect(screen.getByText('2 estabelecimentos com preço atualizado')).toBeTruthy();
+});
+
+it('a rota legada seleciona o produto sem renderizar um ranking próprio', async () => {
+  await renderScreen(<PriceComparisonScreen />);
+  expect(screen.queryByText('Menor preço empatado')).toBeNull();
+  await fireEvent.press(screen.getByRole('link', { name: 'Ver produto: Arroz 5kg' }));
+  expect(mockNavigate).toHaveBeenLastCalledWith({
+    pathname: '/(tabs)/(inicio)/produtos/[kind]/[id]',
+    params: { kind: 'catalogo', id: 'rice-5kg' },
+  });
+});
+
+it('exibe o estado público de indisponibilidade em link de anúncio moderado', async () => {
+  await renderScreen(<ProductDetailScreen destination={{ kind: 'anuncio', id: 'rice-hidden' }} />);
+  expect(screen.getByText('Produto indisponível')).toBeTruthy();
 });

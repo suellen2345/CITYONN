@@ -4,9 +4,13 @@ import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { EstablishmentDetailScreen } from '@/features/categories/establishment-detail-screen';
 import { EventDetailScreen } from '@/features/location/event-detail-screen';
 import { useCatalogCity } from '@/features/location/catalog-city';
+import { ProductDetailScreen } from '@/features/products/product-detail-screen';
 import { CategoryOffersScreen } from '@/features/offers/category-offers-screen';
 
-export type SearchDestination = { kind: 'perfil' | 'evento' | 'ofertas'; id: string };
+export type SearchDestination = {
+  kind: 'perfil' | 'evento' | 'ofertas' | 'catalogo' | 'anuncio';
+  id: string;
+};
 
 export function SearchDestinationScreen() {
   const { kind, id, cityId } = useLocalSearchParams<{
@@ -16,6 +20,8 @@ export function SearchDestinationScreen() {
   }>();
   const { city, catalog } = useCatalogCity();
   if (city.id === cityId && typeof id === 'string') {
+    if (kind === 'catalogo' || kind === 'anuncio')
+      return <ProductDetailScreen destination={{ kind, id }} fromSearch />;
     if (kind === 'perfil' && catalog.establishments.some((item) => item.id === id))
       return <EstablishmentDetailScreen id={id} />;
     if (kind === 'evento' && catalog.events.some((item) => item.id === id))

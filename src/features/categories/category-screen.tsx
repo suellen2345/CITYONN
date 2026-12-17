@@ -38,6 +38,13 @@ export function CategoryScreen({ slug }: { slug: string }) {
         {(filtered, segment, onSegment) => (
           <Model
             content={filtered}
+            catalog={catalog}
+            openProduct={(params) =>
+              router.push({
+                pathname: publicDetailPath(segments, 'produtos/[kind]/[id]'),
+                params,
+              })
+            }
             original={content}
             segment={segment}
             onSegment={onSegment}

@@ -12,6 +12,8 @@ type PriceRowProps = {
   tied?: boolean;
   grouped?: boolean;
   confirmedLabel?: string;
+  previousPriceInCents?: number;
+  promotionLabel?: string;
 };
 
 export function PriceRow({
@@ -21,20 +23,30 @@ export function PriceRow({
   tied,
   grouped = false,
   confirmedLabel,
+  previousPriceInCents,
+  promotionLabel,
 }: PriceRowProps) {
   return (
     <View style={[styles.row, grouped && styles.grouped]}>
-      <View style={styles.avatar} aria-hidden>
-        <AppIcon name="store" color={tokens.colors.textSecondary} />
-      </View>
+      {!grouped && (
+        <View style={styles.avatar} aria-hidden>
+          <AppIcon name="store" color={tokens.colors.textSecondary} />
+        </View>
+      )}
       <View style={styles.details}>
         <Text style={styles.name}>{establishmentName}</Text>
         {confirmedLabel && <Text style={styles.confirmed}>{confirmedLabel}</Text>}
+        {!!promotionLabel && <Text style={styles.confirmed}>{promotionLabel}</Text>}
         {isLowest && (
           <Text style={styles.badge}>{tied ? 'Menor preço empatado' : 'Mais barato'}</Text>
         )}
       </View>
-      <PriceText priceInCents={priceInCents} tone={isLowest ? 'lowest' : 'default'} />
+      <View style={styles.prices}>
+        {previousPriceInCents !== undefined && (
+          <PriceText priceInCents={previousPriceInCents} tone="previous" />
+        )}
+        <PriceText priceInCents={priceInCents} tone={isLowest ? 'lowest' : 'default'} />
+      </View>
       <AppIcon name="chevron-right" size={16} color={tokens.colors.textSecondary} />
     </View>
   );
@@ -51,6 +63,7 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.sm,
     padding: tokens.spacing.cardPadding,
   },
+  prices: { alignItems: 'flex-end', gap: tokens.spacing.xs },
   grouped: { borderWidth: 0, borderRadius: 0 },
   avatar: {
     width: tokens.sizes.touchTarget,

@@ -7,6 +7,9 @@ import { CatalogEmpty } from '@/components/catalog-screen';
 import { EventCard } from '@/components/event-card';
 import { OfferCard } from '@/components/offer-card';
 import { PriceText } from '@/components/price-text';
+import { ProductCard } from '@/features/products/product-card';
+import type { CityCatalog } from '@/services/catalog/catalog-source';
+import { discoverProducts, type ProductDestination } from '@/services/catalog/product-discovery';
 import { SectionTitle } from '@/components/section-title';
 import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
 import { tokens } from '@/theme';
@@ -18,6 +21,8 @@ import { CompanyCard } from './company-card';
 
 type ModelProps = {
   content: CategoryContent;
+  catalog: CityCatalog;
+  openProduct: (destination: ProductDestination) => void;
   original: CategoryContent;
   segment: Segment;
   onSegment: (segment: Segment) => void;
@@ -113,33 +118,15 @@ function offers({ content, timezone, openOffers }: ModelProps, food = false): Gr
   };
 }
 
-function products({ content, original, openProfile }: ModelProps, food = false): Group {
+function products({ content, catalog, openProduct }: ModelProps, food = false): Group {
   return {
     id: 'products',
     title: food ? 'Pratos anunciados' : 'Produtos anunciados',
-    items: content.products.map((listing) => (
-      <View key={listing.id} style={[styles.card, food && styles.food]}>
-        <CatalogPhoto
-          source={photo(listing.media?.id)}
-          style={food ? styles.foodPhoto : styles.photo}
-        />
-        <View style={styles.details}>
-          <Text style={styles.title}>{listing.name}</Text>
-          <PriceText priceInCents={listing.effectivePriceInCents} />
-          {listing.stale && (
-            <Text style={styles.copy}>Preço desatualizado. Confirme com o estabelecimento.</Text>
-          )}
-          <ProfileAction
-            content={original}
-            id={listing.establishmentId}
-            openProfile={openProfile}
-          />
-        </View>
-      </View>
+    items: discoverProducts(catalog, content.products).map((entry) => (
+      <ProductCard key={entry.kind + ':' + entry.id} entry={entry} onOpen={openProduct} />
     )),
   };
 }
-
 function services({ content, original, openProfile }: ModelProps): Group {
   return {
     id: 'services',
@@ -280,13 +267,11 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.card,
     borderRadius: tokens.radii.card,
   },
-  food: { flexDirection: 'column' },
   photo: {
     width: tokens.sizes.bottomBar,
     height: tokens.sizes.bottomBar,
     borderRadius: tokens.radii.button,
   },
-  foodPhoto: { width: '100%', height: tokens.sizes.offerTile, borderRadius: tokens.radii.button },
   details: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
   title: { ...tokens.typography.emphasis, color: tokens.colors.textPrimary },
   copy: { ...tokens.typography.secondary, color: tokens.colors.textSecondary },

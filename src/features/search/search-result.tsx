@@ -24,7 +24,7 @@ export function SearchResult({
   date,
   open,
 }: {
-  hit: SearchHit;
+  hit: Exclude<SearchHit, { type: 'products' }>;
   catalog: CityCatalog;
   date: Intl.DateTimeFormat;
   open: (destination: SearchDestination) => void;
@@ -86,11 +86,9 @@ export function SearchResult({
         </View>
       );
     }
-    case 'products':
     case 'services': {
       const item = hit.entity;
-      const service = hit.type === 'services' ? hit.entity : undefined;
-      const stale = hit.type === 'products' && hit.entity.stale;
+      const service = hit.entity;
       return (
         <View style={styles.result}>
           <OfferCard
@@ -103,11 +101,7 @@ export function SearchResult({
                 ? 'A partir de'
                 : undefined
             }
-            validityLabel={
-              stale
-                ? 'Preço desatualizado · confirme com o estabelecimento'
-                : service?.attendance?.map((mode) => ATTENDANCE[mode]).join(' · ')
-            }
+            validityLabel={service.attendance?.map((mode) => ATTENDANCE[mode]).join(' · ')}
           />
           {advertiser && (
             <CatalogAction

@@ -10,7 +10,11 @@ export const PUBLIC_TABS = [
 
 type PublicGroup = (typeof PUBLIC_TABS)[number]['name'];
 type DetailPath =
-  'categorias/[slug]' | 'estabelecimentos/[id]' | 'eventos/[id]' | 'ofertas-da-categoria/[slug]';
+  | 'categorias/[slug]'
+  | 'estabelecimentos/[id]'
+  | 'eventos/[id]'
+  | 'ofertas-da-categoria/[slug]'
+  | 'produtos/[kind]/[id]';
 
 export function publicDetailPath<Path extends DetailPath>(
   segments: readonly string[],
