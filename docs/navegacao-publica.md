@@ -51,3 +51,9 @@ Na Fase 5.2, ofertas e cupons exibiam os dados vigentes nos cartões dos perfis.
 As pilhas públicas compartilham os destinos parametrizados /promocoes/id, /cupons/id e /eventos/id. A busca abre os mesmos detalhes na rota de encaminhamento, preservando seu contexto no retorno. Cards de promoção e cupom de Ofertas, perfil, categoria e busca levam ao item individual. Os destaques da Home abrem a promoção correspondente. A rota de ofertas da categoria permanece como listagem, quando escolhida explicitamente.
 
 Detalhes usam as projeções elegíveis da cidade ativa e acompanham sua atualização. O detalhe da promoção abre anúncio ou serviço e, quando confirmado, o produto de catálogo. Cupom com código cadastrado permite seleção manual e cópia somente onde o navegador oferece Clipboard API. Links dinâmicos pré-renderizados na exportação estática usam IDs públicos disponíveis no build. URLs sem arquivo gerado dependem do fallback do host.
+
+## Mapa e Lista na Fase 7.3
+
+A aba Mapa compartilha a busca contextual, os filtros de categoria e subcategoria e a seleção comercial entre Mapa e Lista. Mover a câmera não muda a cidade nem restringe a Lista à região visível. Com posição compatível, a Lista ordena as unidades por proximidade em linha reta. Sem essa posição, usa ordem alfabética com desempate estável.
+
+Ver perfil abre `/estabelecimentos/[id]` na pilha do Mapa a partir do cartão da unidade selecionada. O retorno conserva o modo, a câmera, os filtros, a busca e a seleção ainda elegível. Se a cartografia ou os marcadores ficarem indisponíveis, a Lista permite selecionar a unidade e acessar as mesmas ações. Como chegar abre o destino público validado no Google Maps externo e fica oculto nas unidades demonstrativas.
