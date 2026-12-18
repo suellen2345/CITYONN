@@ -41,6 +41,13 @@ export function createWebMarkers(
             title: label,
             gmpClickable: true,
           });
+          const target = document.createElement('span');
+          Object.assign(target.style, {
+            display: 'grid',
+            placeItems: 'center',
+            width: tokens.sizes.touchTarget + 'px',
+            height: tokens.sizes.touchTarget + 'px',
+          });
           const content = document.createElement('span');
           Object.assign(content.style, {
             display: 'grid',
@@ -54,8 +61,9 @@ export function createWebMarkers(
             fontSize: '18px',
             boxShadow: '0 2px 5px #0008',
           });
-          content.setAttribute('aria-hidden', 'true');
-          marker.append(content);
+          target.setAttribute('aria-hidden', 'true');
+          target.append(content);
+          marker.append(target);
           const listener = () => select(id);
           marker.addEventListener('gmp-click', listener);
           item = { marker, content, listener };
@@ -65,9 +73,8 @@ export function createWebMarkers(
         item.marker.position = position;
         item.marker.title = selected ? label + ' · Selecionado' : label;
         item.marker.zIndex = selected ? 1 : 0;
-        item.content.style.backgroundColor = selected
-          ? tokens.colors.background
-          : tokens.colors.primary;
+        item.content.style.backgroundColor = tokens.colors.primary;
+        item.content.style.outline = selected ? `2px solid ${tokens.colors.background}` : '';
         item.content.textContent = selected ? '✓' : '•';
       }
     },

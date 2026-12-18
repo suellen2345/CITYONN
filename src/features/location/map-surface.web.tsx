@@ -89,6 +89,7 @@ function WebMap({
       zoom: 13,
       mapId: webMaps.mapId,
       gestureHandling: 'cooperative',
+      zoomControl: true,
       streetViewControl: false,
       mapTypeControl: false,
       clickableIcons: false,

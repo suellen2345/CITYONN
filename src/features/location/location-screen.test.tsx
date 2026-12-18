@@ -9,6 +9,7 @@ import { LocationScreen } from './location-screen';
 
 const mockNavigate = jest.fn();
 const mockCatalog = projectCity(createDemoRecords(0), PASSOS.id, 0)!;
+let mockCurrentCatalog = mockCatalog;
 const mockRefresh = jest.fn();
 const MockAction = CatalogAction;
 
@@ -25,7 +26,7 @@ jest.mock('@/components/catalog-screen', () => ({
   },
 }));
 jest.mock('./catalog-city', () => ({
-  useCatalogCity: () => ({ city: mockCatalog.city, catalog: mockCatalog }),
+  useCatalogCity: () => ({ city: mockCatalog.city, catalog: mockCurrentCatalog }),
 }));
 jest.mock('./location-provider', () => ({
   useConsumerLocation: () => ({ state: { status: 'unrequested' }, refresh: mockRefresh }),
@@ -51,6 +52,11 @@ jest.mock('./map-panel', () => ({
         )),
 }));
 
+beforeEach(() => {
+  mockCurrentCatalog = mockCatalog;
+  mockNavigate.mockClear();
+});
+
 it('compartilha busca e seleção entre modos, navega pela pilha do Mapa e limpa seleção inelegível', async () => {
   await render(<LocationScreen />);
   const search = screen.getByLabelText('Buscar estabelecimentos no mapa');
@@ -75,4 +81,22 @@ it('compartilha busca e seleção entre modos, navega pela pilha do Mapa e limpa
   expect(screen.getByText('Nenhum estabelecimento encontrado para esta busca.')).toBeOnTheScreen();
   await fireEvent.changeText(search, '');
   expect(screen.queryByRole('button', { name: 'Ver perfil' })).not.toBeOnTheScreen();
+});
+
+it('fecha o cartão e descarta a seleção quando a unidade sai do catálogo', async () => {
+  await render(<LocationScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: /^Marcador:/ }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Fechar seleção' }));
+  expect(screen.getByRole('button', { name: /^Marcador:/, selected: false })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Ver perfil' })).not.toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByRole('button', { name: /^Marcador:/ }));
+  mockCurrentCatalog = { ...mockCatalog, mapLocations: [] };
+  await screen.rerender(<LocationScreen />);
+  expect(screen.queryByRole('button', { name: /^Marcador:/ })).not.toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Ver perfil' })).not.toBeOnTheScreen();
+
+  mockCurrentCatalog = mockCatalog;
+  await screen.rerender(<LocationScreen />);
+  expect(screen.getByRole('button', { name: /^Marcador:/, selected: false })).toBeOnTheScreen();
 });

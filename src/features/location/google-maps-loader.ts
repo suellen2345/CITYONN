@@ -31,6 +31,7 @@ export type GoogleMaps = {
       zoom: number;
       mapId?: string;
       gestureHandling: 'cooperative';
+      zoomControl: true;
       streetViewControl: false;
       mapTypeControl: false;
       clickableIcons: false;
