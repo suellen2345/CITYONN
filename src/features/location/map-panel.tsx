@@ -12,7 +12,6 @@ import { mapConfiguration, MapSurface } from './map-surface';
 
 type MapPanelProps = {
   focused: boolean;
-  locating: boolean;
   cityRegion: MapRegion;
   initialRegion: MapRegion;
   position?: Position;
@@ -64,7 +63,6 @@ export function MapPanel(props: MapPanelProps) {
 
 function ConfiguredMap({
   focused,
-  locating,
   cityRegion,
   initialRegion,
   position,
@@ -79,7 +77,7 @@ function ConfiguredMap({
   const [region, setRegion] = useState<MapRegion>();
   const [markersUnavailable, setMarkersUnavailable] = useState(false);
 
-  if (!initial && focused && !hidden && !locating) setInitial(initialRegion);
+  if (!initial && focused && !hidden) setInitial(initialRegion);
 
   if (status === 'unavailable') return <MapUnavailable />;
 

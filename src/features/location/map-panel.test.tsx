@@ -35,13 +35,7 @@ const position = { coordinates: inside, timestamp: Date.UTC(2026, 0, 10), accura
 function show(opts: Partial<Parameters<typeof MapPanel>[0]> = {}) {
   return (
     <>
-      <MapPanel
-        focused
-        locating={false}
-        cityRegion={cityRegion}
-        initialRegion={cityRegion}
-        {...opts}
-      />
+      <MapPanel focused cityRegion={cityRegion} initialRegion={cityRegion} {...opts} />
       <Text>Estabelecimentos com endereço público</Text>
     </>
   );
@@ -64,20 +58,20 @@ it.each([
   expect(screen.getByText('Estabelecimentos com endereço público')).toBeOnTheScreen();
 });
 
-it('aguarda foco e captura inicial, preserva a região e aceita comandos explícitos', async () => {
+it('abre no primeiro foco sem esperar a posição e preserva a câmera quando ela chega', async () => {
   const initialRegion = cityViewport(PASSOS, inside).viewport!;
   await render(show({ focused: false }));
   expect(screen.queryByText(/^Centro:/)).not.toBeOnTheScreen();
-  await screen.rerender(show({ locating: true }));
-  expect(screen.getByText('Carregando mapa…')).toBeOnTheScreen();
+  await screen.rerender(show());
+  expect(await screen.findByText('Centro: -20.72')).toBeOnTheScreen();
   await screen.rerender(show({ initialRegion, position }));
-  expect(await screen.findByText('Centro: -20.71')).toBeOnTheScreen();
+  expect(screen.getByText('Centro: -20.72')).toBeOnTheScreen();
   await screen.rerender(show({ focused: false, position }));
-  expect(screen.getByText('Centro: -20.71')).toBeOnTheScreen();
+  expect(screen.getByText('Centro: -20.72')).toBeOnTheScreen();
   await screen.rerender(show({ hidden: true, position }));
   expect(screen.queryByText(/^Centro:/)).not.toBeOnTheScreen();
   await screen.rerender(show({ position }));
-  expect(screen.getByText('Centro: -20.71')).toBeOnTheScreen();
+  expect(screen.getByText('Centro: -20.72')).toBeOnTheScreen();
   expect(mockMoveTo).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByRole('button', { name: 'Voltar ao centro da cidade' }));
   expect(mockMoveTo).toHaveBeenLastCalledWith(cityRegion);

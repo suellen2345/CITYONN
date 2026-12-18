@@ -191,7 +191,9 @@ function CityMap() {
         <Text style={styles.note}>Pontos comerciais demonstrativos</Text>
       )}
       {outside && (
-        <Text style={styles.note}>Você está fora da região de referência de {city.name}.</Text>
+        <Text style={styles.note}>
+          As distâncias são exibidas apenas dentro da região de {city.name}.
+        </Text>
       )}
       {(state.status === 'denied' || state.status === 'blocked') && (
         <Text style={styles.note}>Localização negada. Revise a permissão nos ajustes.</Text>
@@ -203,7 +205,6 @@ function CityMap() {
         <MapPanel
           focused={focused}
           hidden={list}
-          locating={locating}
           initialRegion={commercialViewport(viewport, entries)}
           cityRegion={{ ...city.geography.viewport, center: city.geography.center }}
           position={origin && state.status === 'available' ? state.position : undefined}

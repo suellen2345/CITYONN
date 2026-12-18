@@ -4,12 +4,14 @@ import { CatalogAction } from '@/components/catalog-action';
 import { createDemoRecords, PASSOS } from '@/services/catalog/catalog-fixtures';
 import { projectCity } from '@/services/catalog/catalog-queries';
 
+import type { LocationState } from './geolocation';
 import type { MapSurfaceProps } from './map-contract';
 import { LocationScreen } from './location-screen';
 
 const mockNavigate = jest.fn();
 const mockCatalog = projectCity(createDemoRecords(0), PASSOS.id, 0)!;
 let mockCurrentCatalog = mockCatalog;
+let mockLocationState: LocationState = { status: 'unrequested' };
 const mockRefresh = jest.fn();
 const MockAction = CatalogAction;
 
@@ -29,7 +31,7 @@ jest.mock('./catalog-city', () => ({
   useCatalogCity: () => ({ city: mockCatalog.city, catalog: mockCurrentCatalog }),
 }));
 jest.mock('./location-provider', () => ({
-  useConsumerLocation: () => ({ state: { status: 'unrequested' }, refresh: mockRefresh }),
+  useConsumerLocation: () => ({ state: mockLocationState, refresh: mockRefresh }),
 }));
 jest.mock('./map-panel', () => ({
   MapPanel: ({
@@ -54,7 +56,27 @@ jest.mock('./map-panel', () => ({
 
 beforeEach(() => {
   mockCurrentCatalog = mockCatalog;
+  mockLocationState = { status: 'unrequested' };
   mockNavigate.mockClear();
+});
+
+it('exibe os estabelecimentos mesmo quando a localização chega fora de Passos', async () => {
+  mockLocationState = { status: 'locating' };
+  await render(<LocationScreen />);
+  expect(screen.getByRole('button', { name: /^Marcador:/ })).toBeOnTheScreen();
+
+  mockLocationState = {
+    status: 'available',
+    position: { coordinates: { latitude: 0, longitude: 0 }, timestamp: 0 },
+  };
+  await screen.rerender(<LocationScreen />);
+  expect(screen.getByRole('button', { name: /^Marcador:/ })).toBeOnTheScreen();
+  expect(
+    screen.getByText('As distâncias são exibidas apenas dentro da região de Passos.'),
+  ).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByRole('tab', { name: 'Lista' }));
+  expect(screen.getByText('Por ordem alfabética')).toBeOnTheScreen();
 });
 
 it('compartilha busca e seleção entre modos, navega pela pilha do Mapa e limpa seleção inelegível', async () => {
