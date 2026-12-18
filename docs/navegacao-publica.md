@@ -18,7 +18,7 @@ O Web estático gera parâmetros a partir do catálogo público disponível no b
 
 ## Destinos transitórios da Fase 3.3
 
-Ofertas e cupons mostram as informações disponíveis nos próprios cartões. O link direto para cupons é `/ofertas-e-cupons?aba=cupons`. Os detalhes individuais ficam para a Fase 5. O Mapa abre o perfil na pilha de origem e apresenta uma ilustração sem pins. Mais usa o seletor de cidade em memória e os destinos empresariais e institucionais existentes. Termos e privacidade têm avisos no próprio menu enquanto os documentos oficiais estiverem pendentes.
+Ofertas e cupons mostram as informações disponíveis nos próprios cartões. O link direto para cupons é `/ofertas-e-cupons?aba=cupons`. Os detalhes individuais ficam para a Fase 5. O Mapa abre o perfil na pilha de origem e exibe a cartografia Google quando disponível. A lista comercial permanece acessível em caso de indisponibilidade. Mais usa o seletor de cidade em memória e os destinos empresariais e institucionais existentes. Termos e privacidade têm avisos no próprio menu enquanto os documentos oficiais estiverem pendentes.
 
 ## Categorias na Fase 4.1
 

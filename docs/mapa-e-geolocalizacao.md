@@ -28,8 +28,33 @@ A distância Haversine usa o raio médio terrestre e é exibida como aproximaç�
 
 A posição existe somente no estado em memória. O fluxo dispensa persistência, histórico, rastreamento, geocodificação reversa, envio a APIs próprias e logs de coordenadas.
 
-## Fase 7.2
+## Integração cartográfica da Fase 7.2
 
-A estratégia proposta usa Google Maps com react-native-maps em Android e iOS e Maps JavaScript API na Web, mantendo a captura independente da cartografia. Confirmar compatibilidade das bibliotecas, condições de uso, custos, quotas, restrições de chaves por plataforma e configuração dos builds antes da integração.
+A aba Mapa usa um contrato de região, posição, precisão, comandos de câmera e eventos de disponibilidade e mudança de região. Os adaptadores `.native.tsx` e `.web.tsx` traduzem esse contrato para Google Maps. Android e iOS usam `react-native-maps` 1.29.11, selecionado pelo Expo SDK 58. A Web carrega a Maps JavaScript API em um script sob demanda, com uma promessa compartilhada por página e monitoramento de autenticação. A exportação estática não consulta o DOM nem carrega o provedor.
 
-A ilustração e a lista de perfis permanecem nesta fase. Marcadores, cartão selecionado, exploração interativa, alternância mapa/lista e abertura externa para dados reais ficam para a integração cartográfica. Validar o fluxo real de permissões em Android e iOS, incluindo precisão reduzida, serviços desativados, recusa, bloqueio e retorno dos ajustes. Navegadores podem restringir a geolocalização por configuração, política de permissões ou disponibilidade do dispositivo.
+O primeiro enquadramento usa a posição compatível ou o centro da cidade. O usuário pode voltar ao centro da cidade ou centralizar em sua posição quando disponível. A câmera continua independente da projeção comercial e de novas posições. O mapa permanece montado ao mudar de aba quando a navegação conserva a tela. A troca de cidade inicia outra câmera. A precisão é mostrada com um círculo quando disponível. Controles da aplicação ficam fora da superfície cartográfica para preservar os controles e a atribuição do Google.
+
+Enquanto o provedor carrega, a lista segue utilizável. Sem configuração, com falha de autenticação, rede ou carregamento, o mapa dá lugar a um aviso e a lista mantém as ações de perfil. No nativo, o adaptador aguarda a confirmação de carregamento das áreas do mapa e usa tempo limite como sinal de indisponibilidade. A posição continua em memória durante a sessão pública. O provedor externo pode processar informações relativas ao carregamento e à região visualizada.
+
+## Ativação por plataforma
+
+Depois de obter autorização para o ambiente, crie ou selecione um projeto Google Cloud. Para produção, associe a conta de faturamento aprovada e habilite apenas as APIs necessárias. Crie uma chave distinta por plataforma. Configure as variáveis em arquivos de ambiente ignorados pelo Git ou no ambiente do build.
+
+| Plataforma | Variável                              | API e restrição                                                                                                              |
+| ---------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Android    | `GOOGLE_MAPS_ANDROID_API_KEY`         | Maps SDK for Android. Restrinja pelo identificador do pacote e SHA-1 do certificado que assina o build testado ou publicado. |
+| iOS        | `GOOGLE_MAPS_IOS_API_KEY`             | Maps SDK for iOS. Restrinja pelo bundle identifier do build.                                                                 |
+| Web        | `EXPO_PUBLIC_GOOGLE_MAPS_WEB_API_KEY` | Maps JavaScript API. Restrinja aos referenciadores HTTP dos domínios autorizados e ao localhost de teste quando aplicável.   |
+| Web        | `EXPO_PUBLIC_GOOGLE_MAPS_WEB_MAP_ID`  | Opcional. Crie um Map ID do tipo JavaScript e associe um estilo no Google Cloud quando necessário.                           |
+
+O `app.config.js` preserva o `app.json` e aplica o plugin do react-native-maps com as chaves nativas. A configuração pública do Expo contém indicadores booleanos. Use os identificadores oficiais do projeto no ambiente de build antes de restringir as chaves. Gere um novo binário Android ou iOS após alterar as chaves. Para a Web, reinicie o bundler ou exporte novamente, pois a chave e o Map ID são embutidos no artefato. Essas chaves identificam aplicativos clientes e devem ser restritas. [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/map-view/) · [Restrições de chaves](https://developers.google.com/maps/api-security-best-practices) · [Map IDs](https://developers.google.com/maps/documentation/javascript/map-ids/get-map-id)
+
+A interface CITYONN mantém o tema escuro. A cartografia usa o estilo padrão do provedor nesta fase. No nativo, uma fase posterior pode avaliar `customMapStyle` e estilos por Map ID, conforme o SDK e o renderizador. Na Web, avalie a opção de esquema escuro na criação da instância ou um estilo associado ao Map ID. As opções de esquema e estilo personalizado têm regras de compatibilidade dependentes do tipo de mapa. [Esquemas de cor Web](https://developers.google.com/maps/documentation/javascript/mapcolorscheme)
+
+Antes de ativar a produção, confirme as tarifas e SKUs aplicáveis, defina quotas e alertas de uso e configure alertas de orçamento. Alertas de orçamento não limitam automaticamente o gasto. Para teste Web autorizado, o Google também oferece uma chave de demonstração com limites próprios. [Uso e faturamento da API Web](https://developers.google.com/maps/documentation/javascript/usage-and-billing) · [Gestão de custos](https://developers.google.com/maps/billing-and-pricing/manage-costs)
+
+## Validação e continuidade
+
+A validação automatizada cobre o contrato de câmera, ausência de credenciais, carregamento, falhas e deduplicação do script. A exportação estática gerou 2.748 rotas. No Edge, em 320 e 390 px, a lista permaneceu acessível sem chave e sob falhas simuladas de rede e autenticação. O provedor simulado também confirmou carregamento sob demanda, comandos de câmera e enquadramento da cidade quando o visitante está fora da região. A cartografia real não foi validada nesta entrega por ausência de credenciais autorizadas. A validação de regiões, controles, atribuição e permissões em builds Android e iOS permanece pendente.
+
+A Fase 7.3 poderá projetar marcadores comerciais sobre as coordenadas públicas do catálogo, aproveitando os eventos de região. Seleção, cartões, filtros cartográficos, alternância definitiva mapa/lista e trajetos externos pertencem à próxima fase. O catálogo demonstrativo permanece fictício e inelegível para trajetos.

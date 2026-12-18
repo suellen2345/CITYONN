@@ -1,4 +1,5 @@
 import { useRouter, useSegments } from 'expo-router';
+import { useIsFocused } from 'expo-router/react-navigation';
 import { useState } from 'react';
 
 import { CatalogAction } from '@/components/catalog-action';
@@ -11,14 +12,15 @@ import { publicDetailPath } from '@/features/navigation/public-tabs';
 import { useCatalogCity } from './catalog-city';
 import { cityViewport, formatDistance, orderByProximity } from '@/utils/geography';
 import { useConsumerLocation } from './location-provider';
-import { IllustratedMap } from './illustrated-map';
+import { MapPanel } from './map-panel';
 
 export function LocationScreen() {
   const router = useRouter();
+  const focused = useIsFocused();
   const segments = useSegments();
   const { city, catalog } = useCatalogCity();
   const { state, refresh } = useConsumerLocation();
-  const { origin, outside } = cityViewport(
+  const { origin, outside, viewport } = cityViewport(
     city,
     state.status === 'available' ? state.position.coordinates : undefined,
   );
@@ -52,7 +54,18 @@ export function LocationScreen() {
           variant="chips"
         />
       )}
-      <IllustratedMap />
+      {city.geography && viewport ? (
+        <MapPanel
+          key={city.id}
+          focused={focused}
+          locating={['initial', 'checking', 'granted', 'locating'].includes(state.status)}
+          initialRegion={viewport}
+          cityRegion={{ ...city.geography.viewport, center: city.geography.center }}
+          position={origin && state.status === 'available' ? state.position : undefined}
+        />
+      ) : (
+        <CatalogEmpty message="Mapa indisponível para esta cidade. Explore os estabelecimentos abaixo." />
+      )}
       {outside && (
         <CatalogEmpty message="Você está fora da região de referência. Explore a cidade selecionada." />
       )}

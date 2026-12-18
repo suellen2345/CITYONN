@@ -79,3 +79,8 @@ export const env: Env = createEnv(
   },
   __DEV__,
 );
+
+export const webMaps = {
+  key: process.env.EXPO_PUBLIC_GOOGLE_MAPS_WEB_API_KEY?.trim() || undefined,
+  mapId: process.env.EXPO_PUBLIC_GOOGLE_MAPS_WEB_MAP_ID?.trim() || undefined,
+};

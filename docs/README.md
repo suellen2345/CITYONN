@@ -32,4 +32,4 @@ Fontes: requisitos originais, arquitetura v2, conversa exportada do Claude e dec
 
 ## Fundação geográfica
 
-Consulte [Mapa e geolocalização](mapa-e-geolocalizacao.md) para as decisões da Fase 7.1 e a estratégia proposta para a Fase 7.2.
+Consulte [Mapa e geolocalização](mapa-e-geolocalizacao.md) para as decisões da Fase 7.1 e a integração cartográfica da Fase 7.2.
