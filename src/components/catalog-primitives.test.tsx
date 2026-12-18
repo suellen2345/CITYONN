@@ -72,8 +72,30 @@ it('mantém o título completo e o destino de uma oferta sem mídia ou campos op
   const onOpen = jest.fn();
   const title = 'Diagnóstico especializado de equipamentos para pequenos negócios';
   await render(<OfferCard title={title} onOpen={onOpen} />);
-  expect(screen.getByText(title)).toBeTruthy();
-  expect(screen.getByText('Sob consulta')).toBeTruthy();
-  await fireEvent.press(screen.getByRole('link', { name: 'Ver promoção: ' + title }));
+  expect(screen.getByText(title, { includeHiddenElements: true })).toBeTruthy();
+  expect(screen.getByText('Sob consulta', { includeHiddenElements: true })).toBeTruthy();
+  await fireEvent.press(
+    screen.getByRole('link', { name: 'Ver promoção: ' + title + '. Sob consulta' }),
+  );
   expect(onOpen).toHaveBeenCalledTimes(1);
+});
+
+it('distingue o preço anterior do preço da oferta em um único controle acessível', async () => {
+  await render(
+    <OfferCard
+      title="Leite integral"
+      advertiserName="Mercado Santa Clara"
+      previousPriceInCents={579}
+      priceInCents={499}
+      discountPercent={13}
+      validityLabel="Até domingo"
+      onOpen={jest.fn()}
+    />,
+  );
+  expect(
+    screen.getByRole('link', {
+      name: /Leite integral.*Mercado Santa Clara.*Preço anterior: R\$\s5,79.*Preço da oferta: R\$\s4,99.*13% de desconto.*Até domingo/,
+    }),
+  ).toBeTruthy();
+  expect(screen.queryByText('Até domingo')).toBeNull();
 });

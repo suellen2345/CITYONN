@@ -4,6 +4,10 @@ import { tokens } from '@/theme';
 
 const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
+export function formatPrice(priceInCents: number) {
+  return BRL.format(priceInCents / 100);
+}
+
 export function PriceText({
   priceInCents,
   tone = 'default',
@@ -11,7 +15,17 @@ export function PriceText({
   priceInCents: number;
   tone?: 'default' | 'offer' | 'lowest' | 'previous';
 }) {
-  return <Text style={[styles.price, styles[tone]]}>{BRL.format(priceInCents / 100)}</Text>;
+  const price = formatPrice(priceInCents);
+  const label =
+    tone === 'previous' ? 'Preço anterior: ' : tone === 'offer' ? 'Preço da oferta: ' : '';
+  return (
+    <Text
+      accessibilityLabel={label ? label + price : undefined}
+      style={[styles.price, styles[tone]]}
+    >
+      {price}
+    </Text>
+  );
 }
 
 const styles = StyleSheet.create({

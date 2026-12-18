@@ -76,7 +76,9 @@ it('limita as categorias da Home e abre destinos reais para catálogo e conteúd
   expect(screen.queryByText('Evento encerrado')).toBeNull();
   expect(screen.queryByText('Comércio suspenso')).toBeNull();
   expect(screen.getAllByText('Pizza Grande')).toHaveLength(1);
-  expect(screen.getAllByText('Restaurante Panelinha')).toHaveLength(2);
+  expect(
+    screen.getAllByText('Restaurante Panelinha', { includeHiddenElements: true }),
+  ).toHaveLength(2);
 
   for (const [label, path] of [
     ['Explorar a cidade', '/explorar'],
@@ -153,8 +155,8 @@ it('preserva o filtro de Ofertas ao consultar Cupons e distingue a busca sem res
   await renderScreen(<Harness />);
   await fireEvent.press(screen.getByText('Filtros e ordenação'));
   await fireEvent.press(screen.getByText('Restaurantes'));
-  expect(screen.getByText('Pizza Grande')).toBeTruthy();
-  expect(screen.queryByText('Arroz 5kg')).toBeNull();
+  expect(screen.getByRole('link', { name: /^Ver promoção: Pizza Grande\./ })).toBeTruthy();
+  expect(screen.queryByRole('link', { name: /^Ver promoção: Arroz 5kg\./ })).toBeNull();
   await fireEvent.press(screen.getByText('Mercado Santa Clara'));
   expect(screen.getByText('Nenhum resultado com estes filtros.')).toBeTruthy();
   await fireEvent.press(screen.getByRole('tab', { name: 'Cupons' }));
@@ -163,7 +165,7 @@ it('preserva o filtro de Ofertas ao consultar Cupons e distingue a busca sem res
   await fireEvent.press(screen.getByRole('tab', { name: 'Ofertas' }));
   expect(screen.getByText('Nenhum resultado com estes filtros.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Limpar filtros'));
-  expect(screen.getByText('Arroz 5kg')).toBeTruthy();
+  expect(screen.getByRole('link', { name: /^Ver promoção: Arroz 5kg\./ })).toBeTruthy();
 });
 
 it('abre somente perfis com localização pública na pilha do Mapa', async () => {
@@ -444,7 +446,7 @@ it('detalhe de serviço distingue preço inicial e abre o perfil do prestador', 
 it('abre a promoção encontrada e preserva o destino do anúncio original', async () => {
   const view = await renderScreen(<GlobalSearchScreen />);
   await fireEvent.changeText(screen.getByRole('searchbox', { name: 'Buscar no CITYONN' }), 'pizza');
-  await fireEvent.press(screen.getByRole('link', { name: 'Ver promoção: Pizza Grande' }));
+  await fireEvent.press(screen.getByRole('link', { name: /^Ver promoção: Pizza Grande\./ }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
     pathname: '/resultado-da-busca',
     params: { kind: 'promocao', id: 'large-pizza', cityId: PASSOS.id },

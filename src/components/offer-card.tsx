@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'rea
 import { tokens } from '@/theme';
 
 import { AppIcon } from './app-icon';
-import { PriceText } from './price-text';
+import { formatPrice, PriceText } from './price-text';
 import { CatalogPhoto } from './catalog-photo';
 
 type OfferCardProps = {
@@ -35,11 +35,27 @@ export function OfferCard({
   const editorial = variant === 'editorial';
   const preview = variant === 'preview' || editorial;
   const Card = onOpen ? Pressable : View;
+  const showPreviousPrice =
+    previousPriceInCents !== undefined && previousPriceInCents > (priceInCents ?? Infinity);
+  const accessibilityLabel = onOpen
+    ? [
+        'Ver promoção: ' + title,
+        advertiserName,
+        showPreviousPrice && 'Preço anterior: ' + formatPrice(previousPriceInCents),
+        priceInCents === undefined
+          ? 'Sob consulta'
+          : ['Preço da oferta:', pricePrefix, formatPrice(priceInCents)].filter(Boolean).join(' '),
+        discountPercent !== undefined && discountPercent + '% de desconto',
+        validityLabel,
+      ]
+        .filter(Boolean)
+        .join('. ')
+    : undefined;
   return (
     <Card
       onPress={onOpen}
       accessibilityRole={onOpen ? 'link' : undefined}
-      accessibilityLabel={onOpen ? 'Ver promoção: ' + title : undefined}
+      accessibilityLabel={accessibilityLabel}
       style={[
         styles.card,
         tile && styles.tile,
@@ -63,14 +79,11 @@ export function OfferCard({
           <AppIcon name="ticket" color={tokens.colors.textSecondary} />
         )}
       </View>
-      <View style={preview || tile ? styles.tileDetails : styles.details}>
+      <View aria-hidden={!!onOpen} style={preview || tile ? styles.tileDetails : styles.details}>
         <Text style={tile ? styles.tileTitle : styles.title}>{title}</Text>
         {advertiserName && <Text style={styles.secondary}>{advertiserName}</Text>}
         <View style={styles.prices}>
-          {previousPriceInCents !== undefined &&
-            previousPriceInCents > (priceInCents ?? Infinity) && (
-              <PriceText priceInCents={previousPriceInCents} tone="previous" />
-            )}
+          {showPreviousPrice && <PriceText priceInCents={previousPriceInCents} tone="previous" />}
           {!!pricePrefix && <Text style={styles.secondary}>{pricePrefix}</Text>}
           {priceInCents === undefined ? (
             <Text style={styles.secondary}>Sob consulta</Text>
@@ -82,6 +95,7 @@ export function OfferCard({
       </View>
       {discountPercent !== undefined && (
         <Text
+          aria-hidden={!!onOpen}
           style={[styles.discount, tile && styles.tileDiscount, preview && styles.imageDiscount]}
         >
           -{discountPercent}%
