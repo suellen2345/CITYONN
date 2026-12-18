@@ -1,0 +1,8 @@
+src/** text eol=lf
+docs/*.md text eol=lf
+/.prettierrc text eol=lf
+/.prettierignore text eol=lf
+/.vscode/extensions.json text eol=lf
+/*.js text eol=lf
+/*.json text eol=lf
+/*.md text eol=lf
