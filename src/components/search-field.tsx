@@ -85,4 +85,6 @@ const styles = StyleSheet.create({
   },
 });
 
-const webInput = Platform.select({ web: { outlineWidth: 0 } as const });
+const webInput = Platform.select({
+  web: { outlineStyle: 'solid', outlineColor: 'transparent', outlineWidth: 0 } as const,
+});

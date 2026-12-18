@@ -42,7 +42,15 @@ export function VisualSelector({
         onPress={() => onSelect(option)}
         onFocus={
           horizontal
-            ? () => {
+            ? (event) => {
+                const target: unknown = event.currentTarget;
+                if (
+                  Platform.OS === 'web' &&
+                  typeof HTMLElement !== 'undefined' &&
+                  target instanceof HTMLElement &&
+                  !target.matches(':focus-visible')
+                )
+                  return;
                 const x = positions.current.get(option);
                 if (x !== undefined) scroll.current?.scrollTo({ x, animated: false });
               }
