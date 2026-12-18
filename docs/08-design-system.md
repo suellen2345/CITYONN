@@ -8,7 +8,7 @@ Direção aprovada como base refinável na prototipação: preto e vermelho, con
 | ------------- | ------- | ------------------------------- |
 | primary       | #E10600 | ação principal e marca          |
 | brandAccent   | #FF2A1F | destaque de marca               |
-| accentText    | #FF443B | links e seleção em fundo escuro |
+| accentText    | #FF5048 | links e seleção em fundo escuro |
 | background    | #0A0A0A | fundo                           |
 | surface       | #141414 | navegação/superfície            |
 | card          | #1A1A1A | cards                           |
@@ -16,7 +16,7 @@ Direção aprovada como base refinável na prototipação: preto e vermelho, con
 | border        | #333333 | separação                       |
 | textPrimary   | #F5F5F5 | texto                           |
 | textSecondary | #B3B3B3 | informação complementar         |
-| textMuted     | #858585 | metadados não críticos          |
+| textMuted     | #A3A3A3 | metadados não críticos          |
 | onPrimary     | #FFFFFF | texto em ação primária          |
 | success       | #22C55E | sucesso/menor preço             |
 | attention     | #FFC400 | cupom/atenção                   |
@@ -66,3 +66,5 @@ Primário vermelho, secundário superfície, contorno, link textual, destrutivo 
 ## Validação visual
 
 Testar tela estreita, fonte ampliada, modo teclado, textos longos, ausência de imagem, contraste, foco e toque. Sem conteúdo cortado, botão sobre barra do sistema ou scroll bloqueado. Refinamento em protótipo e comparação com arquivos oficiais quando fornecidos.
+
+Na experiência pública, seleções usam contorno vermelho, superfície elevada e texto enfatizado. O preço compartilhado usa peso 700. A documentação da composição aplicada está na [revisão visual integrada](revisao-visual-integrada.md).
