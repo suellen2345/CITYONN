@@ -1,126 +1,138 @@
-import { useRouter, type Href } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { CatalogScreen } from '@/components/catalog-screen';
-import { AppIcon, type AppIconName } from '@/components/app-icon';
+import { CatalogAction } from '@/components/catalog-action';
+import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
+import { SectionTitle } from '@/components/section-title';
 import { useCatalogCity } from '@/features/location/catalog-city';
+import { mockCatalog } from '@/services/catalog/mock-catalog';
 import { tokens } from '@/theme';
-
-const MENU_ITEMS: readonly { label: string; icon: AppIconName; href?: Href }[] = [
-  { label: 'Anuncie sua empresa', icon: 'megaphone', href: '/cadastro-de-empresa' },
-  {
-    label: 'Cupons de Desconto',
-    icon: 'ticket',
-    href: { pathname: '/ofertas-e-cupons', params: { aba: 'cupons' } },
-  },
-  { label: 'Notificações', icon: 'bell' },
-  { label: 'Ajuda e Suporte', icon: 'circle-help', href: '/ajuda-e-suporte' },
-  { label: 'Sobre o CITYONN', icon: 'info', href: '/sobre' },
-];
+import type { City } from '@/types';
 
 export function MoreScreen() {
   const router = useRouter();
-  const { city } = useCatalogCity();
-
+  const { city, selectCity } = useCatalogCity();
+  const [cities, setCities] = useState<readonly City[]>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const [document, setDocument] = useState<'Política de privacidade' | 'Termos de uso'>();
   return (
     <CatalogScreen title="Mais" editorial>
-      <View style={styles.profile}>
-        <View aria-hidden style={styles.avatar}>
-          <Text aria-hidden style={styles.initial}>
-            V
-          </Text>
-        </View>
-        <View style={styles.profileCopy}>
-          <Text style={styles.name}>Visitante</Text>
-          <Text style={styles.city}>
-            {city.name} - {city.state}
-          </Text>
-        </View>
+      <View style={styles.group}>
+        <SectionTitle compact title="Cidade selecionada" />
+        <Text style={styles.copy}>
+          {city.name} – {city.state}
+        </Text>
+        {cities ? (
+          <>
+            {cities.map((option) => (
+              <CatalogAction
+                key={option.id}
+                label={option.name + ' – ' + option.state}
+                loading={busy}
+                onPress={async () => {
+                  setBusy(true);
+                  try {
+                    const selected = await selectCity(option);
+                    setError(!selected);
+                    if (selected) setCities(undefined);
+                  } catch {
+                    setError(true);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              />
+            ))}
+            {!cities.length && <CatalogEmpty message="Nenhuma cidade disponível." />}
+            <CatalogAction label="Cancelar" tone="text" onPress={() => setCities(undefined)} />
+          </>
+        ) : (
+          <CatalogAction
+            label="Escolher cidade"
+            icon="map-pin"
+            tone="row"
+            loading={busy}
+            onPress={async () => {
+              setBusy(true);
+              setError(false);
+              try {
+                setCities(await mockCatalog.listCities());
+              } catch {
+                setError(true);
+              } finally {
+                setBusy(false);
+              }
+            }}
+          />
+        )}
+        {error && <CatalogEmpty message="Não foi possível carregar ou selecionar a cidade." />}
       </View>
-
-      <View style={styles.menu}>
-        {MENU_ITEMS.map(({ label, icon, href }, index) => {
-          const row = [styles.row, index > 0 && styles.divider];
-          const content = (
-            <>
-              <View style={styles.badge} aria-hidden>
-                <AppIcon name={icon} size={22} color={tokens.colors.primary} />
-              </View>
-              <Text style={styles.label}>{label}</Text>
-              {href ? (
-                <AppIcon name="chevron-right" size={18} color={tokens.colors.textMuted} />
-              ) : (
-                <Text style={styles.unavailable}>Indisponível</Text>
-              )}
-            </>
-          );
-          if (!href)
-            return (
-              <View key={label} style={row}>
-                {content}
-              </View>
-            );
-          return (
-            <Pressable
-              key={label}
-              accessibilityRole="link"
-              style={row}
-              onPress={() => {
-                if (typeof href === 'string') router.push(href);
-                else router.navigate(href);
-              }}
-            >
-              {content}
-            </Pressable>
-          );
-        })}
+      <View style={styles.business}>
+        <SectionTitle compact title="Divulgue seu negócio" />
+        <Text style={styles.copy}>
+          A área empresarial está em preparação. Conheça os fluxos de demonstração.
+        </Text>
+        <CatalogAction
+          label="Quero anunciar"
+          icon="megaphone"
+          onPress={() => router.push('/cadastro-de-empresa')}
+        />
+        <CatalogAction
+          label="Área do anunciante"
+          icon="briefcase"
+          tone="row"
+          onPress={() => router.push('/entrar')}
+        />
+      </View>
+      <View style={styles.group}>
+        <SectionTitle compact title="Informações" />
+        <CatalogAction
+          label="Ajuda e suporte"
+          icon="circle-help"
+          tone="row"
+          onPress={() => router.push('/ajuda-e-suporte')}
+        />
+        <CatalogAction
+          label="Sobre o CITYONN"
+          icon="info"
+          tone="row"
+          onPress={() => router.push('/sobre')}
+        />
+        <CatalogAction
+          label="Política de privacidade"
+          tone="row"
+          onPress={() => setDocument('Política de privacidade')}
+        />
+        <CatalogAction
+          label="Termos de uso"
+          tone="row"
+          onPress={() => setDocument('Termos de uso')}
+        />
+        {document && (
+          <View style={styles.business}>
+            <SectionTitle compact title={document} />
+            <CatalogEmpty message="O documento oficial ainda não está disponível no aplicativo." />
+            <CatalogAction
+              label="Fechar informação"
+              tone="text"
+              onPress={() => setDocument(undefined)}
+            />
+          </View>
+        )}
       </View>
     </CatalogScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  profile: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.spacing.md,
-    paddingVertical: tokens.spacing.sm,
-  },
-  avatar: {
-    width: tokens.sizes.bottomBar,
-    height: tokens.sizes.bottomBar,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-  },
-  profileCopy: { flex: 1, gap: tokens.spacing.xs },
-  name: { ...tokens.typography.heading, color: tokens.colors.text },
-  initial: { ...tokens.typography.emphasis, color: tokens.colors.primaryBright },
-  city: { ...tokens.typography.body, color: tokens.colors.textMuted },
-  menu: {
-    backgroundColor: tokens.colors.surface,
+  group: { gap: tokens.spacing.sm },
+  business: {
+    gap: tokens.spacing.sm,
+    padding: tokens.spacing.lg,
     borderRadius: tokens.radii.card,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    overflow: 'hidden',
+    backgroundColor: tokens.colors.card,
   },
-  divider: { borderTopWidth: 1, borderTopColor: tokens.colors.border },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.spacing.md,
-    minHeight: tokens.sizes.touchTarget,
-    padding: tokens.spacing.cardPadding,
-  },
-  unavailable: { ...tokens.typography.caption, color: tokens.colors.textMuted },
-  badge: {
-    width: tokens.sizes.brandMark,
-    height: tokens.sizes.brandMark,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  label: { ...tokens.typography.emphasis, flex: 1, color: tokens.colors.text },
+  copy: { ...tokens.typography.body, color: tokens.colors.textSecondary },
 });

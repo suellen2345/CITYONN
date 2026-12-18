@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppIcon } from '@/components/app-icon';
+import { CatalogPhoto } from '@/components/catalog-photo';
+import { CATEGORY_PHOTOS } from '@/constants/catalog-photos';
 import { PriceText } from '@/components/price-text';
 import type { CategoryCompany, CategoryService } from '@/services/catalog/catalog-source';
 import { tokens } from '@/theme';
@@ -8,39 +10,47 @@ import { tokens } from '@/theme';
 type CompanyCardProps = {
   company: CategoryCompany;
   cityLabel?: string;
+  context?: string;
+  logoId?: string;
   service?: CategoryService['service'];
   onPress?: (companyId: CategoryCompany['id']) => void;
 };
 
-const RATING_FORMAT = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1 });
-
-export function CompanyCard({ company, cityLabel, service, onPress }: CompanyCardProps) {
+export function CompanyCard({
+  company,
+  cityLabel,
+  context,
+  logoId,
+  service,
+  onPress,
+}: CompanyCardProps) {
   const initials = company.name
     .split(' ')
     .slice(0, 2)
-    .map((word) => word.charAt(0))
+    .map((word) => word.charAt(0).toLocaleUpperCase('pt-BR'))
     .join('');
-  const ratingLabel =
-    service?.rating === undefined ? undefined : RATING_FORMAT.format(service.rating);
 
+  const logo = logoId ? CATEGORY_PHOTOS[logoId] : undefined;
   const content = (
     <>
-      <View aria-hidden style={styles.avatar}>
-        <Text aria-hidden style={styles.initials}>
-          {initials}
-        </Text>
-      </View>
-      <View style={styles.details}>
-        <Text style={styles.name}>{company.name}</Text>
-        {cityLabel && <Text style={styles.city}>{cityLabel}</Text>}
-        {service && <PriceText priceInCents={service.priceInCents} tone="offer" />}
-      </View>
-      {ratingLabel && (
-        <View accessibilityLabel={`Avaliação ${ratingLabel} de 5`} accessible style={styles.rating}>
-          <AppIcon name="star" size={14} color={tokens.colors.ratingStar} />
-          <Text style={styles.ratingText}>{ratingLabel}</Text>
+      {logo ? (
+        <CatalogPhoto source={logo} style={styles.avatar} resizeMode="contain" />
+      ) : (
+        <View aria-hidden style={styles.avatar}>
+          <Text aria-hidden style={styles.initials}>
+            {initials}
+          </Text>
         </View>
       )}
+      <View style={styles.details}>
+        <Text style={[styles.name, context && styles.discoveryName]}>{company.name}</Text>
+        {context && <Text style={styles.context}>{context}</Text>}
+        {cityLabel && <Text style={styles.city}>{cityLabel}</Text>}
+        {service?.priceInCents !== undefined && (
+          <PriceText priceInCents={service.priceInCents} tone="offer" />
+        )}
+      </View>
+      {!!onPress && <AppIcon name="chevron-right" size={18} color={tokens.colors.textSecondary} />}
     </>
   );
 
@@ -49,8 +59,14 @@ export function CompanyCard({ company, cityLabel, service, onPress }: CompanyCar
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={company.name}
       onPress={() => onPress(company.id)}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.card,
+        context && styles.discoveryCard,
+        cityLabel && context && styles.addressCard,
+        pressed && styles.pressed,
+      ]}
     >
       {content}
     </Pressable>
@@ -69,19 +85,25 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: tokens.colors.border,
   },
+  discoveryCard: {
+    borderWidth: 0,
+    backgroundColor: tokens.colors.card,
+    padding: tokens.spacing.md,
+  },
+  addressCard: { flexWrap: 'nowrap' },
+  discoveryName: tokens.typography.emphasis,
+  context: { ...tokens.typography.secondary, color: tokens.colors.textSecondary },
   pressed: { backgroundColor: tokens.colors.background },
   avatar: {
     width: tokens.sizes.touchTarget,
     height: tokens.sizes.touchTarget,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.surfaceElevated,
+    borderRadius: tokens.radii.button,
+    backgroundColor: tokens.colors.elevated,
   },
-  initials: { ...tokens.typography.emphasis, color: tokens.colors.primaryBright },
+  initials: { ...tokens.typography.emphasis, color: tokens.colors.brandAccent },
   details: { flexGrow: 1, flexShrink: 1 },
-  name: { ...tokens.typography.body, color: tokens.colors.text },
-  city: { ...tokens.typography.body, color: tokens.colors.textMuted },
-  rating: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
-  ratingText: { ...tokens.typography.emphasis, color: tokens.colors.text },
+  name: { ...tokens.typography.body, color: tokens.colors.textPrimary },
+  city: { ...tokens.typography.body, color: tokens.colors.textSecondary },
 });

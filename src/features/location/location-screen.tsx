@@ -1,106 +1,117 @@
-import { useRouter } from 'expo-router';
+import { useRouter, useSegments } from 'expo-router';
+import { useIsFocused } from 'expo-router/react-navigation';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
 
 import { CatalogAction } from '@/components/catalog-action';
-import { mockCatalog } from '@/services/catalog/mock-catalog';
-import type { City } from '@/types';
-import { AppIcon } from '@/components/app-icon';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
-import { EventCard } from '@/components/event-card';
 import { SectionTitle } from '@/components/section-title';
-import { ShowcaseBanner } from '@/components/showcase-banner';
-import { useCatalogCity } from '@/features/location/catalog-city';
-import { tokens } from '@/theme';
+import { VisualSelector } from '@/components/visual-selector';
+import { CompanyCard } from '@/features/categories/company-card';
+import { publicDetailPath } from '@/features/navigation/public-tabs';
 
-import { IllustratedMap } from './illustrated-map';
+import { useCatalogCity } from './catalog-city';
+import { cityViewport, formatDistance, orderByProximity } from '@/utils/geography';
+import { useConsumerLocation } from './location-provider';
+import { MapPanel } from './map-panel';
 
 export function LocationScreen() {
   const router = useRouter();
-  const [cities, setCities] = useState<readonly City[]>();
-  const [cityError, setCityError] = useState(false);
-  const { city, catalog, selectCity } = useCatalogCity();
-  const events = catalog.events;
+  const focused = useIsFocused();
+  const segments = useSegments();
+  const { city, catalog } = useCatalogCity();
+  const { state, refresh } = useConsumerLocation();
+  const { origin, outside, viewport } = cityViewport(
+    city,
+    state.status === 'available' ? state.position.coordinates : undefined,
+  );
+  const [filter, setFilter] = useState('Todas');
+  const entries = catalog.mapLocations.flatMap((location) => {
+    const company = catalog.establishments.find(({ id }) => id === location.businessId);
+    if (!company) return [];
+    const categories = catalog.categories
+      .filter(({ id }) =>
+        catalog.classifications.some(
+          (link) => link.businessId === company.id && link.categoryId === id,
+        ),
+      )
+      .map(({ name }) => name);
+    return [{ company, location, categories }];
+  });
+  const categories = [...new Set(entries.flatMap((entry) => entry.categories))];
+  const visible = orderByProximity(
+    entries.filter((entry) => filter === 'Todas' || entry.categories.includes(filter)),
+    origin,
+  );
 
   return (
-    <CatalogScreen title="Minha Localização" editorial>
-      <View style={styles.location}>
-        <IllustratedMap />
-        <View style={styles.locationCard}>
-          <AppIcon name="map-pin" color={tokens.colors.primary} />
-          <View style={styles.copy}>
-            <Text style={styles.name}>
-              {city.name} - {city.state}
-            </Text>
-            <Text style={styles.here}>Você está aqui!</Text>
-          </View>
-        </View>
-      </View>
-
-      {cities ? (
-        <View style={styles.events}>
-          <SectionTitle compact title="Escolha uma cidade" />
-          {cities.map((option) => (
-            <CatalogAction
-              key={option.id}
-              label={option.name + ' - ' + option.state}
-              onPress={async () => {
-                const selected = await selectCity(option);
-                setCityError(!selected);
-                if (selected) setCities(undefined);
-              }}
-            />
-          ))}
-          <CatalogAction label="Cancelar" tone="neutral" onPress={() => setCities(undefined)} />
-        </View>
-      ) : (
-        <CatalogAction
-          label="Escolher cidade"
-          tone="secondary"
-          onPress={async () => {
-            setCityError(false);
-            setCities(await mockCatalog.listCities());
-          }}
+    <CatalogScreen title="Mapa" subtitle={city.name + ' – ' + city.state} editorial>
+      {categories.length > 0 && (
+        <VisualSelector
+          options={['Todas', ...categories]}
+          label="Categoria no mapa"
+          selection={filter}
+          onSelect={setFilter}
+          variant="chips"
         />
       )}
-      {cityError && <CatalogEmpty message="Cidade indisponível." />}
-
-      <View style={styles.events}>
-        <SectionTitle compact title="Eventos" />
-        {events.length > 0 ? (
-          events.map((event) => <EventCard key={event.id} event={event} />)
-        ) : (
-          <CatalogEmpty />
-        )}
-      </View>
-
-      <ShowcaseBanner
-        editorial
-        title="Anuncie no CITYONN"
-        description="Divulgue sua empresa!"
-        actionLabel="Anunciar Agora →"
-        onAction={() => router.push('/cadastro-de-empresa')}
-        icon="megaphone"
-        tone="advertise"
+      {city.geography && viewport ? (
+        <MapPanel
+          key={city.id}
+          focused={focused}
+          locating={['initial', 'checking', 'granted', 'locating'].includes(state.status)}
+          initialRegion={viewport}
+          cityRegion={{ ...city.geography.viewport, center: city.geography.center }}
+          position={origin && state.status === 'available' ? state.position : undefined}
+        />
+      ) : (
+        <CatalogEmpty message="Mapa indisponível para esta cidade. Explore os estabelecimentos abaixo." />
+      )}
+      {outside && (
+        <CatalogEmpty message="Você está fora da região de referência. Explore a cidade selecionada." />
+      )}
+      {state.status === 'blocked' && (
+        <CatalogEmpty message="Para usar sua localização, revise a permissão nos ajustes do dispositivo ou do navegador." />
+      )}
+      {state.status === 'disabled' && (
+        <CatalogEmpty message="A localização está desabilitada ou indisponível neste ambiente." />
+      )}
+      {(state.status === 'error' || state.status === 'unavailable') && (
+        <CatalogEmpty message="Não foi possível obter sua localização." />
+      )}
+      <CatalogAction
+        tone="secondary"
+        label="Atualizar localização"
+        onPress={refresh}
+        disabled={state.status === 'checking' || state.status === 'locating'}
       />
+      <SectionTitle compact title="Estabelecimentos com endereço público" />
+      {visible.map(({ company, location, categories, distance }) => (
+        <CompanyCard
+          key={company.id}
+          company={company}
+          context={categories.join(' · ')}
+          cityLabel={
+            distance === null
+              ? location.address
+              : location.address + ' · aprox. ' + formatDistance(distance)
+          }
+          onPress={(id) =>
+            router.navigate({
+              pathname: publicDetailPath(segments, 'estabelecimentos/[id]'),
+              params: { id },
+            })
+          }
+        />
+      ))}
+      {!visible.length && (
+        <CatalogEmpty
+          message={
+            entries.length
+              ? 'Nenhum estabelecimento nesta categoria.'
+              : 'Nenhum endereço comercial disponível nesta cidade.'
+          }
+        />
+      )}
     </CatalogScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  location: { gap: tokens.spacing.sm },
-  locationCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.spacing.sm,
-    borderRadius: tokens.radii.card,
-    backgroundColor: tokens.colors.surface,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    padding: tokens.spacing.cardPadding,
-  },
-  copy: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.xs },
-  name: { ...tokens.typography.emphasis, color: tokens.colors.text },
-  here: { ...tokens.typography.body, color: tokens.colors.textSecondary },
-  events: { gap: tokens.spacing.sm },
-});

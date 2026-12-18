@@ -18,8 +18,8 @@ export function BrandLogo({ variant = 'header' }: { variant?: 'header' | 'splash
       <Image
         accessible={false}
         source={splash ? SPLASH_LOGO : HEADER_LOGO}
-        resizeMode={splash ? 'contain' : 'cover'}
-        style={styles.image}
+        resizeMode="contain"
+        style={[styles.image, !splash && styles.headerImage]}
       />
     </View>
   );
@@ -28,8 +28,8 @@ export function BrandLogo({ variant = 'header' }: { variant?: 'header' | 'splash
 const styles = StyleSheet.create({
   header: {
     width: '100%',
-    maxWidth: 152,
-    height: 43,
+    maxWidth: 184,
+    height: 52,
     borderRadius: tokens.radii.button,
     overflow: 'hidden',
   },
@@ -40,5 +40,6 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.card,
     overflow: 'hidden',
   },
+  headerImage: { transform: [{ scale: 1.45 }] },
   image: { width: '100%', height: '100%' },
 });

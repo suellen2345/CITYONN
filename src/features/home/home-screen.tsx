@@ -1,174 +1,286 @@
-import { Link, useRouter } from 'expo-router';
-import { useIsFocused } from 'expo-router/react-navigation';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter, useSegments } from 'expo-router';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { BrandLogo } from '@/components/brand-logo';
 import { CatalogAction } from '@/components/catalog-action';
+import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { CategoryGrid } from '@/components/category-grid';
+import { EventCard } from '@/components/event-card';
 import { OfferCard } from '@/components/offer-card';
-import { ScreenHeader } from '@/components/screen-header';
-import { SearchField } from '@/components/search-field';
 import { SectionTitle } from '@/components/section-title';
-import { ShowcaseBanner } from '@/components/showcase-banner';
-import { OFFER_PHOTOS, SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
-import { useCatalogCity } from '@/features/location/catalog-city';
+import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
 import { categoryDestination } from '@/features/categories/category-destination';
+import { CompanyCard } from '@/features/categories/company-card';
+import { useCatalogCity } from '@/features/location/catalog-city';
+import { publicDetailPath } from '@/features/navigation/public-tabs';
+import type { OfferPreview } from '@/services/catalog/catalog-source';
 import { tokens } from '@/theme';
 
-const SEARCH_LABEL = 'O que você deseja procurar?';
-const TRENDING_TILE = { id: 'trending', name: 'Em Alta' };
-
-function searchKey(value: string) {
-  return value.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '');
-}
+import { selectHomeContent } from './home-content';
 
 export function HomeScreen() {
   const router = useRouter();
-  const focused = useIsFocused();
-  const [query, setQuery] = useState('');
+  const { width, fontScale } = useWindowDimensions();
+  const segments = useSegments();
   const { city, catalog } = useCatalogCity();
-  const cityLabel = `${city.name} - ${city.state}`;
-  const term = searchKey(query);
-  const offers = catalog.dailyOffers.filter((offer) => searchKey(offer.title).includes(term));
+  const { categories, offers, highlights, events } = selectHomeContent(catalog);
+  const date = new Intl.DateTimeFormat('pt-BR', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: city.timezone,
+  });
+  const time = new Intl.DateTimeFormat('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: city.timezone,
+  });
+  const formatDay = (value: string) => date.format(new Date(value)).replace(' de ', ' ');
+  const formatTime = (value: string) => time.format(new Date(value)).replace(':', 'h');
+  const eventLabel = (value: string) => formatDay(value) + ' · ' + formatTime(value);
+  const agenda = catalog.categories.find((category) => category.model === 'events');
 
   function openCategory(id: string) {
-    if (id === TRENDING_TILE.id) {
-      router.navigate('/em-alta');
-      return;
-    }
-
-    const destination = categoryDestination(catalog, id);
+    const destination = categoryDestination(catalog, id, segments);
     if (destination) router.navigate(destination);
   }
 
+  function openPromotion(id: string) {
+    router.push({ pathname: publicDetailPath(segments, 'promocoes/[id]'), params: { id } });
+  }
+
+  function renderOffer(offer: OfferPreview, variant: 'preview' | 'editorial' = 'preview') {
+    const photo = offer.mediaId
+      ? (OFFER_PHOTOS[offer.mediaId] ?? PRODUCT_PHOTOS[offer.mediaId])
+      : undefined;
+    return (
+      <OfferCard
+        key={offer.id}
+        variant={variant}
+        onOpen={variant === 'preview' ? () => openPromotion(offer.id) : undefined}
+        {...offer}
+        photo={photo}
+        validityLabel={
+          'Até ' + formatDay(offer.validUntil) + ', às ' + formatTime(offer.validUntil)
+        }
+      />
+    );
+  }
+
   return (
-    <SafeAreaView
-      aria-hidden={!focused}
-      importantForAccessibility={focused ? 'auto' : 'no-hide-descendants'}
-      edges={['top', 'left', 'right']}
-      style={styles.screen}
-    >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        showsVerticalScrollIndicator={false}
-      >
-        <ScreenHeader
-          title={<BrandLogo />}
-          subtitle={cityLabel}
-          style={styles.header}
-          accessory={
-            <View style={styles.avatar} accessibilityLabel="Visitante" accessible>
-              <Text style={styles.actionLabel}>V</Text>
-            </View>
+    <CatalogScreen
+      title={<BrandLogo />}
+      editorial
+      accessory={
+        <CatalogAction
+          label={city.name + ' – ' + city.state}
+          accessibilityLabel={
+            'Cidade atual: ' + city.name + ' – ' + city.state + '. Ver opções no mapa'
           }
+          icon="map-pin"
+          tone="text"
+          style={styles.city}
+          onPress={() => router.navigate('/mapa')}
         />
+      }
+    >
+      <CatalogAction
+        label="Busca global"
+        icon="search"
+        tone="search"
+        onPress={() => router.navigate('/busca')}
+      />
 
-        <View style={styles.accountActions}>
-          <Link href="/entrar" push asChild>
-            <CatalogAction
-              label="Entrar"
-              accessibilityRole="link"
-              tone="secondary"
-              style={styles.accountAction}
-            />
-          </Link>
-          <Link href="/cadastro-de-empresa" push asChild>
-            <CatalogAction
-              label="Cadastrar-se"
-              accessibilityRole="link"
-              style={styles.accountAction}
-            />
-          </Link>
-        </View>
-
-        <ShowcaseBanner
-          editorial
-          title="Compare preços e economize!"
-          description="Encontre o menor preço perto de você."
-          photo={SHOWCASE_PHOTOS.supermarket}
-        />
-
-        <SearchField
-          accessibilityLabel={SEARCH_LABEL}
-          autoCapitalize="none"
-          autoCorrect={false}
-          inputMode="search"
-          returnKeyType="search"
-          placeholder={SEARCH_LABEL}
-          value={query}
-          onChangeText={setQuery}
-        />
-
-        <View style={styles.section}>
-          <SectionTitle title="Categorias" compact />
-          <CategoryGrid
-            categories={[TRENDING_TILE, ...catalog.categories]}
-            featuredId={TRENDING_TILE.id}
-            onCategoryPress={({ id }) => openCategory(id)}
+      <View style={styles.hero}>
+        <View style={styles.heroCopy}>
+          <Text accessibilityRole="header" style={styles.heroTitle}>
+            Descubra {city.name}
+          </Text>
+          <Text style={styles.description}>
+            Explore o comércio local com dados fictícios de demonstração.
+          </Text>
+          <CatalogAction
+            label="Explorar a cidade"
+            tone="text"
+            style={styles.heroAction}
+            onPress={() => router.navigate('/explorar')}
           />
         </View>
+      </View>
 
+      <View style={styles.section}>
+        <SectionTitle compact title="Categorias principais" />
+        {categories.length ? (
+          <CategoryGrid
+            discovery
+            categories={categories}
+            onCategoryPress={({ id }) => openCategory(id)}
+            extra={{
+              label: 'Ver todas',
+              accessibilityLabel: 'Ver todas as categorias',
+              onPress: () => router.navigate('/explorar'),
+            }}
+          />
+        ) : (
+          <CatalogEmpty message="Nenhuma categoria em destaque nesta cidade." />
+        )}
+      </View>
+
+      <View style={styles.section}>
+        <SectionTitle
+          compact
+          title="Ofertas vigentes"
+          action={
+            <CatalogAction
+              label="Ver ofertas"
+              tone="text"
+              style={styles.inline}
+              onPress={() => router.navigate('/ofertas-e-cupons')}
+            />
+          }
+        />
+        {offers.length ? (
+          <View style={styles.offerGrid}>
+            {offers.map((offer) => (
+              <View
+                key={offer.id}
+                style={[styles.offerCell, width / fontScale < 300 && styles.fullCell]}
+              >
+                {renderOffer(offer)}
+              </View>
+            ))}
+          </View>
+        ) : (
+          <CatalogEmpty message="Nenhuma outra oferta vigente nesta cidade." />
+        )}
+      </View>
+
+      <View style={styles.shortcuts}>
+        <CatalogAction
+          label="Mapa da cidade"
+          icon="map-pin"
+          tone="neutral"
+          style={styles.shortcut}
+          onPress={() => router.navigate('/mapa')}
+        />
+        <CatalogAction
+          label="Comparar preços"
+          icon="chart"
+          tone="neutral"
+          style={styles.shortcut}
+          onPress={() => router.navigate('/comparacao-de-preco')}
+        />
+      </View>
+
+      {highlights.length > 0 && (
         <View style={styles.section}>
-          <SectionTitle title="Ofertas do Dia" compact />
-          {offers.length > 0 ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.offers}
-              keyboardShouldPersistTaps="handled"
-            >
-              {offers.map((offer) => (
-                <View key={offer.id} style={styles.offer}>
-                  <OfferCard
-                    title={offer.title}
-                    priceInCents={offer.priceInCents}
-                    variant="tile"
-                    photo={OFFER_PHOTOS[offer.id]}
-                  />
-                </View>
-              ))}
-            </ScrollView>
-          ) : (
-            <Text accessibilityLiveRegion="polite" style={styles.empty}>
-              Nenhuma oferta no momento.
-            </Text>
-          )}
+          <SectionTitle compact title="Destaques da cidade" />
+          {highlights.map((item) => {
+            if (item.kind === 'profile')
+              return (
+                <CompanyCard
+                  key={'profile:' + item.profile.id}
+                  company={item.profile}
+                  logoId={item.profile.media?.id}
+                  onPress={(id) =>
+                    router.navigate({
+                      pathname: publicDetailPath(segments, 'estabelecimentos/[id]'),
+                      params: { id },
+                    })
+                  }
+                />
+              );
+            if (item.kind === 'event')
+              return (
+                <EventCard
+                  key={'event:' + item.event.id}
+                  event={item.event}
+                  compact
+                  dateLabel={eventLabel(item.event.startsAt)}
+                />
+              );
+            return (
+              <View key={'promotion:' + item.offer.id} style={styles.highlight}>
+                {renderOffer(item.offer, 'editorial')}
+                <CatalogAction
+                  label="Ver promoção"
+                  tone="text"
+                  style={styles.highlightAction}
+                  onPress={() => openPromotion(item.offer.id)}
+                />
+              </View>
+            );
+          })}
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      )}
+
+      {events.length > 0 && (
+        <View style={styles.section}>
+          <SectionTitle
+            compact
+            title="Próximos eventos"
+            action={
+              agenda && (
+                <CatalogAction
+                  label="Ver agenda"
+                  tone="text"
+                  style={styles.inline}
+                  onPress={() => openCategory(agenda.id)}
+                />
+              )
+            }
+          />
+          {events.map((event) => (
+            <EventCard
+              key={event.id}
+              event={event}
+              compact
+              dateLabel={eventLabel(event.startsAt)}
+            />
+          ))}
+        </View>
+      )}
+
+      {!catalog.establishments.length && (
+        <CatalogEmpty message="Ainda não há anunciantes disponíveis nesta cidade." />
+      )}
+    </CatalogScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: tokens.colors.background },
-  content: {
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: tokens.sizes.contentWidth,
-    paddingHorizontal: tokens.spacing.screenPadding,
-    paddingBottom: tokens.spacing.sectionGap,
-    gap: tokens.spacing.sectionGap,
-  },
-  header: { paddingHorizontal: 0, paddingBottom: 0 },
-  avatar: {
-    width: tokens.sizes.touchTarget,
-    height: tokens.sizes.touchTarget,
-    borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: tokens.colors.border,
-    justifyContent: 'center',
+  city: { flexShrink: 1, paddingHorizontal: 0 },
+  hero: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: tokens.spacing.md,
+    padding: tokens.spacing.md,
+    borderLeftWidth: 2,
+    borderLeftColor: tokens.colors.primary,
+    borderRadius: tokens.radii.card,
+    backgroundColor: tokens.colors.card,
   },
-  accountActions: { flexDirection: 'row', gap: tokens.spacing.sm },
-  accountAction: { flex: 1 },
-  actionLabel: { ...tokens.typography.emphasis, color: tokens.colors.textPrimary },
+  heroCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
+  heroTitle: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
+  description: { ...tokens.typography.secondary, color: tokens.colors.textSecondary },
+  offerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
+  offerCell: { flexGrow: 1, flexBasis: '47%', minWidth: 0 },
+  fullCell: { flexBasis: '100%' },
+
+  heroAction: { alignSelf: 'flex-start', paddingHorizontal: 0 },
   section: { gap: tokens.spacing.sm },
-  offers: { gap: tokens.spacing.sm },
-  offer: { width: 112 },
-  empty: { ...tokens.typography.body, color: tokens.colors.textMuted },
+  inline: { alignSelf: 'flex-start', paddingHorizontal: 0 },
+  shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
+  shortcut: {
+    flexGrow: 1,
+    flexBasis: '47%',
+    minHeight: tokens.sizes.bottomBar,
+    paddingHorizontal: tokens.spacing.sm,
+  },
+  highlightAction: { alignSelf: 'flex-start', marginHorizontal: tokens.spacing.sm },
+  highlight: {
+    backgroundColor: tokens.colors.elevated,
+    borderRadius: tokens.radii.card,
+    paddingBottom: tokens.spacing.xs,
+  },
 });

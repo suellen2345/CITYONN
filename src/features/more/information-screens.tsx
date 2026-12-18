@@ -11,13 +11,14 @@ export function HelpScreen() {
       <View style={styles.card}>
         <SectionTitle compact title="Como usar" />
         <Text style={styles.copy}>
-          Use Pesquisar para comparar preços e Ofertas para ver as promoções da sua cidade.
+          Use Comparar preços no Início e a aba Ofertas para consultar promoções e cupons da sua
+          cidade.
         </Text>
       </View>
       <View style={styles.card}>
         <SectionTitle compact title="Atendimento" />
         <Text style={styles.copy}>
-          O atendimento por WhatsApp ainda não está disponível nesta demonstração.
+          Os canais oficiais de atendimento ainda não estão disponíveis no aplicativo.
         </Text>
       </View>
     </CatalogScreen>
@@ -49,5 +50,5 @@ const styles = StyleSheet.create({
     padding: tokens.spacing.cardPadding,
     gap: tokens.spacing.sm,
   },
-  copy: { ...tokens.typography.body, color: tokens.colors.text },
+  copy: { ...tokens.typography.body, color: tokens.colors.textPrimary },
 });

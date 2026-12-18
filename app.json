@@ -26,6 +26,14 @@
     "plugins": [
       ["expo-router", { "asyncRoutes": false }],
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Permita que o CITYONN use sua localização para encontrar anunciantes próximos.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#0B0B0F",

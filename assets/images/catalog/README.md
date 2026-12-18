@@ -24,3 +24,5 @@ Fotos da [coleção do Pexels](https://www.pexels.com/) baixadas sob a [licença
 | `supermarket.jpg`  | [Foto no Pexels](https://www.pexels.com/photo/a-display-of-vegetables-in-a-grocery-store-27857668/)                 |
 | `television.jpg`   | [Foto no Pexels](https://www.pexels.com/photo/television-turned-on-in-a-living-room-15168672/)                      |
 | `workshop.jpg`     | [Foto no Pexels](https://www.pexels.com/photo/tools-in-a-workshop-5962630/)                                         |
+
+`demo-santa-clara.png` é uma composição gráfica original da demonstração. O símbolo representa o perfil fictício Mercado Santa Clara.

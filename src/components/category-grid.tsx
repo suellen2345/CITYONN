@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { tokens } from '@/theme';
 import type { Category } from '@/types';
@@ -12,39 +12,72 @@ type CategoryGridProps = {
   renderIcon?: (category: Category) => ReactNode;
   columns?: 2 | 4;
   featuredId?: Category['id'];
+  discovery?: boolean;
+  extra?: { label: string; accessibilityLabel: string; onPress: () => void };
 };
 
 export function CategoryGrid({
   categories,
   onCategoryPress,
   renderIcon,
-  columns = 4,
+  columns,
   featuredId,
+  discovery = false,
+  extra,
 }: CategoryGridProps) {
-  const Tile = onCategoryPress ? Pressable : View;
+  const { width, fontScale } = useWindowDimensions();
+  const visibleColumns = columns ?? (width / fontScale < 360 ? 2 : 3);
 
   return (
     <View style={styles.grid}>
       {categories.map((category) => (
-        <Tile
+        <Pressable
           key={category.id}
           accessibilityRole={onCategoryPress ? 'button' : undefined}
           accessibilityLabel={onCategoryPress ? category.name : undefined}
           onPress={onCategoryPress ? () => onCategoryPress(category) : undefined}
-          style={[
+          disabled={!onCategoryPress}
+          style={({ pressed }) => [
             styles.tile,
-            columns === 2 ? styles.half : styles.quarter,
+            discovery && styles.discoveryTile,
+            pressed && styles.pressed,
+            columnStyles[visibleColumns],
             category.id === featuredId && styles.featured,
           ]}
         >
           {renderIcon ? (
             renderIcon(category)
           ) : (
-            <AppIcon name={categoryIconName(category.id)} color={tokens.colors.primary} />
+            <View style={discovery && styles.iconSurface}>
+              <AppIcon
+                name={categoryIconName(category.id)}
+                size={discovery ? 24 : undefined}
+                color={discovery ? tokens.colors.accentText : tokens.colors.primary}
+              />
+            </View>
           )}
-          <Text style={styles.label}>{category.name}</Text>
-        </Tile>
+          <Text style={[styles.label, discovery && styles.discoveryLabel]}>{category.name}</Text>
+        </Pressable>
       ))}
+      {extra && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={extra.accessibilityLabel}
+          onPress={extra.onPress}
+          style={({ pressed }) => [
+            styles.tile,
+            discovery && styles.discoveryTile,
+            columnStyles[visibleColumns],
+            styles.extra,
+            pressed && styles.pressed,
+          ]}
+        >
+          <View style={discovery && styles.iconSurface}>
+            <AppIcon name="chevron-right" size={24} color={tokens.colors.accentText} />
+          </View>
+          <Text style={[styles.label, discovery && styles.discoveryLabel]}>{extra.label}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -64,14 +97,35 @@ const styles = StyleSheet.create({
     minWidth: tokens.sizes.touchTarget,
     padding: tokens.spacing.xs,
   },
+  discoveryTile: {
+    borderWidth: 0,
+    backgroundColor: tokens.colors.card,
+    paddingVertical: tokens.spacing.sm,
+    paddingHorizontal: tokens.spacing.xs,
+    gap: tokens.spacing.xs,
+    minHeight: tokens.sizes.touchTarget + tokens.spacing.xl,
+  },
+  iconSurface: {
+    width: tokens.sizes.brandMark,
+    height: tokens.sizes.brandMark + tokens.spacing.xs,
+    borderRadius: tokens.radii.button,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  discoveryLabel: { ...tokens.typography.categoryLabel, fontWeight: '600' },
+  extra: { backgroundColor: tokens.colors.surface },
+  pressed: { opacity: tokens.interaction.pressedOpacity },
   half: { flexBasis: '45%' },
+  third: { flexBasis: '30%' },
   quarter: { flexBasis: '22%' },
   featured: { flexBasis: '100%', flexDirection: 'row', gap: tokens.spacing.sm },
   label: {
     ...tokens.typography.categoryLabel,
-    color: tokens.colors.text,
+    color: tokens.colors.textPrimary,
     flexShrink: 1,
     maxWidth: '100%',
     textAlign: 'center',
   },
 });
+
+const columnStyles = { 2: styles.half, 3: styles.third, 4: styles.quarter };

@@ -1,54 +1,132 @@
-export type User = {
+export type Coordinates = { latitude: number; longitude: number };
+export type CityGeography = {
+  center: Coordinates;
+  viewport: { latitudeDelta: number; longitudeDelta: number };
+  bounds?: { south: number; north: number; west: number; east: number };
+};
+export type City = {
+  geography?: CityGeography;
   id: string;
   name: string;
-  email: string;
-  role: 'admin' | 'lojista' | 'consumidor';
+  state: string;
+  timezone: string;
+  enabled: boolean;
 };
-
-export type City = { id: string; name: string; state: string };
-
+export type CategoryModel = 'commerce' | 'food' | 'services' | 'events';
 export type Category = { id: string; name: string };
-
-export type Establishment = {
-  id: string;
-  ownerId?: User['id'];
-  cityId: City['id'];
-  name: string;
-  address?: string;
-  latitude?: number;
-  longitude?: number;
-  whatsApp?: string;
-  logoUrl?: string;
-  status?: 'pendente' | 'aprovado' | 'suspenso';
+export type CatalogCategory = Category & {
+  slug: string;
+  model: CategoryModel;
+  order: number;
+  enabled: boolean;
+  homeOrder?: number;
+  presentation: { bannerTitle: string; bannerDescription: string };
 };
-
-export type EstablishmentCategory = {
-  establishmentId: Establishment['id'];
-  categoryId: Category['id'];
-};
-
-export type CatalogProduct = {
-  id: string;
-  name: string;
-};
-
-export type Listing = {
-  id: string;
-  establishmentId: Establishment['id'];
-  catalogProductId?: CatalogProduct['id'];
-  name: string;
-  normalizedName: string;
+export type Subcategory = Category & { categoryId: string; order: number; enabled: boolean };
+export type Account = { id: string; role: 'advertiser' | 'admin' };
+export type MediaReference = { id: string; alt?: string };
+export type BusinessProfile = {
   description?: string;
-  imageUrl?: string;
-  priceInCents: number;
-  active: boolean;
-};
-
-export type Promotion = {
+  cover?: MediaReference;
+  serviceArea?: string;
+  hours?: string;
+  attendance?: readonly ('onsite' | 'home' | 'remote')[];
   id: string;
-  listingId: Listing['id'];
+  ownerId: Account['id'];
+  cityId: string;
+  name: string;
+  kind: 'company' | 'professional' | 'organizer';
+  status: 'draft' | 'review' | 'changes-requested' | 'approved' | 'suspended';
+  media?: MediaReference;
+};
+export type BusinessCategory = { businessId: string; categoryId: string; subcategoryId?: string };
+export type BusinessContact = {
+  businessId: string;
+  kind: 'phone' | 'whatsapp' | 'website' | 'email' | 'social';
+  demo?: boolean;
+  value: string;
+  public: boolean;
+};
+export type BusinessLocation = Coordinates & {
+  cityId: City['id'];
+  demo?: boolean;
+  businessId: string;
+  address: string;
+  public: boolean;
+  confirmed: boolean;
+};
+export type ProductIdentity = {
+  brand: string;
+  model?: string;
+  variant?: string;
+  quantity: number;
+  unit: string;
+};
+export type CatalogProduct = ProductIdentity & {
+  id: string;
+  name: string;
+  media?: MediaReference;
+  description?: string;
+};
+export type Publication = {
+  id: string;
+  establishmentId: string;
+  categoryId: string;
+  subcategoryId?: string;
+  status: 'draft' | 'published' | 'paused' | 'archived';
+  moderated: boolean;
+  media?: MediaReference;
+};
+export type Listing = Publication & {
+  name: string;
+  identity: ProductIdentity;
+  description?: string;
+  catalogLink?: { productId: string; confirmed: boolean };
   priceInCents: number;
-  startsAt: string;
-  endsAt: string;
-  manuallyEndedAt?: string;
+  priceConfirmedAt: string;
+};
+export type ServiceListing = Publication & {
+  conditions?: string;
+  serviceArea?: string;
+  name: string;
+  priceInCents?: number;
+  priceMode: 'fixed' | 'from' | 'quote';
+  description?: string;
+  attendance?: readonly ('onsite' | 'home' | 'remote')[];
+};
+export type Period = { startsAt: string; endsAt: string; endedAt?: string };
+export type Promotion = Publication &
+  Period & {
+    description?: string;
+    target: { kind: 'product' | 'service'; id: string };
+    priceInCents: number;
+    conditions: string;
+  };
+export type Coupon = Publication &
+  Period & {
+    name: string;
+    benefit: string;
+    conditions: string;
+    code?: string;
+    demo?: boolean;
+    description?: string;
+    instructions?: string;
+  };
+export type CatalogEventRecord = Publication &
+  Period & {
+    name: string;
+    description: string;
+    venue: string;
+    cancelled: boolean;
+    access?: 'free' | 'paid';
+    publicAddress?: string;
+    priceInCents?: number;
+    conditions?: string;
+  };
+export type EditorialFeature = Period & {
+  id: string;
+  cityId: string;
+  enabled: boolean;
+  order: number;
+  target: { kind: 'profile' | 'promotion' | 'event'; id: string };
 };

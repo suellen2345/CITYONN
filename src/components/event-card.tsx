@@ -1,35 +1,69 @@
-import { useRouter } from 'expo-router';
-import { CatalogAction } from './catalog-action';
-import { StyleSheet, Text, View } from 'react-native';
+import { useSegments, useRouter } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import type { CatalogEvent } from '@/services/catalog/catalog-source';
+import { publicDetailPath } from '@/features/navigation/public-tabs';
 import { tokens } from '@/theme';
 
+import { AppIcon } from './app-icon';
 import { CatalogPhoto } from './catalog-photo';
 
-export function EventCard({ event }: { event: CatalogEvent }) {
+export function EventCard({
+  event,
+  compact = false,
+  dateLabel,
+  organizerName,
+  onOpen,
+}: {
+  event: CatalogEvent;
+  compact?: boolean;
+  dateLabel?: string;
+  organizerName?: string;
+  onOpen?: () => void;
+}) {
   const router = useRouter();
+  const segments = useSegments();
+  const photo = event.media?.id === 'concert' ? SHOWCASE_PHOTOS.concert : undefined;
   return (
-    <View style={styles.event}>
-      <CatalogPhoto source={SHOWCASE_PHOTOS.concert} style={styles.eventImage} />
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={'Ver detalhes de ' + event.name}
+      accessibilityHint={[dateLabel ?? event.dateLabel, event.venue].filter(Boolean).join(' · ')}
+      onPress={
+        onOpen ??
+        (() =>
+          router.navigate({
+            pathname: publicDetailPath(segments, 'eventos/[id]'),
+            params: { id: event.id },
+          }))
+      }
+      style={({ pressed }) => [styles.event, compact && styles.feature, pressed && styles.pressed]}
+    >
+      <CatalogPhoto
+        fallbackIcon="calendar"
+        source={photo}
+        style={[
+          styles.eventImage,
+          compact && photo && styles.featureImage,
+          !photo && styles.placeholder,
+        ]}
+      />
       <View style={styles.copy}>
         <Text style={styles.name}>{event.name}</Text>
-        <Text style={styles.detail}>{event.dateLabel}</Text>
-        <Text style={styles.detail}>{event.description}</Text>
-        <CatalogAction
-          label="Ver detalhes"
-          tone="text"
-          onPress={() => router.push({ pathname: '/eventos/[id]', params: { id: event.id } })}
-        />
+        <Text style={[styles.detail, compact && styles.date]}>{dateLabel ?? event.dateLabel}</Text>
+        {!!event.venue && <Text style={styles.detail}>{event.venue}</Text>}
+        {!!organizerName && <Text style={styles.detail}>{organizerName}</Text>}
+        {!compact && <Text style={styles.detail}>{event.description}</Text>}
       </View>
-    </View>
+      <AppIcon name="chevron-right" size={16} color={tokens.colors.textMuted} />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   copy: { flex: 1, alignItems: 'flex-start', gap: tokens.spacing.xs },
-  name: { ...tokens.typography.emphasis, color: tokens.colors.text },
+  name: { ...tokens.typography.emphasis, color: tokens.colors.textPrimary },
   event: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -40,11 +74,16 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.card,
     padding: tokens.spacing.cardPadding,
   },
+  pressed: { opacity: tokens.interaction.pressedOpacity },
+  feature: { borderWidth: 0, backgroundColor: tokens.colors.card, padding: tokens.spacing.md },
+  placeholder: { width: tokens.sizes.touchTarget, height: tokens.sizes.touchTarget },
+  featureImage: { width: '32%', height: tokens.sizes.bottomBar * 2 },
+  date: { ...tokens.typography.secondary, color: tokens.colors.accentText },
   eventImage: {
     width: tokens.sizes.brandMarkLarge,
     height: tokens.sizes.brandMarkLarge,
     borderRadius: tokens.radii.button,
-    backgroundColor: tokens.colors.surfaceElevated,
+    backgroundColor: tokens.colors.elevated,
   },
-  detail: { ...tokens.typography.body, color: tokens.colors.textMuted },
+  detail: { ...tokens.typography.body, color: tokens.colors.textSecondary },
 });

@@ -5,7 +5,7 @@ import { AppIcon, type AppIconName } from '@/components/app-icon';
 import { tokens } from '@/theme';
 
 export const bottomBarOptions: TabsScreenOptions = {
-  tabBarActiveTintColor: tokens.colors.primary,
+  tabBarActiveTintColor: tokens.colors.accentText,
   tabBarInactiveTintColor: tokens.colors.textSecondary,
   tabBarLabelPosition: 'below-icon',
   tabBarLabelStyle: tokens.typography.caption,
