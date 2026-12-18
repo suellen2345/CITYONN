@@ -1,6 +1,7 @@
 import { useRouter, useSegments } from 'expo-router';
 import { useState } from 'react';
 
+import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { SectionTitle } from '@/components/section-title';
 import { VisualSelector } from '@/components/visual-selector';
@@ -8,12 +9,19 @@ import { CompanyCard } from '@/features/categories/company-card';
 import { publicDetailPath } from '@/features/navigation/public-tabs';
 
 import { useCatalogCity } from './catalog-city';
+import { cityViewport, formatDistance, orderByProximity } from '@/utils/geography';
+import { useConsumerLocation } from './location-provider';
 import { IllustratedMap } from './illustrated-map';
 
 export function LocationScreen() {
   const router = useRouter();
   const segments = useSegments();
   const { city, catalog } = useCatalogCity();
+  const { state, refresh } = useConsumerLocation();
+  const { origin, outside } = cityViewport(
+    city,
+    state.status === 'available' ? state.position.coordinates : undefined,
+  );
   const [filter, setFilter] = useState('Todas');
   const entries = catalog.mapLocations.flatMap((location) => {
     const company = catalog.establishments.find(({ id }) => id === location.businessId);
@@ -28,8 +36,9 @@ export function LocationScreen() {
     return [{ company, location, categories }];
   });
   const categories = [...new Set(entries.flatMap((entry) => entry.categories))];
-  const visible = entries.filter(
-    (entry) => filter === 'Todas' || entry.categories.includes(filter),
+  const visible = orderByProximity(
+    entries.filter((entry) => filter === 'Todas' || entry.categories.includes(filter)),
+    origin,
   );
 
   return (
@@ -44,13 +53,35 @@ export function LocationScreen() {
         />
       )}
       <IllustratedMap />
+      {outside && (
+        <CatalogEmpty message="Você está fora da região de referência. Explore a cidade selecionada." />
+      )}
+      {state.status === 'blocked' && (
+        <CatalogEmpty message="Para usar sua localização, revise a permissão nos ajustes do dispositivo ou do navegador." />
+      )}
+      {state.status === 'disabled' && (
+        <CatalogEmpty message="A localização está desabilitada ou indisponível neste ambiente." />
+      )}
+      {(state.status === 'error' || state.status === 'unavailable') && (
+        <CatalogEmpty message="Não foi possível obter sua localização." />
+      )}
+      <CatalogAction
+        tone="secondary"
+        label="Atualizar localização"
+        onPress={refresh}
+        disabled={state.status === 'checking' || state.status === 'locating'}
+      />
       <SectionTitle compact title="Estabelecimentos com endereço público" />
-      {visible.map(({ company, location, categories }) => (
+      {visible.map(({ company, location, categories, distance }) => (
         <CompanyCard
           key={company.id}
           company={company}
           context={categories.join(' · ')}
-          cityLabel={location.address}
+          cityLabel={
+            distance === null
+              ? location.address
+              : location.address + ' · aprox. ' + formatDistance(distance)
+          }
           onPress={(id) =>
             router.navigate({
               pathname: publicDetailPath(segments, 'estabelecimentos/[id]'),

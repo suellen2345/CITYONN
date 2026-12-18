@@ -1,3 +1,4 @@
+import { validCoordinates } from '@/utils/geography';
 import type { CatalogProduct, Period, ProductIdentity, Publication } from '@/types';
 
 import type { CatalogRecords, CityCatalog } from './catalog-source';
@@ -289,12 +290,12 @@ export function projectCity(
     ),
     mapLocations: records.locations.filter(
       (location) =>
+        location.cityId === cityId &&
         location.public &&
         location.confirmed &&
         profileIds.has(location.businessId) &&
         location.address.trim() &&
-        Math.abs(location.latitude) <= 90 &&
-        Math.abs(location.longitude) <= 180,
+        validCoordinates(location),
     ),
     products: records.products.filter((product) =>
       products.some(

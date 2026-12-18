@@ -1,3 +1,5 @@
+import type { City } from '@/types';
+
 import { PASSOS } from './catalog-fixtures';
 import { createCommercialDemoRecords } from './commercial-demo';
 import { projectCity } from './catalog-queries';
@@ -12,7 +14,10 @@ export function getDemoCityCatalog(cityId: string, now = Date.now()) {
 
 const initialCatalog = getDemoCityCatalog(PASSOS.id);
 if (!initialCatalog) throw new Error('Cidade inicial indisponível.');
-export const launchCatalogData = { city: PASSOS, catalog: initialCatalog };
+export const launchCatalogData: { city: City; catalog: typeof initialCatalog } = {
+  city: PASSOS,
+  catalog: initialCatalog,
+};
 
 export const mockCatalog: CatalogSource = {
   async listCities() {

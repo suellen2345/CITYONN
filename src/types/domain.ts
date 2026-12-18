@@ -1,4 +1,17 @@
-export type City = { id: string; name: string; state: string; timezone: string; enabled: boolean };
+export type Coordinates = { latitude: number; longitude: number };
+export type CityGeography = {
+  center: Coordinates;
+  viewport: { latitudeDelta: number; longitudeDelta: number };
+  bounds?: { south: number; north: number; west: number; east: number };
+};
+export type City = {
+  geography?: CityGeography;
+  id: string;
+  name: string;
+  state: string;
+  timezone: string;
+  enabled: boolean;
+};
 export type CategoryModel = 'commerce' | 'food' | 'services' | 'events';
 export type Category = { id: string; name: string };
 export type CatalogCategory = Category & {
@@ -34,11 +47,11 @@ export type BusinessContact = {
   value: string;
   public: boolean;
 };
-export type BusinessLocation = {
+export type BusinessLocation = Coordinates & {
+  cityId: City['id'];
+  demo?: boolean;
   businessId: string;
   address: string;
-  latitude: number;
-  longitude: number;
   public: boolean;
   confirmed: boolean;
 };

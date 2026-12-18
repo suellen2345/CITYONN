@@ -29,3 +29,7 @@ Leia 00 e 01 antes de qualquer alteração. Consulte 02–09 conforme o módulo 
 A v3 substitui funcionalmente `cityonn-requisitos.md` e `arquitetura-mvp.md` v2. Preserve-os como histórico fora da documentação ativa. Os documentos v3 são complementares; conflitos devem ser resolvidos pelo registro de decisões, não por invenção do agente. As regras operacionais detalhadas são bases propostas onde não houve aprovação explícita. Escolhas que alterem escopo, segurança, custo ou comportamento aprovado exigem validação antes da implementação.
 
 Fontes: requisitos originais, arquitetura v2, conversa exportada do Claude e decisões posteriores desta conversa. O ZIP v1 contém capturas, não código; não foram auditados repositório, dependências, AGENTS.md existentes, API ou marca original. Não se presume que as telas estejam implementadas. React Native + Expo + TypeScript é a stack declarada originalmente, a verificar no repositório.
+
+## Fundação geográfica
+
+Consulte [Mapa e geolocalização](mapa-e-geolocalizacao.md) para as decisões da Fase 7.1 e a estratégia proposta para a Fase 7.2.

@@ -9,6 +9,11 @@ export const PASSOS = {
   name: 'Passos',
   state: 'MG',
   timezone: 'America/Sao_Paulo',
+  geography: {
+    center: { latitude: -20.72, longitude: -46.61 },
+    viewport: { latitudeDelta: 0.12, longitudeDelta: 0.14 },
+    bounds: { south: -20.78, north: -20.66, west: -46.68, east: -46.54 },
+  },
   enabled: true,
 };
 
@@ -105,6 +110,8 @@ export function createDemoRecords(epoch: number): CatalogRecords {
       {
         businessId: 'atacadao',
         address: 'Endereço fictício para demonstração',
+        cityId: PASSOS.id,
+        demo: true,
         latitude: -20.72,
         longitude: -46.61,
         public: true,

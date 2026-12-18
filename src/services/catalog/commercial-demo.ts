@@ -162,6 +162,8 @@ export function createCommercialDemoRecords(epoch: number): CatalogRecords {
       ].map(([businessId, address, latitude, longitude]) => ({
         businessId: String(businessId),
         address: String(address) + ' · endereço fictício',
+        cityId: PASSOS.id,
+        demo: true,
         latitude: Number(latitude),
         longitude: Number(longitude),
         confirmed: true,
