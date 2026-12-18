@@ -10,13 +10,14 @@ import { CATEGORY_MODELS } from './category-models';
 
 export function CategoryScreen({ slug }: { slug: string }) {
   const router = useRouter();
-  const segments = useSegments();
+  const segments: readonly string[] = useSegments();
+  const bottomSafeArea = !segments.includes('(explorar)');
   const { city, catalog } = useCatalogCity();
   const content = resolveCategoryContent(catalog, slug);
 
   if (!content)
     return (
-      <CatalogScreen title="Categorias" showBack editorial>
+      <CatalogScreen title="Categorias" showBack bottomSafeArea={bottomSafeArea} editorial>
         <CatalogEmpty message="Categoria indisponível nesta cidade." />
       </CatalogScreen>
     );
@@ -28,6 +29,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
       title={category.name}
       subtitle={city.name + ' – ' + city.state}
       showBack
+      bottomSafeArea={bottomSafeArea}
       editorial
     >
       <CategoryControls

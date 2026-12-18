@@ -15,6 +15,7 @@ type CatalogScreenProps = {
   accessory?: ReactNode;
   children: ReactNode;
   showBack?: boolean;
+  bottomSafeArea?: boolean;
   editorial?: boolean;
   fill?: boolean;
 };
@@ -25,6 +26,7 @@ export function CatalogScreen({
   accessory,
   children,
   showBack = false,
+  bottomSafeArea = showBack,
   editorial = false,
   fill = false,
 }: CatalogScreenProps) {
@@ -46,7 +48,7 @@ export function CatalogScreen({
     <SafeAreaView
       aria-hidden={!focused}
       importantForAccessibility={focused ? 'auto' : 'no-hide-descendants'}
-      edges={showBack ? ['top', 'left', 'right', 'bottom'] : ['top', 'left', 'right']}
+      edges={bottomSafeArea ? ['top', 'left', 'right', 'bottom'] : ['top', 'left', 'right']}
       style={styles.screen}
     >
       <ScrollView
