@@ -84,3 +84,33 @@ As capturas Web foram gravadas localmente em `.playwright-mcp/capturas-fase-7-3/
 Nos dois tamanhos, Ctrl+roda alterou o zoom, o arraste com mouse moveu a câmera e Minha posição voltou ao ponto simulado. A alternância entre os modos preservou a instância e os valores de câmera. Enter ativou o marcador focado. Com ampliação de fonte a 150% por CSS, a página permaneceu sem rolagem horizontal. Zoom por pinça e movimentação por toque seguem pendentes em dispositivo.
 
 Para a Fase 7.4, validar permissões, gestos por toque, áreas seguras, fonte ampliada, TalkBack e VoiceOver em dispositivos com builds configurados. Antes de ampliar o catálogo, medir a sobreposição em diferentes níveis de zoom. A Lista continua sendo o acesso a pontos coincidentes. Avaliar virtualização da Lista e agrupamento visual de marcadores quando a densidade justificar.
+
+## Fase 7.4 — Validação integrada e estabilização
+
+A referência inicial foi a branch `main` limpa em `2e3030f`, com a implementação comercial de `47e8f23`. A auditoria confirmou o uso do catálogo da cidade ativa e do mesmo serviço de geolocalização já usado pela Home. A projeção pública exclui perfis suspensos. O mapa também exige unidade pública e confirmada, cidade correspondente e coordenadas válidas. Os IDs são estáveis por unidade nas entradas com ID e distinguem filiais do mesmo anunciante. A Lista aplica busca e filtros ao conjunto da cidade, independentemente do enquadramento cartográfico.
+
+A Web carrega Google Maps e Advanced Markers. Os marcadores são atualizados por ID, com remoção do elemento e do listener ao sair da projeção. As assinaturas de câmera e autenticação e os círculos da posição têm limpeza no adaptador Web. O marcador selecionado mantém o vermelho, acrescenta contorno e símbolo e anuncia a seleção pelo título. O alvo Web mede 48 × 48 px e preserva o símbolo visível de 32 px. O cartão permanece abaixo da cartografia e os comandos de atualização, Minha posição e Centro da cidade mantêm suas funções distintas. O mapa Web exibe explicitamente o controle de zoom do Google para disponibilizar essa operação também por teclado. O estilo claro do Google mantém legíveis os rótulos e a atribuição junto à interface escura do CITYONN.
+
+### Evidência por plataforma
+
+| Plataforma | Resultado da Fase 7.4                                                                                                                                                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web        | Edge Chromium em 320 × 844, 390 × 844 e 768 × 844. API real HTTP 200, cinco pontos comerciais fictícios, cartografia de Passos e atribuição visível. Falha do script induzida em contexto separado, com abertura de perfil pela Lista. |
+| Android    | SDK e AVD Pixel_7 disponíveis. O ADB listou zero dispositivos ativos e o ambiente estava sem chave Android. A integração nativa fica pendente.                                                                                         |
+| iOS        | Host Windows, sem simulador iOS ou chave iOS disponível. A integração nativa fica pendente.                                                                                                                                            |
+
+A câmera real mudou com o arraste e com o controle de zoom nas três larguras. As duas recentralizações foram validadas com um ponto de teste diferente do centro de Passos. O centro, o zoom e a instância foram preservados ao alternar Mapa e Lista e ao trocar de aba. O script principal foi solicitado uma vez durante essas interações. Enter selecionou o marcador com foco visível. O cartão abriu o perfil e o retorno preservou a seleção. Fechar seleção removeu a marca visual e a busca sem correspondência retirou os pontos da superfície. A validação de pinça e toque continua no roteiro nativo.
+
+### Geolocalização e trajetos
+
+Contextos Web separados cobriram primeiro acesso, Agora não, posição simulada dentro e fora da região, atualização explícita, permissão negada ou bloqueada, posição indisponível e falha inesperada. A Home abriu antes da decisão. Atualizar a posição mudou as distâncias quando elegível. Sem posição elegível a Lista voltou à ordem alfabética e omitiu as distâncias. Passos permaneceu como cidade ativa. A posição fica em memória, com leitura pontual, sem armazenamento persistente ou registro de coordenadas do consumidor.
+
+O teste de abertura externa usa um mock de `openURL`. A URL exige unidade pública e confirmada, coordenadas válidas, perfil aprovado na projeção da cidade e indicação explícita de unidade real. A URL inclui o destino validado. O catálogo em execução é demonstrativo e omite Como chegar.
+
+### Produção e roteiro nativo
+
+A chave Demo Web é de prototipação, com cotas e Map ID de demonstração. Para produção, ainda é necessário provisionar credenciais restritas por plataforma, Map ID próprio para a Web, quotas e alertas autorizados, além de confirmar a aplicação das regras de elegibilidade no catálogo da API. Nenhum recurso pago foi provisionado nesta validação.
+
+1. Abra um build com credenciais nativas apropriadas em Android e iOS. Use um cenário de primeiro uso em cada plataforma e repita as decisões de permitir, negar, dispensar e bloquear com posição de teste dentro e fora da região.
+2. Confira tiles e marcadores, selecionando e fechando o cartão. Arraste e use pinça. Execute os comandos de recentralização, alterne entre Mapa e Lista e retorne de um perfil. Confira filtros, seleção, câmera e estado após segundo plano.
+3. Verifique áreas seguras, fonte do sistema ampliada, foco e leitura com TalkBack e VoiceOver, incluindo a Lista, o anúncio de seleção, controles, distância aproximada e mensagens de indisponibilidade. Registre build, dispositivo, sistema e evidências sem incluir chaves ou posições pessoais.

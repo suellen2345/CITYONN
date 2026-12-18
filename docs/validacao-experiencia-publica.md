@@ -60,3 +60,24 @@ O `npm run check` concluiu com TypeScript, ESLint, Prettier e Jest. Os 91 testes
 ## Critérios de conclusão e Fase 7
 
 Para fechar a fase, validar em Android e iOS as jornadas, a fonte do sistema em 150%, a navegação assistiva e as transições do aplicativo. Repetir a revisão Web de foco e ampliação nos pontos sem cobertura e verificar links antigos na estratégia real de hospedagem. Usar as novas capturas estabilizadas como referência para investigar qualquer recorrência da falha visual. A prontidão para iniciar a Fase 7 permanece condicionada ao aceite dessas lacunas e à autorização para avançar.
+
+## Fase 7.4 — Regressão pública
+
+A execução partiu dos commits `47e8f23` e `2e3030f`. O catálogo permaneceu demonstrativo. Os testes Web de Lista e geolocalização em contextos isolados foram complementados por uma execução da cartografia real do Google. A revisão conferiu as larguras 320, 390 e 768 px. A Lista passou na checagem de rolagem horizontal com texto ampliado a 150% por CSS. A escala nativa e os leitores de tela dependem da execução em dispositivo.
+
+| Jornada                  | Verificação no navegador                                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| A — Descoberta pelo mapa | Marcador real do Google para ponto demonstrativo, seleção por Enter, cartão, perfil e retorno com seleção preservada. |
+| B — Busca comercial      | Busca por Santa Clara, atualização dos pontos, abertura de perfil e retorno com termo preservado.                     |
+| C — Filtros              | Categoria e subcategoria atualizaram os pontos. A seleção e a limpeza foram verificadas em 320 e 390 px.              |
+| D — Alternância          | Lista filtrada abriu o perfil. O retorno manteve o filtro e a seleção e a câmera permaneceu ao voltar ao Mapa.        |
+| E — Proximidade          | Posição do navegador simulada, distância aproximada conferida e mudanças após Atualizar localização.                  |
+| F — Indisponibilidade    | Bloqueio da requisição do Google Maps, mensagem de fallback e abertura de perfil pela Lista.                          |
+
+O HTTP 500 histórico não apareceu em acesso direto e recarga de `/mapa` e `/estabelecimentos/atacadao`, com e sem `?cen=controle`. As oito requisições responderam HTTP 200. O histórico voltou à Lista com termo e seleção preservados. O Metro emitiu um aviso sobre renderizadores concorrentes no aquecimento com requisições simultâneas. A causa do HTTP 500 histórico continua indeterminada. A estrutura de rotas permaneceu intacta.
+
+Na referência inicial, o TypeScript encontrou bibliotecas ausentes no `node_modules` e tipos locais de rotas desatualizados. O Jest executou 101 testes com sucesso em 26 suítes, com duas suítes bloqueadas pelos módulos ausentes. O ambiente foi restaurado com o lockfile existente e os tipos foram regenerados pelo Expo. O Git do sistema usava `core.autocrlf=true`, com 334 arquivos em CRLF na árvore e blobs em LF. O Prettier sinalizou 186 arquivos. O ESLint registrou 13.376 erros no checkout inicial. Com a normalização aprovada, os finais de linha foram ajustados no recorte de código e documentação e a política foi registrada em `.gitattributes` em commit separado, sem alterar a configuração global ou o conteúdo dos arquivos normalizados.
+
+O check completo passou com TypeScript, ESLint, Prettier e Jest. São 127 testes em 28 suítes. A cobertura adicional verifica desseleção explícita, retirada de unidade com cartão aberto e ausência de seleção antiga quando a unidade volta. A cobertura de marcadores também verifica o alvo de 48 px, o reaproveitamento da instância, o símbolo de seleção e a remoção de listeners. O export estático Web sem credenciais gerou 2.748 arquivos HTML. As versões registradas no lockfile foram preservadas.
+
+O aceite público exige a cartografia carregada, cinco pontos do catálogo demonstrativo em Passos na entrada, alternativas de busca e Lista funcionais, retorno às pilhas de origem, preservação de câmera no Mapa, ação externa bloqueada para demonstração, geolocalização opcional e fallback funcional. Os resultados cartográficos e a pendência de validação nativa estão no [guia do mapa](mapa-e-geolocalizacao.md). As capturas e os resultados de navegação ficam no ZIP local `dist/capturas-fase-7-4.zip`.
