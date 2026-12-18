@@ -46,7 +46,12 @@ export function ProductCard({
       onPress={() => onOpen({ kind: entry.kind, id: entry.id })}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <CatalogPhoto source={productMedia(entry)} resizeMode="contain" style={styles.photo} />
+      <CatalogPhoto
+        source={productMedia(entry)}
+        fallbackIcon="basket"
+        resizeMode="contain"
+        style={styles.photo}
+      />
       <View style={styles.body}>
         <Text style={styles.title}>{name}</Text>
         <Text style={styles.copy}>{productAttributes(identity)}</Text>

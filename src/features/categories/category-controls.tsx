@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty } from '@/components/catalog-screen';
 import { SearchField } from '@/components/search-field';
-import { VisualSelector } from '@/components/visual-selector';
+import { VisualSelector, webSelectorScrollbar } from '@/components/visual-selector';
 import { tokens } from '@/theme';
 
 import type { CategoryContent } from './category-content';
@@ -190,6 +190,7 @@ export function CategoryControls({
         <View style={styles.field}>
           <SearchField
             value={shared.query}
+            onClear={() => setShared((current) => ({ ...current, query: '' }))}
             onChangeText={(query) => setShared((current) => ({ ...current, query }))}
             accessibilityLabel="Buscar nesta categoria"
             placeholder="Buscar na categoria"
@@ -199,44 +200,44 @@ export function CategoryControls({
           <CatalogAction
             label={expanded ? 'Fechar filtros' : 'Filtros'}
             tone="neutral"
+            accessibilityState={{ expanded }}
             onPress={() => setExpanded(!expanded)}
           />
         )}
       </View>
-      {!!shared.query && (
-        <CatalogAction
-          label="Limpar busca"
-          tone="text"
-          style={styles.inline}
-          onPress={() => setShared((current) => ({ ...current, query: '' }))}
+      {!isEvents && available.length > 1 && (
+        <VisualSelector
+          label="Conteúdo da categoria"
+          horizontal
+          variant="chips"
+          options={[labels.overview ?? 'Visão geral', ...available.map((id) => labels[id] ?? id)]}
+          selection={labels[segment] ?? segment}
+          onSelect={(label) =>
+            setSegment(available.find((id) => (labels[id] ?? id) === label) ?? 'overview')
+          }
         />
       )}
-      {!isEvents && available.length > 1 && (
-        <Strip>
-          {(['overview', ...available] as const).map((id) => (
-            <Toggle
-              key={id}
-              label={labels[id] ?? id}
-              selected={segment === id}
-              onPress={() => setSegment(id)}
-            />
-          ))}
-        </Strip>
-      )}
       {isEvents && (
-        <Strip>
-          {(Object.keys(PERIODS) as EventPeriod[]).map((id) => (
-            <Toggle
-              key={id}
-              label={PERIODS[id]}
-              selected={(filters.period ?? 'upcoming') === id}
-              onPress={() => patch({ period: id })}
-            />
-          ))}
-        </Strip>
+        <VisualSelector
+          label="Período da agenda"
+          horizontal
+          variant="chips"
+          options={[
+            PERIODS.upcoming,
+            ...Object.values(PERIODS).filter((label) => label !== PERIODS.upcoming),
+          ]}
+          selection={PERIODS[filters.period ?? 'upcoming']}
+          onSelect={(label) =>
+            patch({
+              period:
+                (Object.keys(PERIODS) as EventPeriod[]).find((id) => PERIODS[id] === label) ??
+                'upcoming',
+            })
+          }
+        />
       )}
       {active.length > 0 && (
-        <View style={styles.group}>
+        <View style={styles.activeFilters}>
           <Strip>
             {active.map(([label, remove], index) => (
               <CatalogAction
@@ -391,7 +392,7 @@ function Strip({ children }: { children: ReactNode }) {
   return (
     <ScrollView
       horizontal
-      showsHorizontalScrollIndicator={false}
+      style={webSelectorScrollbar}
       contentContainerStyle={styles.strip}
       keyboardShouldPersistTaps="handled"
     >
@@ -412,7 +413,7 @@ function Toggle({
   return (
     <CatalogAction
       label={label}
-      tone={selected ? 'brand' : 'neutral'}
+      tone={selected ? 'selected' : 'neutral'}
       accessibilityState={{ selected }}
       onPress={onPress}
     />
@@ -424,7 +425,8 @@ const styles = StyleSheet.create({
   rowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
   field: { flex: 1, minWidth: 0 },
   group: { gap: tokens.spacing.sm },
-  strip: { gap: tokens.spacing.sm },
+  strip: { gap: tokens.spacing.sm, paddingBottom: tokens.spacing.xs },
+  activeFilters: { flexDirection: 'row', gap: tokens.spacing.sm, alignItems: 'center' },
   panel: {
     gap: tokens.spacing.md,
     padding: tokens.spacing.md,

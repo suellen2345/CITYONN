@@ -10,20 +10,27 @@ import {
 
 import { tokens } from '@/theme';
 
-import { AppIcon } from './app-icon';
+import { AppIcon, type AppIconName } from './app-icon';
 
 type CatalogPhotoProps = {
   source?: ImageSourcePropType | null;
   style: StyleProp<ImageStyle>;
   accessibilityLabel?: string;
   resizeMode?: ImageResizeMode;
+  fallbackIcon?: AppIconName;
 };
 
 export function CatalogPhoto(props: CatalogPhotoProps) {
   return <Photo key={JSON.stringify(props.source)} {...props} />;
 }
 
-function Photo({ source, style, accessibilityLabel, resizeMode = 'cover' }: CatalogPhotoProps) {
+function Photo({
+  source,
+  style,
+  accessibilityLabel,
+  resizeMode = 'cover',
+  fallbackIcon = 'store',
+}: CatalogPhotoProps) {
   const [failed, setFailed] = useState(false);
 
   if (!source || failed) {
@@ -44,7 +51,7 @@ function Photo({ source, style, accessibilityLabel, resizeMode = 'cover' }: Cata
           },
         ]}
       >
-        <AppIcon name="store" color={tokens.colors.textSecondary} />
+        <AppIcon name={fallbackIcon} color={tokens.colors.textSecondary} />
       </View>
     );
   }

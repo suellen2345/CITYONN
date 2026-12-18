@@ -38,6 +38,7 @@ export function ServiceCard({
       onPress={onOpen}
     >
       <CatalogPhoto
+        fallbackIcon="briefcase"
         source={service.media ? OFFER_PHOTOS[service.media.id] : undefined}
         style={styles.photo}
       />

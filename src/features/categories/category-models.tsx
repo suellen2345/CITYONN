@@ -81,6 +81,7 @@ function profiles({ content, openProfile }: ModelProps, title: string): Group {
       <CompanyCard
         key={profile.id}
         company={profile}
+        logoId={profile.media?.id}
         onPress={openProfile}
         context={
           profile.kind === 'professional'

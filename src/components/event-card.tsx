@@ -1,12 +1,12 @@
 import { useSegments, useRouter } from 'expo-router';
-import { CatalogAction } from './catalog-action';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import type { CatalogEvent } from '@/services/catalog/catalog-source';
 import { publicDetailPath } from '@/features/navigation/public-tabs';
 import { tokens } from '@/theme';
 
+import { AppIcon } from './app-icon';
 import { CatalogPhoto } from './catalog-photo';
 
 export function EventCard({
@@ -24,11 +24,30 @@ export function EventCard({
 }) {
   const router = useRouter();
   const segments = useSegments();
+  const photo = event.media?.id === 'concert' ? SHOWCASE_PHOTOS.concert : undefined;
   return (
-    <View style={[styles.event, compact && styles.feature]}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={'Ver detalhes de ' + event.name}
+      accessibilityHint={[dateLabel ?? event.dateLabel, event.venue].filter(Boolean).join(' · ')}
+      onPress={
+        onOpen ??
+        (() =>
+          router.navigate({
+            pathname: publicDetailPath(segments, 'eventos/[id]'),
+            params: { id: event.id },
+          }))
+      }
+      style={({ pressed }) => [styles.event, compact && styles.feature, pressed && styles.pressed]}
+    >
       <CatalogPhoto
-        source={event.media?.id === 'concert' ? SHOWCASE_PHOTOS.concert : undefined}
-        style={[styles.eventImage, compact && styles.featureImage]}
+        fallbackIcon="calendar"
+        source={photo}
+        style={[
+          styles.eventImage,
+          compact && photo && styles.featureImage,
+          !photo && styles.placeholder,
+        ]}
       />
       <View style={styles.copy}>
         <Text style={styles.name}>{event.name}</Text>
@@ -36,21 +55,9 @@ export function EventCard({
         {!!event.venue && <Text style={styles.detail}>{event.venue}</Text>}
         {!!organizerName && <Text style={styles.detail}>{organizerName}</Text>}
         {!compact && <Text style={styles.detail}>{event.description}</Text>}
-        <CatalogAction
-          label="Ver detalhes"
-          accessibilityLabel={'Ver detalhes de ' + event.name}
-          tone="text"
-          onPress={
-            onOpen ??
-            (() =>
-              router.navigate({
-                pathname: publicDetailPath(segments, 'eventos/[id]'),
-                params: { id: event.id },
-              }))
-          }
-        />
       </View>
-    </View>
+      <AppIcon name="chevron-right" size={16} color={tokens.colors.textMuted} />
+    </Pressable>
   );
 }
 
@@ -67,8 +74,10 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.card,
     padding: tokens.spacing.cardPadding,
   },
+  pressed: { opacity: tokens.interaction.pressedOpacity },
   feature: { borderWidth: 0, backgroundColor: tokens.colors.card, padding: tokens.spacing.md },
-  featureImage: { width: '39%', height: tokens.sizes.bottomBar * 2 },
+  placeholder: { width: tokens.sizes.touchTarget, height: tokens.sizes.touchTarget },
+  featureImage: { width: '32%', height: tokens.sizes.bottomBar * 2 },
   date: { ...tokens.typography.secondary, color: tokens.colors.accentText },
   eventImage: {
     width: tokens.sizes.brandMarkLarge,

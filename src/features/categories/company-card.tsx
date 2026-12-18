@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppIcon } from '@/components/app-icon';
+import { CatalogPhoto } from '@/components/catalog-photo';
+import { CATEGORY_PHOTOS } from '@/constants/catalog-photos';
 import { PriceText } from '@/components/price-text';
 import type { CategoryCompany, CategoryService } from '@/services/catalog/catalog-source';
 import { tokens } from '@/theme';
@@ -9,24 +11,37 @@ type CompanyCardProps = {
   company: CategoryCompany;
   cityLabel?: string;
   context?: string;
+  logoId?: string;
   service?: CategoryService['service'];
   onPress?: (companyId: CategoryCompany['id']) => void;
 };
 
-export function CompanyCard({ company, cityLabel, context, service, onPress }: CompanyCardProps) {
+export function CompanyCard({
+  company,
+  cityLabel,
+  context,
+  logoId,
+  service,
+  onPress,
+}: CompanyCardProps) {
   const initials = company.name
     .split(' ')
     .slice(0, 2)
     .map((word) => word.charAt(0).toLocaleUpperCase('pt-BR'))
     .join('');
 
+  const logo = logoId ? CATEGORY_PHOTOS[logoId] : undefined;
   const content = (
     <>
-      <View aria-hidden style={styles.avatar}>
-        <Text aria-hidden style={styles.initials}>
-          {initials}
-        </Text>
-      </View>
+      {logo ? (
+        <CatalogPhoto source={logo} style={styles.avatar} resizeMode="contain" />
+      ) : (
+        <View aria-hidden style={styles.avatar}>
+          <Text aria-hidden style={styles.initials}>
+            {initials}
+          </Text>
+        </View>
+      )}
       <View style={styles.details}>
         <Text style={[styles.name, context && styles.discoveryName]}>{company.name}</Text>
         {context && <Text style={styles.context}>{context}</Text>}
@@ -35,7 +50,7 @@ export function CompanyCard({ company, cityLabel, context, service, onPress }: C
           <PriceText priceInCents={service.priceInCents} tone="offer" />
         )}
       </View>
-      {!!context && <AppIcon name="chevron-right" size={18} color={tokens.colors.textSecondary} />}
+      {!!onPress && <AppIcon name="chevron-right" size={18} color={tokens.colors.textSecondary} />}
     </>
   );
 
@@ -84,7 +99,7 @@ const styles = StyleSheet.create({
     height: tokens.sizes.touchTarget,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: tokens.radii.pill,
+    borderRadius: tokens.radii.button,
     backgroundColor: tokens.colors.elevated,
   },
   initials: { ...tokens.typography.emphasis, color: tokens.colors.brandAccent },

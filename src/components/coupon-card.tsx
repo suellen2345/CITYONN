@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@/theme';
 
 import { AppIcon } from './app-icon';
-import { SectionTitle } from './section-title';
 
 export function CouponCard({
   benefit,
@@ -26,8 +25,10 @@ export function CouponCard({
       accessibilityRole={onOpen ? 'link' : undefined}
       accessibilityLabel={onOpen ? 'Ver cupom: ' + benefit : undefined}
     >
-      <AppIcon name="ticket" color={tokens.colors.attention} />
-      <SectionTitle compact title={benefit} />
+      <View style={styles.heading}>
+        <AppIcon name="ticket" color={tokens.colors.attention} />
+        <Text style={styles.benefit}>{benefit}</Text>
+      </View>
       {!!advertiser && <Text style={styles.copy}>{advertiser}</Text>}
       {!!conditions && <Text style={styles.copy}>{conditions}</Text>}
       <Text style={styles.validity}>{validity}</Text>
@@ -44,6 +45,8 @@ const styles = StyleSheet.create({
     borderLeftWidth: 2,
     borderLeftColor: tokens.colors.attention,
   },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
+  benefit: { ...tokens.typography.section, flex: 1, color: tokens.colors.attention },
   copy: { ...tokens.typography.body, color: tokens.colors.textSecondary },
-  validity: { ...tokens.typography.secondary, color: tokens.colors.attention },
+  validity: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
 });

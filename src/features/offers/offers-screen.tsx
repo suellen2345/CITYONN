@@ -96,7 +96,7 @@ export function OffersScreen() {
       <CatalogAction
         label="Busca global"
         icon="search"
-        tone="neutral"
+        tone="search"
         onPress={() => router.navigate('/busca')}
       />
       <VisualSelector
@@ -108,25 +108,52 @@ export function OffersScreen() {
       />
       {rows.length > 0 && (
         <View style={styles.group}>
-          <CatalogAction
-            label={expanded ? 'Ocultar filtros' : 'Filtros e ordenação'}
-            tone="neutral"
-            onPress={() => setExpanded(!expanded)}
-          />
-          {active && (
-            <>
-              <Text style={styles.copy}>
-                {[
-                  filters.category !== ALL && filters.category,
-                  filters.subcategory !== ALL && filters.subcategory,
-                  filters.advertiser !== 'Todos' && filters.advertiser,
-                  filters.order !== DEFAULT.order && filters.order,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Text>
+          <View style={styles.filterRow}>
+            <CatalogAction
+              label={expanded ? 'Ocultar filtros' : 'Filtros e ordenação'}
+              tone="neutral"
+              accessibilityState={{ expanded }}
+              onPress={() => setExpanded(!expanded)}
+            />
+            {active && (
               <CatalogAction label="Limpar filtros" tone="text" onPress={() => update(DEFAULT)} />
-            </>
+            )}
+          </View>
+          {active && (
+            <View style={styles.filterRow}>
+              {filters.category !== ALL && (
+                <CatalogAction
+                  label={filters.category + ' ×'}
+                  accessibilityLabel={'Remover categoria: ' + filters.category}
+                  tone="neutral"
+                  onPress={() => update({ ...filters, category: ALL, subcategory: ALL })}
+                />
+              )}
+              {filters.subcategory !== ALL && (
+                <CatalogAction
+                  label={filters.subcategory + ' ×'}
+                  accessibilityLabel={'Remover subcategoria: ' + filters.subcategory}
+                  tone="neutral"
+                  onPress={() => update({ ...filters, subcategory: ALL })}
+                />
+              )}
+              {filters.advertiser !== 'Todos' && (
+                <CatalogAction
+                  label={filters.advertiser + ' ×'}
+                  accessibilityLabel={'Remover anunciante: ' + filters.advertiser}
+                  tone="neutral"
+                  onPress={() => update({ ...filters, advertiser: 'Todos' })}
+                />
+              )}
+              {filters.order !== DEFAULT.order && (
+                <CatalogAction
+                  label={filters.order + ' ×'}
+                  accessibilityLabel={'Remover ordenação: ' + filters.order}
+                  tone="neutral"
+                  onPress={() => update({ ...filters, order: DEFAULT.order })}
+                />
+              )}
+            </View>
           )}
           {expanded && (
             <>
@@ -239,5 +266,6 @@ function Filter({
 
 const styles = StyleSheet.create({
   group: { gap: tokens.spacing.sm },
+  filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
   copy: { ...tokens.typography.body, color: tokens.colors.textSecondary },
 });

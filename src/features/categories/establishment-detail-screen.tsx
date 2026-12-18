@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogPhoto } from '@/components/catalog-photo';
@@ -7,6 +7,7 @@ import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { CouponCard } from '@/components/coupon-card';
 import { EventCard } from '@/components/event-card';
 import { OfferCard } from '@/components/offer-card';
+import { VisualSelector } from '@/components/visual-selector';
 import { SectionTitle } from '@/components/section-title';
 import { CATEGORY_PHOTOS, OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
 import { ContactChannels } from '@/features/business/contact-channels';
@@ -52,6 +53,9 @@ function Profile({
   fromSearch: boolean;
 }) {
   const { city, catalog } = useCatalogCity();
+  const { width } = useWindowDimensions();
+  const coverHeight =
+    Math.max(0, Math.min(width, tokens.sizes.contentWidth) - tokens.spacing.screenPadding * 2) / 2;
   const navigate = useBusinessNavigation(city.id, fromSearch);
   const [selected, setSelected] = useState<Segment>('about');
   const {
@@ -97,14 +101,18 @@ function Profile({
     .toLocaleUpperCase('pt-BR');
   const logo = profile.media && MEDIA[profile.media.id];
   const cover = profile.cover && MEDIA[profile.cover.id];
+  const categoryNames = [...new Set(categories.map(({ name }) => name))];
+  const specialties = [...new Set(subcategories.map(({ name }) => name))].filter(
+    (name) => !categoryNames.includes(name),
+  );
   return (
-    <CatalogScreen
-      title={profile.name}
-      subtitle={city.name + ' – ' + city.state}
-      showBack
-      editorial
-    >
-      {cover && <CatalogPhoto source={cover} style={styles.cover} />}
+    <CatalogScreen title="Perfil comercial" showBack editorial>
+      {!!cover && (
+        <View style={styles.group}>
+          <CatalogPhoto source={cover} style={[styles.cover, { height: coverHeight }]} />
+          <Text style={styles.caption}>Foto ilustrativa</Text>
+        </View>
+      )}
       <View style={styles.hero}>
         {logo ? (
           <CatalogPhoto source={logo} resizeMode="contain" style={styles.logo} />
@@ -114,43 +122,53 @@ function Profile({
           </View>
         )}
         <View style={styles.identity}>
-          <Text style={styles.kind}>{KIND[profile.kind]}</Text>
-          <Text style={styles.copy}>
-            {[...categories, ...subcategories].map(({ name }) => name).join(' · ')}
+          <Text accessibilityRole="header" style={styles.name}>
+            {profile.name}
           </Text>
+          <Text style={styles.caption}>
+            {city.name} – {city.state} · {KIND[profile.kind]}
+          </Text>
+          {!!categoryNames.length && <Text style={styles.copy}>{categoryNames.join(' · ')}</Text>}
+          {!!specialties.length && <Text style={styles.caption}>{specialties.join(' · ')}</Text>}
         </View>
       </View>
       {segments.length > 1 && (
-        <View style={styles.strip}>
-          {segments.map((key) => (
-            <CatalogAction
-              key={key}
-              label={labels[key]}
-              tone={active === key ? 'brand' : 'neutral'}
-              accessibilityState={{ selected: active === key }}
-              onPress={() => setSelected(key)}
-            />
-          ))}
-        </View>
+        <VisualSelector
+          horizontal
+          label="Conteúdo do anunciante"
+          variant="chips"
+          options={['Sobre', ...segments.slice(1).map((key) => labels[key])]}
+          selection={labels[active]}
+          onSelect={(label) =>
+            setSelected(segments.find((key) => labels[key] === label) ?? 'about')
+          }
+        />
       )}
       {active === 'about' && (
         <View style={styles.group}>
-          <SectionTitle compact title="Sobre o anunciante" />
           {!!profile.description && <Text style={styles.copy}>{profile.description}</Text>}
-          {!!address && <Text style={styles.copy}>Endereço comercial: {address}</Text>}
-          {!!profile.serviceArea && (
-            <Text style={styles.copy}>Área de atendimento: {profile.serviceArea}</Text>
+          <ContactChannels contacts={contacts} />
+          {!!(address || profile.serviceArea || profile.attendance?.length || profile.hours) && (
+            <View style={styles.attendance}>
+              <SectionTitle compact title="Atendimento e localização" />
+              {!!address && <Text style={styles.copy}>Endereço comercial: {address}</Text>}
+              {!!profile.serviceArea && (
+                <Text style={styles.copy}>Área de atendimento: {profile.serviceArea}</Text>
+              )}
+              {!!profile.attendance?.length && (
+                <Text style={styles.copy}>
+                  Atendimento:{' '}
+                  {profile.attendance.map((mode) => ATTENDANCE_LABELS[mode]).join(' · ')}
+                </Text>
+              )}
+              {!!profile.hours && (
+                <Text style={styles.copy}>Horários informados: {profile.hours}</Text>
+              )}
+            </View>
           )}
-          {!!profile.attendance?.length && (
-            <Text style={styles.copy}>
-              Atendimento: {profile.attendance.map((mode) => ATTENDANCE_LABELS[mode]).join(' · ')}
-            </Text>
-          )}
-          {!!profile.hours && <Text style={styles.copy}>Horários informados: {profile.hours}</Text>}
           {segments.length === 1 && (
             <CatalogEmpty message="Este anunciante ainda não tem publicações disponíveis." />
           )}
-          <ContactChannels contacts={contacts} />
         </View>
       )}
       {active === 'products' &&
@@ -222,12 +240,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.spacing.md,
-    padding: tokens.spacing.md,
-    backgroundColor: tokens.colors.card,
-    borderRadius: tokens.radii.card,
+    paddingVertical: tokens.spacing.xs,
   },
   identity: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
-  cover: { width: '100%', height: tokens.sizes.offerTile * 2, borderRadius: tokens.radii.card },
+  cover: { width: '100%', borderRadius: tokens.radii.card },
   logo: {
     width: tokens.sizes.bottomBar,
     height: tokens.sizes.bottomBar,
@@ -237,9 +253,15 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.button,
   },
   initials: { ...tokens.typography.heading, color: tokens.colors.accentText },
-  kind: { ...tokens.typography.emphasis, color: tokens.colors.textPrimary },
+  name: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
+  caption: { ...tokens.typography.secondary, color: tokens.colors.textSecondary },
+  attendance: {
+    padding: tokens.spacing.md,
+    backgroundColor: tokens.colors.card,
+    borderRadius: tokens.radii.card,
+    gap: tokens.spacing.sm,
+  },
   copy: { ...tokens.typography.body, color: tokens.colors.textSecondary },
-  strip: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
   group: { gap: tokens.spacing.sm },
   inline: { alignSelf: 'flex-start', paddingHorizontal: 0 },
 });

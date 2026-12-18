@@ -18,7 +18,8 @@ export function CatalogAction({
   label: string;
   loading?: boolean;
   icon?: AppIconName;
-  tone?: 'brand' | 'yellow' | 'blue' | 'neutral' | 'secondary' | 'text';
+  tone?:
+    'brand' | 'yellow' | 'blue' | 'neutral' | 'secondary' | 'text' | 'search' | 'row' | 'selected';
 }) {
   const unavailable = disabled || loading;
 
@@ -56,6 +57,8 @@ export function CatalogAction({
       <Text
         style={[
           styles.label,
+          tone === 'search' && styles.searchLabel,
+          tone === 'row' && styles.rowLabel,
           (tone === 'brand' || tone === 'blue') && styles.primaryLabel,
           tone === 'yellow' && styles.darkLabel,
           (tone === 'secondary' || tone === 'text') && styles.accentLabel,
@@ -63,6 +66,7 @@ export function CatalogAction({
       >
         {label}
       </Text>
+      {tone === 'row' && <AppIcon name="chevron-right" size={18} color={tokens.colors.textMuted} />}
     </Pressable>
   );
 }
@@ -84,6 +88,20 @@ const styles = StyleSheet.create({
   blue: { backgroundColor: tokens.colors.primary },
   secondary: { borderWidth: 1, borderColor: tokens.colors.primary },
   text: { backgroundColor: 'transparent' },
+  search: {
+    justifyContent: 'flex-start',
+    backgroundColor: tokens.colors.elevated,
+    borderWidth: 1,
+    borderColor: tokens.colors.border,
+  },
+  searchLabel: { ...tokens.typography.body, color: tokens.colors.textSecondary },
+  selected: {
+    backgroundColor: tokens.colors.elevated,
+    borderWidth: 1,
+    borderColor: tokens.colors.accentText,
+  },
+  row: { justifyContent: 'flex-start', backgroundColor: tokens.colors.surface },
+  rowLabel: { ...tokens.typography.body, flex: 1, textAlign: 'left' },
   accentLabel: { color: tokens.colors.accentText },
   pressed: { opacity: tokens.interaction.pressedOpacity },
   disabled: { opacity: tokens.interaction.disabledOpacity },

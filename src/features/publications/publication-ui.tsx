@@ -21,7 +21,7 @@ export function PublicationMedia({
   icon: AppIconName;
 }) {
   return source ? (
-    <CatalogPhoto source={source} style={styles.hero} />
+    <CatalogPhoto source={source} fallbackIcon={icon} style={styles.hero} />
   ) : (
     <View aria-hidden style={styles.symbol}>
       <AppIcon name={icon} color={tokens.colors.accentText} />

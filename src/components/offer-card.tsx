@@ -50,6 +50,7 @@ export function OfferCard({
       <View
         style={[
           styles.media,
+          !!photo && !tile && !preview && styles.rowPhoto,
           tile && styles.tileMedia,
           preview && styles.previewMedia,
           editorial && styles.editorialMedia,
@@ -57,7 +58,7 @@ export function OfferCard({
         aria-hidden
       >
         {photo ? (
-          <CatalogPhoto source={photo} style={styles.photo} />
+          <CatalogPhoto source={photo} fallbackIcon="ticket" style={styles.photo} />
         ) : (
           <AppIcon name="ticket" color={tokens.colors.textSecondary} />
         )}
@@ -65,16 +66,18 @@ export function OfferCard({
       <View style={preview || tile ? styles.tileDetails : styles.details}>
         <Text style={tile ? styles.tileTitle : styles.title}>{title}</Text>
         {advertiserName && <Text style={styles.secondary}>{advertiserName}</Text>}
-        {previousPriceInCents !== undefined &&
-          previousPriceInCents > (priceInCents ?? Infinity) && (
-            <PriceText priceInCents={previousPriceInCents} tone="previous" />
+        <View style={styles.prices}>
+          {previousPriceInCents !== undefined &&
+            previousPriceInCents > (priceInCents ?? Infinity) && (
+              <PriceText priceInCents={previousPriceInCents} tone="previous" />
+            )}
+          {!!pricePrefix && <Text style={styles.secondary}>{pricePrefix}</Text>}
+          {priceInCents === undefined ? (
+            <Text style={styles.secondary}>Sob consulta</Text>
+          ) : (
+            <PriceText priceInCents={priceInCents} tone="offer" />
           )}
-        {!!pricePrefix && <Text style={styles.secondary}>{pricePrefix}</Text>}
-        {priceInCents === undefined ? (
-          <Text style={styles.secondary}>Sob consulta</Text>
-        ) : (
-          <PriceText priceInCents={priceInCents} tone="offer" />
-        )}
+        </View>
         {validityLabel && <Text style={styles.secondary}>{validityLabel}</Text>}
       </View>
       {discountPercent !== undefined && (
@@ -93,12 +96,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: tokens.colors.card,
     borderRadius: tokens.radii.card,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: tokens.spacing.md,
-    padding: tokens.spacing.cardPadding,
+    padding: tokens.spacing.md,
   },
   media: {
     alignItems: 'center',
@@ -109,6 +110,7 @@ const styles = StyleSheet.create({
     width: tokens.sizes.touchTarget,
     overflow: 'hidden',
   },
+  rowPhoto: { width: tokens.sizes.brandMarkLarge, height: tokens.sizes.brandMarkLarge },
   photo: { width: '100%', height: '100%' },
   tile: {
     flex: 1,
@@ -138,6 +140,13 @@ const styles = StyleSheet.create({
     color: tokens.colors.onPrimary,
   },
   tileMedia: { width: '100%', height: tokens.sizes.bottomBar },
+  prices: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    columnGap: tokens.spacing.sm,
+    rowGap: tokens.spacing.xs,
+  },
   tileDetails: { gap: tokens.spacing.xs },
   tileTitle: { ...tokens.typography.caption, color: tokens.colors.textPrimary },
   details: { flex: 1, gap: tokens.spacing.xs, minWidth: 0 },

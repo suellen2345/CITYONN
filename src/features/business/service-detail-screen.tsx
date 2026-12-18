@@ -46,6 +46,7 @@ export function ServiceDetailScreen({
     >
       <View style={styles.hero}>
         <CatalogPhoto
+          fallbackIcon="briefcase"
           source={service.media ? OFFER_PHOTOS[service.media.id] : undefined}
           style={styles.photo}
         />

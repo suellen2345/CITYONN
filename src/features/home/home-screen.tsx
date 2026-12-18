@@ -1,7 +1,6 @@
 import { useRouter, useSegments } from 'expo-router';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { AppIcon } from '@/components/app-icon';
 import { BrandLogo } from '@/components/brand-logo';
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
@@ -79,7 +78,7 @@ export function HomeScreen() {
             'Cidade atual: ' + city.name + ' – ' + city.state + '. Ver opções no mapa'
           }
           icon="map-pin"
-          tone="neutral"
+          tone="text"
           style={styles.city}
           onPress={() => router.navigate('/mapa')}
         />
@@ -88,8 +87,7 @@ export function HomeScreen() {
       <CatalogAction
         label="Busca global"
         icon="search"
-        tone="neutral"
-        style={styles.search}
+        tone="search"
         onPress={() => router.navigate('/busca')}
       />
 
@@ -103,27 +101,11 @@ export function HomeScreen() {
           </Text>
           <CatalogAction
             label="Explorar a cidade"
-            tone="brand"
+            tone="text"
             style={styles.heroAction}
             onPress={() => router.navigate('/explorar')}
           />
         </View>
-        {width / fontScale >= 300 && (
-          <View aria-hidden style={styles.heroIcons}>
-            <View style={[styles.heroTile, styles.heroTileAccent]}>
-              <AppIcon name="store" color={tokens.colors.onPrimary} />
-            </View>
-            <View style={styles.heroTile}>
-              <AppIcon name="briefcase" color={tokens.colors.textPrimary} />
-            </View>
-            <View style={styles.heroTile}>
-              <AppIcon name="ticket" color={tokens.colors.textPrimary} />
-            </View>
-            <View style={styles.heroTile}>
-              <AppIcon name="calendar" color={tokens.colors.textPrimary} />
-            </View>
-          </View>
-        )}
       </View>
 
       <View style={styles.section}>
@@ -199,6 +181,7 @@ export function HomeScreen() {
                 <CompanyCard
                   key={'profile:' + item.profile.id}
                   company={item.profile}
+                  logoId={item.profile.media?.id}
                   onPress={(id) =>
                     router.navigate({
                       pathname: publicDetailPath(segments, 'estabelecimentos/[id]'),
@@ -266,39 +249,25 @@ export function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  city: { flexShrink: 1 },
-  search: { justifyContent: 'flex-start', paddingHorizontal: 0, backgroundColor: 'transparent' },
+  city: { flexShrink: 1, paddingHorizontal: 0 },
   hero: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.spacing.md,
-    padding: tokens.spacing.lg,
+    padding: tokens.spacing.md,
+    borderLeftWidth: 2,
+    borderLeftColor: tokens.colors.primary,
     borderRadius: tokens.radii.card,
     backgroundColor: tokens.colors.card,
   },
-  heroCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.sm },
+  heroCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
   heroTitle: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
   description: { ...tokens.typography.secondary, color: tokens.colors.textSecondary },
-  heroIcons: {
-    width: tokens.sizes.brandMark * 3,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: tokens.spacing.sm,
-  },
-  heroTile: {
-    width: tokens.sizes.brandMark + tokens.spacing.sm,
-    height: tokens.sizes.brandMark + tokens.spacing.sm,
-    borderRadius: tokens.radii.button,
-    backgroundColor: tokens.colors.elevated,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroTileAccent: { backgroundColor: tokens.colors.primary },
   offerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
   offerCell: { flexGrow: 1, flexBasis: '47%', minWidth: 0 },
   fullCell: { flexBasis: '100%' },
 
-  heroAction: { alignSelf: 'flex-start', marginTop: tokens.spacing.xs },
+  heroAction: { alignSelf: 'flex-start', paddingHorizontal: 0 },
   section: { gap: tokens.spacing.sm },
   inline: { alignSelf: 'flex-start', paddingHorizontal: 0 },
   shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },

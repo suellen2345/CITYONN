@@ -52,7 +52,7 @@ export function MoreScreen() {
           <CatalogAction
             label="Escolher cidade"
             icon="map-pin"
-            tone="neutral"
+            tone="row"
             loading={busy}
             onPress={async () => {
               setBusy(true);
@@ -82,7 +82,7 @@ export function MoreScreen() {
         <CatalogAction
           label="Área do anunciante"
           icon="briefcase"
-          tone="neutral"
+          tone="row"
           onPress={() => router.push('/entrar')}
         />
       </View>
@@ -91,23 +91,23 @@ export function MoreScreen() {
         <CatalogAction
           label="Ajuda e suporte"
           icon="circle-help"
-          tone="neutral"
+          tone="row"
           onPress={() => router.push('/ajuda-e-suporte')}
         />
         <CatalogAction
           label="Sobre o CITYONN"
           icon="info"
-          tone="neutral"
+          tone="row"
           onPress={() => router.push('/sobre')}
         />
         <CatalogAction
           label="Política de privacidade"
-          tone="neutral"
+          tone="row"
           onPress={() => setDocument('Política de privacidade')}
         />
         <CatalogAction
           label="Termos de uso"
-          tone="neutral"
+          tone="row"
           onPress={() => setDocument('Termos de uso')}
         />
         {document && (

@@ -31,12 +31,15 @@ export function EventDetailScreen({
   const { event, business } = detail;
   const category = catalog.categories.find(({ id }) => id === event.categoryId);
   const subcategory = catalog.subcategories.find(({ id }) => id === event.subcategoryId);
+  const photo = event.media?.id === 'concert' ? SHOWCASE_PHOTOS.concert : undefined;
   return (
     <CatalogScreen title={event.name} subtitle={city.name + ' – ' + city.state} showBack editorial>
-      <PublicationMedia
-        icon="calendar"
-        source={event.media?.id === 'concert' ? SHOWCASE_PHOTOS.concert : undefined}
-      />
+      {!!photo && (
+        <View style={styles.media}>
+          <PublicationMedia icon="calendar" source={photo} />
+          <Text style={styles.caption}>Foto ilustrativa</Text>
+        </View>
+      )}
       <View style={styles.program}>
         <Text style={styles.classification}>
           {[category?.name, subcategory?.name].filter(Boolean).join(' · ')}
@@ -74,6 +77,8 @@ export function EventDetailScreen({
 }
 
 const styles = StyleSheet.create({
+  media: { gap: tokens.spacing.xs },
+  caption: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   program: {
     gap: tokens.spacing.md,
     padding: tokens.spacing.md,

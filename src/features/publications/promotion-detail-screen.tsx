@@ -38,21 +38,21 @@ export function PromotionDetailScreen({
     <CatalogScreen title={offer.title} subtitle={city.name + ' – ' + city.state} editorial showBack>
       <PublicationMedia source={photo} icon="ticket" />
       <View style={styles.summary}>
-        <Text style={styles.owner}>{business.profile.name}</Text>
         {priceMode === 'quote' ? (
           <Text style={styles.owner}>Sob consulta</Text>
         ) : (
           <>
             {priceMode === 'from' && <Text style={styles.owner}>A partir de</Text>}
             <View style={styles.prices}>
-              <PriceText priceInCents={offer.previousPriceInCents} tone="previous" />
               <PriceText priceInCents={offer.priceInCents} tone="offer" />
+              <PriceText priceInCents={offer.previousPriceInCents} tone="previous" />
               <Text style={styles.discount}>-{offer.discountPercent}%</Text>
             </View>
           </>
         )}
         <Text style={styles.owner}>Até {publicationDate(offer.validUntil, city.timezone)}</Text>
       </View>
+      <PublicationLine label="Anunciante" value={business.profile.name} />
       <PublicationLine
         label={related.kind === 'product' ? 'Produto anunciado' : 'Serviço anunciado'}
         value={relatedName}

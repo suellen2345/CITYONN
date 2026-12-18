@@ -27,9 +27,11 @@ export function ScreenHeader({
           accessibilityRole="button"
           accessibilityLabel="Voltar"
           onPress={onBack}
-          style={styles.back}
+          style={({ pressed }) => [styles.back, pressed && styles.pressed]}
         >
-          <Text style={styles.title}>‹</Text>
+          <Text aria-hidden style={styles.title}>
+            ‹
+          </Text>
         </Pressable>
       )}
       <View style={[styles.labels, centered && onBack && styles.labelsWithBack]}>
@@ -60,6 +62,7 @@ const styles = StyleSheet.create({
     minHeight: tokens.sizes.touchTarget,
     minWidth: tokens.sizes.touchTarget,
   },
+  pressed: { opacity: tokens.interaction.pressedOpacity },
   centered: { textAlign: 'center' },
   labelsWithBack: { paddingRight: tokens.sizes.touchTarget + tokens.spacing.sm },
   labels: { flex: 1, minWidth: 0 },

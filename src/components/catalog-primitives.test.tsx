@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { CatalogAction } from './catalog-action';
 import { CatalogPhoto } from './catalog-photo';
+import { OfferCard } from './offer-card';
+import { VisualSelector } from './visual-selector';
 
 it('mantém o rótulo e bloqueia a ação enquanto processa', async () => {
   const onPress = jest.fn();
@@ -39,4 +41,39 @@ it('exibe fallback sem fonte e recupera a imagem quando a fonte muda após erro'
     />,
   );
   expect(screen.getByRole('image', { name: label })).toBeTruthy();
+});
+
+it('anuncia o segmento selecionado e encaminha uma nova seleção', async () => {
+  const onSelect = jest.fn();
+  await render(
+    <VisualSelector
+      label="Publicações"
+      variant="tabs"
+      options={['Ofertas', 'Cupons']}
+      selection="Ofertas"
+      onSelect={onSelect}
+    />,
+  );
+  expect(screen.getByRole('tab', { name: 'Ofertas', selected: true })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('tab', { name: 'Cupons', selected: false }));
+  expect(onSelect).toHaveBeenCalledWith('Cupons');
+});
+
+it('abre a busca pelo acesso com aparência de campo', async () => {
+  const onPress = jest.fn();
+  await render(
+    <CatalogAction label="Busca global" icon="search" tone="search" onPress={onPress} />,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Busca global' }));
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+it('mantém o título completo e o destino de uma oferta sem mídia ou campos opcionais', async () => {
+  const onOpen = jest.fn();
+  const title = 'Diagnóstico especializado de equipamentos para pequenos negócios';
+  await render(<OfferCard title={title} onOpen={onOpen} />);
+  expect(screen.getByText(title)).toBeTruthy();
+  expect(screen.getByText('Sob consulta')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('link', { name: 'Ver promoção: ' + title }));
+  expect(onOpen).toHaveBeenCalledTimes(1);
 });

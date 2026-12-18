@@ -52,10 +52,16 @@ export function ProductDetailScreen({
       </CatalogScreen>
     );
   const item = entry.kind === 'catalogo' ? entry.product : entry.listing;
+  const photo = productMedia(entry);
   const identity = entry.kind === 'catalogo' ? entry.product : entry.listing.identity;
   return (
     <CatalogScreen title={item.name} subtitle={city.name + ' – ' + city.state} showBack editorial>
-      <CatalogPhoto source={productMedia(entry)} resizeMode="contain" style={styles.hero} />
+      <CatalogPhoto
+        source={photo}
+        fallbackIcon="basket"
+        resizeMode="contain"
+        style={photo ? styles.hero : styles.placeholder}
+      />
       <View style={styles.group}>
         <Text style={styles.copy}>{productAttributes(identity)}</Text>
         {!!item.description && <Text style={styles.copy}>{item.description}</Text>}
@@ -77,39 +83,41 @@ export function ProductDetailScreen({
             ) : (
               <CatalogEmpty message="Nenhum estabelecimento tem preço atualizado para este produto." />
             )}
-            {entry.quotes.map((quote) => {
-              const listing = entry.listings.find(({ id }) => id === quote.id);
-              if (!listing) return null;
-              const promo = listingPromotion(catalog, listing.id);
-              return (
-                <Pressable
-                  key={quote.id}
-                  accessibilityRole="link"
-                  style={styles.quote}
-                  onPress={() => openProfile(quote.establishmentId)}
-                >
-                  <PriceRow
-                    grouped
-                    establishmentName={quote.storeName}
-                    priceInCents={quote.priceInCents}
-                    isLowest={quote.isLowest}
-                    tied={quote.tied}
-                    confirmedLabel={
-                      'Confirmado em ' + stamp.format(new Date(listing.priceConfirmedAt))
-                    }
-                    previousPriceInCents={promo?.previousPriceInCents}
-                    promotionLabel={
-                      promo
-                        ? '-' +
-                          promo.discountPercent +
-                          '% · até ' +
-                          date.format(new Date(promo.validUntil))
-                        : undefined
-                    }
-                  />
-                </Pressable>
-              );
-            })}
+            <View style={styles.ranking}>
+              {entry.quotes.map((quote) => {
+                const listing = entry.listings.find(({ id }) => id === quote.id);
+                if (!listing) return null;
+                const promo = listingPromotion(catalog, listing.id);
+                return (
+                  <Pressable
+                    key={quote.id}
+                    accessibilityRole="link"
+                    style={({ pressed }) => [styles.quote, pressed && styles.pressed]}
+                    onPress={() => openProfile(quote.establishmentId)}
+                  >
+                    <PriceRow
+                      grouped
+                      establishmentName={quote.storeName}
+                      priceInCents={quote.priceInCents}
+                      isLowest={quote.isLowest}
+                      tied={quote.tied}
+                      confirmedLabel={
+                        'Confirmado em ' + stamp.format(new Date(listing.priceConfirmedAt))
+                      }
+                      previousPriceInCents={promo?.previousPriceInCents}
+                      promotionLabel={
+                        promo
+                          ? '-' +
+                            promo.discountPercent +
+                            '% · até ' +
+                            date.format(new Date(promo.validUntil))
+                          : undefined
+                      }
+                    />
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
           {entry.listings.some(({ stale }) => stale) && (
             <View style={styles.group}>
@@ -189,6 +197,11 @@ function ListingPrice({
 }
 
 const styles = StyleSheet.create({
+  placeholder: {
+    width: tokens.sizes.bottomBar,
+    height: tokens.sizes.bottomBar,
+    borderRadius: tokens.radii.button,
+  },
   hero: {
     width: '100%',
     height: tokens.sizes.offerTile * 2,
@@ -198,6 +211,13 @@ const styles = StyleSheet.create({
   group: { gap: tokens.spacing.sm },
   copy: { ...tokens.typography.secondary, color: tokens.colors.textSecondary },
   warning: { ...tokens.typography.emphasis, color: tokens.colors.attention },
+  ranking: {
+    overflow: 'hidden',
+    borderRadius: tokens.radii.card,
+    backgroundColor: tokens.colors.surface,
+    gap: 1,
+  },
+  pressed: { opacity: tokens.interaction.pressedOpacity },
   quote: {
     borderRadius: tokens.radii.card,
     overflow: 'hidden',

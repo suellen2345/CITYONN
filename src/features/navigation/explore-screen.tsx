@@ -36,8 +36,7 @@ export function ExploreScreen() {
       <CatalogAction
         label="Busca global"
         icon="search"
-        tone="neutral"
-        style={styles.search}
+        tone="search"
         onPress={() => router.navigate('/busca')}
       />
       <View style={styles.section}>
@@ -68,6 +67,7 @@ export function ExploreScreen() {
             <CompanyCard
               key={company.id}
               company={company}
+              logoId={catalog.establishments.find(({ id }) => id === company.id)?.media?.id}
               context={company.categoryName}
               onPress={(id) =>
                 router.navigate({
@@ -86,7 +86,6 @@ export function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
-  search: { justifyContent: 'flex-start', paddingHorizontal: 0, backgroundColor: 'transparent' },
   agenda: { justifyContent: 'flex-start', backgroundColor: tokens.colors.card },
   section: { gap: tokens.spacing.sm },
 });

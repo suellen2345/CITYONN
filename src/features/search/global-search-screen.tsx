@@ -68,6 +68,7 @@ function CitySearch({ catalog }: { catalog: CityCatalog }) {
         )),
   );
   const type = filters.type;
+  const typeLabels: [string, ...string[]] = ['Todos', ...SEARCH_TYPES.map((id) => LABELS[id])];
   const order =
     type === 'events' ? 'date' : type === 'offers' || type === 'coupons' ? 'validity' : undefined;
   const orderLabel = order === 'date' ? 'Mais próximos no calendário' : 'Validade mais próxima';
@@ -119,23 +120,20 @@ function CitySearch({ catalog }: { catalog: CityCatalog }) {
       />
       {(!!query || active) && (
         <View style={styles.group}>
-          <View style={styles.filters}>
-            {([undefined, ...SEARCH_TYPES] as const).map((id) => (
-              <CatalogAction
-                key={id ?? 'all'}
-                label={id ? LABELS[id] : 'Todos'}
-                accessibilityState={{ selected: id === type }}
-                tone={id === type ? 'brand' : 'neutral'}
-                style={styles.type}
-                onPress={() => chooseType(id)}
-              />
-            ))}
-          </View>
+          <VisualSelector
+            label="Tipos de resultado"
+            variant="chips"
+            horizontal
+            options={typeLabels}
+            selection={type ? LABELS[type] : 'Todos'}
+            onSelect={(label) => chooseType(SEARCH_TYPES.find((id) => LABELS[id] === label))}
+          />
           <View style={styles.filters}>
             {(categories.length > 0 || !!order) && (
               <CatalogAction
                 label={expanded ? 'Fechar filtros' : 'Filtros'}
                 tone="neutral"
+                accessibilityState={{ expanded }}
                 onPress={() => setExpanded(!expanded)}
               />
             )}
@@ -201,7 +199,7 @@ function CitySearch({ catalog }: { catalog: CityCatalog }) {
               {!!order && (
                 <CatalogAction
                   label={orderLabel}
-                  tone={filters.order ? 'brand' : 'neutral'}
+                  tone={filters.order ? 'selected' : 'neutral'}
                   accessibilityState={{ selected: !!filters.order }}
                   onPress={() => update({ order: filters.order ? undefined : order })}
                 />
@@ -296,7 +294,6 @@ function Choice({
 
 const styles = StyleSheet.create({
   group: { gap: tokens.spacing.sm },
-  type: { paddingHorizontal: tokens.spacing.sm },
   filters: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacing.sm },
   panel: {
     gap: tokens.spacing.md,
