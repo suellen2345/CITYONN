@@ -49,7 +49,7 @@ Após alterar variáveis de ambiente: `npx expo start --clear`.
 | -------------------------------- | ------------------------------------------------------------------- |
 | `start`, `android`, `ios`, `web` | Inicia o Expo / abre na plataforma                                  |
 | `typecheck`                      | `tsc --noEmit`                                                      |
-| `lint` / `lint:fix`              | ESLint via `expo lint` (inclui regras do Prettier)                  |
+| `lint` / `lint:fix`              | ESLint local em `src` (inclui regras do Prettier)                   |
 | `format` / `format:check`        | Prettier (escreve / apenas verifica)                                |
 | `test` / `test:watch`            | Jest                                                                |
 | `deps:check`                     | `expo install --check` (compatibilidade das dependências com o SDK) |

@@ -26,7 +26,7 @@ Skills disponíveis em `.agents/skills/`: `expo-router` (navegação), `expo-dat
 npm start              # servidor de desenvolvimento (Expo)
 npm run android        # ou npm run ios / npm run web
 npm run typecheck      # tsc --noEmit
-npm run lint           # expo lint (ESLint flat config + Prettier)
+npm run lint           # ESLint local em src (flat config + Prettier)
 npm run format         # prettier --write .
 npm run test           # jest (jest-expo)
 npm run check          # typecheck + lint + format:check + test
