@@ -171,8 +171,10 @@ it('preserva o filtro de Ofertas ao consultar Cupons e distingue a busca sem res
 it('abre somente perfis com localização pública na pilha do Mapa', async () => {
   mockSegments[1] = '(mapa)';
   await renderScreen(<LocationScreen />);
+  await fireEvent.press(screen.getByRole('tab', { name: 'Lista' }));
   expect(screen.queryByText('Conserto Rápido')).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Mercado Santa Clara' }));
+  await fireEvent.press(screen.getByRole('button', { name: /^Mercado Santa Clara ·/ }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Ver perfil' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
     pathname: '/(tabs)/(mapa)/estabelecimentos/[id]',
     params: { id: 'atacadao' },

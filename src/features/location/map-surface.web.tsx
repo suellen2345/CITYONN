@@ -3,7 +3,8 @@ import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState } from
 import { webMaps } from '@/config/env';
 import { tokens } from '@/theme';
 
-import { createMapsLoader, type GoogleMaps } from './google-maps-loader';
+import { createMapsLoader, type GoogleMaps, type MarkerLibrary } from './google-maps-loader';
+import { createWebMarkers } from './web-markers';
 import {
   MAP_LOAD_TIMEOUT_MS,
   type MapConfiguration,
@@ -56,12 +57,20 @@ function WebMap({
   controls,
   onStatus,
   onRegionChange,
+  markers,
+  selectedMarkerId,
+  onMarkerSelect,
+  onMarkersUnavailable,
 }: MapSurfaceProps & { api: GoogleMaps }) {
   const host = useRef<HTMLDivElement>(null);
   const [initial] = useState(initialRegion);
   const mapRef = useRef<InstanceType<GoogleMaps['Map']>>(null);
   const reportStatus = useEffectEvent(onStatus);
   const reportRegion = useEffectEvent((region: MapRegion) => onRegionChange?.(region));
+  const select = useEffectEvent((id: string) => onMarkerSelect?.(id));
+  const markersUnavailable = useEffectEvent(() => onMarkersUnavailable?.());
+  const [library, setLibrary] = useState<MarkerLibrary>();
+  const markerManager = useRef<ReturnType<typeof createWebMarkers>>(null);
 
   useImperativeHandle(
     controls,
@@ -101,6 +110,9 @@ function WebMap({
           bounds.east >= bounds.west ? bounds.east - bounds.west : 360 + bounds.east - bounds.west,
       });
     });
+    const capabilities = map.addListener('mapcapabilities_changed', () => {
+      if (map.getMapCapabilities?.().isAdvancedMarkersAvailable === false) markersUnavailable();
+    });
     map.fitBounds(mapBounds(initial), 0);
     mapRef.current = map;
     return () => {
@@ -109,9 +121,49 @@ function WebMap({
       clearTimeout(timeout);
       tiles.remove();
       idle.remove();
+      capabilities.remove();
       element.replaceChildren();
     };
   }, [api, initial]);
+
+  const needsMarkers = markers !== undefined;
+  useEffect(() => {
+    if (!needsMarkers) return;
+    const pending = webMaps.mapId && api.importLibrary?.('marker');
+    if (!pending) {
+      markersUnavailable();
+      return;
+    }
+    let active = true;
+    void pending.then(
+      (loaded) => {
+        if (!active) return;
+        if (loaded.AdvancedMarkerElement) setLibrary(loaded);
+        else markersUnavailable();
+      },
+      () => {
+        if (active) markersUnavailable();
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [api, needsMarkers]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !library) return;
+    const manager = createWebMarkers(map, library, (id) => select(id), document);
+    markerManager.current = manager;
+    return () => {
+      markerManager.current = null;
+      manager.dispose();
+    };
+  }, [api, initial, library]);
+
+  useEffect(() => {
+    markerManager.current?.update(markers ?? [], selectedMarkerId);
+  }, [api, initial, library, markers, selectedMarkerId]);
 
   useEffect(() => {
     const map = mapRef.current;

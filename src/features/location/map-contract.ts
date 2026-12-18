@@ -16,7 +16,18 @@ export type MapStatus = 'loading' | 'ready' | 'unavailable';
 
 export type MapControls = { moveTo: (region: MapRegion) => void };
 
+export type CommercialMarker = {
+  id: string;
+  businessId: string;
+  coordinates: Coordinates;
+  label: string;
+};
+
 export type MapSurfaceProps = {
+  markers?: readonly CommercialMarker[];
+  selectedMarkerId?: string;
+  onMarkerSelect?: (id: string) => void;
+  onMarkersUnavailable?: () => void;
   focused: boolean;
   initialRegion: MapRegion;
   position?: Position;

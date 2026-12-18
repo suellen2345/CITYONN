@@ -48,6 +48,7 @@ export type BusinessContact = {
   public: boolean;
 };
 export type BusinessLocation = Coordinates & {
+  id?: string;
   cityId: City['id'];
   demo?: boolean;
   businessId: string;

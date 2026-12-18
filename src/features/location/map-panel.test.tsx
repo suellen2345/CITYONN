@@ -74,6 +74,10 @@ it('aguarda foco e captura inicial, preserva a região e aceita comandos explíc
   expect(await screen.findByText('Centro: -20.71')).toBeOnTheScreen();
   await screen.rerender(show({ focused: false, position }));
   expect(screen.getByText('Centro: -20.71')).toBeOnTheScreen();
+  await screen.rerender(show({ hidden: true, position }));
+  expect(screen.queryByText(/^Centro:/)).not.toBeOnTheScreen();
+  await screen.rerender(show({ position }));
+  expect(screen.getByText('Centro: -20.71')).toBeOnTheScreen();
   expect(mockMoveTo).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByRole('button', { name: 'Voltar ao centro da cidade' }));
   expect(mockMoveTo).toHaveBeenLastCalledWith(cityRegion);

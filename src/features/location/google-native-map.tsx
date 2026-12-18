@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useRef } from 'react';
 import { StyleSheet } from 'react-native';
-import MapView, { Circle, PROVIDER_GOOGLE } from 'react-native-maps';
+import MapView, { Circle, Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
 import { tokens } from '@/theme';
 
@@ -16,6 +16,9 @@ export default function GoogleNativeMap({
   controls,
   onStatus,
   onRegionChange,
+  markers,
+  selectedMarkerId,
+  onMarkerSelect,
 }: MapSurfaceProps) {
   const map = useRef<MapView>(null);
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -48,6 +51,22 @@ export default function GoogleNativeMap({
         onRegionChange?.({ center: { latitude, longitude }, latitudeDelta, longitudeDelta })
       }
     >
+      {markers?.map((marker) => {
+        const selected = marker.id === selectedMarkerId;
+        const label = selected ? marker.label + ' · Selecionado' : marker.label;
+        return (
+          <Marker
+            key={marker.id}
+            identifier={marker.id}
+            coordinate={marker.coordinates}
+            title={label}
+            accessibilityLabel={label}
+            pinColor={selected ? tokens.colors.textPrimary : tokens.colors.primary}
+            zIndex={selected ? 1 : 0}
+            onPress={() => onMarkerSelect?.(marker.id)}
+          />
+        );
+      })}
       {position && (
         <>
           {position.accuracy !== undefined &&

@@ -108,6 +108,7 @@ export function createDemoRecords(epoch: number): CatalogRecords {
       })),
     locations: [
       {
+        id: 'atacadao-passos',
         businessId: 'atacadao',
         address: 'Endereço fictício para demonstração',
         cityId: PASSOS.id,

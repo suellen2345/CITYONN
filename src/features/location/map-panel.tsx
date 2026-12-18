@@ -1,12 +1,13 @@
 import { Component, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty } from '@/components/catalog-screen';
 import { tokens } from '@/theme';
 
 import type { Position } from './geolocation';
-import type { MapControls, MapRegion, MapStatus } from './map-contract';
+import type { MapControls, MapRegion, MapStatus, MapSurfaceProps } from './map-contract';
+import { markerInRegion } from './commercial-locations';
 import { mapConfiguration, MapSurface } from './map-surface';
 
 type MapPanelProps = {
@@ -15,7 +16,8 @@ type MapPanelProps = {
   cityRegion: MapRegion;
   initialRegion: MapRegion;
   position?: Position;
-};
+  hidden?: boolean;
+} & Pick<MapSurfaceProps, 'markers' | 'selectedMarkerId' | 'onMarkerSelect'>;
 
 class MapErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -30,30 +32,54 @@ class MapErrorBoundary extends Component<{ children: ReactNode }, { failed: bool
 }
 
 function MapUnavailable() {
-  return <CatalogEmpty message="Mapa indisponível. Explore os estabelecimentos na lista abaixo." />;
-}
-
-export function MapPanel(props: MapPanelProps) {
-  if (mapConfiguration === 'missing') {
-    return (
-      <CatalogEmpty message="Mapa sem configuração. Explore os estabelecimentos na lista abaixo." />
-    );
-  }
-  if (mapConfiguration !== 'configured') return <MapUnavailable />;
-
   return (
-    <MapErrorBoundary>
-      <ConfiguredMap {...props} />
-    </MapErrorBoundary>
+    <CatalogEmpty message="Mapa indisponível. Selecione Lista para ver os estabelecimentos." />
   );
 }
 
-function ConfiguredMap({ focused, locating, cityRegion, initialRegion, position }: MapPanelProps) {
+export function MapPanel(props: MapPanelProps) {
+  const [height, setHeight] = useState<number>();
+  return (
+    <View
+      aria-hidden={props.hidden}
+      importantForAccessibility={props.hidden ? 'no-hide-descendants' : 'auto'}
+      pointerEvents={props.hidden ? 'none' : 'auto'}
+      onLayout={
+        props.hidden ? undefined : ({ nativeEvent }) => setHeight(nativeEvent.layout.height)
+      }
+      style={props.hidden ? [styles.panel, styles.hidden, webHidden, { height }] : styles.panel}
+    >
+      {mapConfiguration === 'missing' ? (
+        <CatalogEmpty message="Mapa sem configuração. Selecione Lista para ver os estabelecimentos." />
+      ) : mapConfiguration !== 'configured' ? (
+        <MapUnavailable />
+      ) : (
+        <MapErrorBoundary>
+          <ConfiguredMap {...props} />
+        </MapErrorBoundary>
+      )}
+    </View>
+  );
+}
+
+function ConfiguredMap({
+  focused,
+  locating,
+  cityRegion,
+  initialRegion,
+  position,
+  hidden,
+  markers,
+  selectedMarkerId,
+  onMarkerSelect,
+}: MapPanelProps) {
   const [initial, setInitial] = useState<MapRegion>();
   const [status, setStatus] = useState<MapStatus>('loading');
   const controls = useRef<MapControls>(null);
+  const [region, setRegion] = useState<MapRegion>();
+  const [markersUnavailable, setMarkersUnavailable] = useState(false);
 
-  if (!initial && focused && !locating) setInitial(initialRegion);
+  if (!initial && focused && !hidden && !locating) setInitial(initialRegion);
 
   if (status === 'unavailable') return <MapUnavailable />;
 
@@ -68,15 +94,22 @@ function ConfiguredMap({ focused, locating, cityRegion, initialRegion, position 
             position={position}
             controls={controls}
             onStatus={setStatus}
+            onRegionChange={setRegion}
+            markers={markers}
+            selectedMarkerId={selectedMarkerId}
+            onMarkerSelect={onMarkerSelect}
+            onMarkersUnavailable={() => setMarkersUnavailable(true)}
           />
         </View>
       )}
       {status === 'ready' && (
-        <>
+        <View style={styles.actions}>
           {position && (
             <CatalogAction
               tone="secondary"
-              label="Centralizar na minha localização"
+              label="Minha posição"
+              accessibilityLabel="Centralizar na minha localização"
+              style={styles.action}
               onPress={() =>
                 controls.current?.moveTo({ ...cityRegion, center: position.coordinates })
               }
@@ -84,20 +117,39 @@ function ConfiguredMap({ focused, locating, cityRegion, initialRegion, position 
           )}
           <CatalogAction
             tone="secondary"
-            label="Voltar ao centro da cidade"
+            label="Centro da cidade"
+            accessibilityLabel="Voltar ao centro da cidade"
+            style={styles.action}
             onPress={() => controls.current?.moveTo(cityRegion)}
           />
-        </>
+        </View>
       )}
+      {status === 'ready' && markersUnavailable && !!markers?.length && (
+        <CatalogEmpty message="Marcadores indisponíveis. Consulte os estabelecimentos na Lista." />
+      )}
+      {status === 'ready' &&
+        !markersUnavailable &&
+        region &&
+        !!markers?.length &&
+        !markers.some((marker) => markerInRegion(marker, region)) && (
+          <CatalogEmpty message="Nenhum marcador nesta região. A Lista mostra os resultados da cidade." />
+        )}
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  panel: { flexGrow: 1, gap: tokens.spacing.xs },
+  hidden: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0, zIndex: -1 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.xs },
+  action: { flexGrow: 1, flexBasis: '42%' },
   surface: {
-    height: tokens.sizes.mapHeight,
+    flexGrow: 1,
+    minHeight: 300,
     backgroundColor: tokens.colors.surface,
     borderRadius: tokens.radii.field,
     overflow: 'hidden',
   },
 });
+
+const webHidden = Platform.select({ web: { visibility: 'hidden' } as const });

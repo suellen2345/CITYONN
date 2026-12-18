@@ -16,6 +16,7 @@ type CatalogScreenProps = {
   children: ReactNode;
   showBack?: boolean;
   editorial?: boolean;
+  fill?: boolean;
 };
 
 export function CatalogScreen({
@@ -25,6 +26,7 @@ export function CatalogScreen({
   children,
   showBack = false,
   editorial = false,
+  fill = false,
 }: CatalogScreenProps) {
   const router = useRouter();
   const segments: readonly string[] = useSegments();
@@ -49,7 +51,11 @@ export function CatalogScreen({
     >
       <ScrollView
         ref={scroll}
-        contentContainerStyle={[styles.content, editorial && styles.editorialContent]}
+        contentContainerStyle={[
+          styles.content,
+          editorial && styles.editorialContent,
+          fill && styles.fill,
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={!editorial}
       >
@@ -87,6 +93,7 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.md,
   },
   editorialContent: { paddingHorizontal: tokens.spacing.screenPadding, gap: tokens.spacing.lg },
+  fill: { flexGrow: 1, gap: tokens.spacing.sm, paddingBottom: tokens.spacing.sm },
   header: { paddingHorizontal: 0, paddingBottom: 0 },
   emptyState: {
     flexDirection: 'row',

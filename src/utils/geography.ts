@@ -51,7 +51,7 @@ export function cityViewport(city: City, position?: Coordinates) {
 
 export function orderByProximity<
   T extends { company: { id: string; name: string }; location: Coordinates },
->(entries: readonly T[], origin?: Coordinates) {
+>(entries: readonly T[], origin?: Coordinates, tieBreaker?: (a: T, b: T) => number) {
   return entries
     .map((entry) => ({
       ...entry,
@@ -61,7 +61,8 @@ export function orderByProximity<
       (a, b) =>
         (a.distance ?? Infinity) - (b.distance ?? Infinity) ||
         a.company.name.localeCompare(b.company.name, 'pt-BR') ||
-        (a.company.id < b.company.id ? -1 : Number(a.company.id > b.company.id)),
+        (a.company.id < b.company.id ? -1 : Number(a.company.id > b.company.id)) ||
+        (tieBreaker?.(a, b) ?? 0),
     );
 }
 

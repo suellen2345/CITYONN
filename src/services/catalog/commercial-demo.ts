@@ -160,6 +160,7 @@ export function createCommercialDemoRecords(epoch: number): CatalogRecords {
         ['mercado-ipe', 'Galeria do Protótipo, box 4', -20.719, -46.613],
         ['events-cenario', 'Pavilhão de Giz, portão C', -20.724, -46.609],
       ].map(([businessId, address, latitude, longitude]) => ({
+        id: businessId + '-passos',
         businessId: String(businessId),
         address: String(address) + ' · endereço fictício',
         cityId: PASSOS.id,

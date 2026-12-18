@@ -14,6 +14,7 @@ type CompanyCardProps = {
   logoId?: string;
   service?: CategoryService['service'];
   onPress?: (companyId: CategoryCompany['id']) => void;
+  accessibilityLabel?: string;
 };
 
 export function CompanyCard({
@@ -23,6 +24,7 @@ export function CompanyCard({
   logoId,
   service,
   onPress,
+  accessibilityLabel,
 }: CompanyCardProps) {
   const initials = company.name
     .split(' ')
@@ -54,12 +56,13 @@ export function CompanyCard({
     </>
   );
 
-  if (!onPress) return <View style={styles.card}>{content}</View>;
+  if (!onPress)
+    return <View style={[styles.card, cityLabel && context && styles.addressCard]}>{content}</View>;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={company.name}
+      accessibilityLabel={accessibilityLabel ?? company.name}
       onPress={() => onPress(company.id)}
       style={({ pressed }) => [
         styles.card,
@@ -103,7 +106,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.elevated,
   },
   initials: { ...tokens.typography.emphasis, color: tokens.colors.brandAccent },
-  details: { flexGrow: 1, flexShrink: 1 },
+  details: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
   name: { ...tokens.typography.body, color: tokens.colors.textPrimary },
   city: { ...tokens.typography.body, color: tokens.colors.textSecondary },
 });

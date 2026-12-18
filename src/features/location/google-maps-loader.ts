@@ -1,14 +1,29 @@
 type LatLng = { lat: number; lng: number };
 type Bounds = { north: number; south: number; east: number; west: number };
 type Listener = { remove: () => void };
-type GoogleMap = {
+export type GoogleMap = {
   fitBounds: (bounds: Bounds, padding: number) => void;
   getCenter: () => { toJSON: () => LatLng } | undefined;
   getBounds: () => { toJSON: () => Bounds } | undefined;
   addListener: (event: string, listener: () => void) => Listener;
+  getMapCapabilities?: () => { isAdvancedMarkersAvailable?: boolean };
+};
+export type AdvancedMarker = HTMLElement & {
+  map: GoogleMap | null;
+  position: LatLng;
+  zIndex: number;
+};
+export type MarkerLibrary = {
+  AdvancedMarkerElement: new (options: {
+    map: GoogleMap;
+    position: LatLng;
+    title: string;
+    gmpClickable: boolean;
+  }) => AdvancedMarker;
 };
 type Circle = { setMap: (map: GoogleMap | null) => void };
 export type GoogleMaps = {
+  importLibrary?: (name: 'marker') => Promise<MarkerLibrary>;
   Map: new (
     element: HTMLElement,
     options: {
