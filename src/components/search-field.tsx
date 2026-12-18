@@ -26,7 +26,7 @@ export function SearchField({
     <View style={[styles.field, focused && styles.focused]}>
       <AppIcon name="search" size={20} color={tokens.colors.textSecondary} />
       <TextInput
-        accessibilityRole="searchbox"
+        role="searchbox"
         placeholderTextColor={tokens.colors.textSecondary}
         {...props}
         ref={input}

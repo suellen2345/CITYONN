@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { CatalogAction } from './catalog-action';
 import { CatalogPhoto } from './catalog-photo';
 import { OfferCard } from './offer-card';
+import { SearchField } from './search-field';
 import { VisualSelector } from './visual-selector';
 
 it('mantém o rótulo e bloqueia a ação enquanto processa', async () => {
@@ -66,6 +67,14 @@ it('abre a busca pelo acesso com aparência de campo', async () => {
   );
   await fireEvent.press(screen.getByRole('button', { name: 'Busca global' }));
   expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+it('expõe a semântica de busca sem enviar o papel legado incompatível com Android', async () => {
+  await render(<SearchField accessibilityLabel="Buscar no mapa" />);
+
+  const input = screen.getByLabelText('Buscar no mapa');
+  expect(input).toHaveProp('role', 'searchbox');
+  expect(input).not.toHaveProp('accessibilityRole', 'searchbox');
 });
 
 it('mantém o título completo e o destino de uma oferta sem mídia ou campos opcionais', async () => {
