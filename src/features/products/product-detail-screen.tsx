@@ -1,4 +1,5 @@
 import { useRouter, useSegments } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CatalogAction } from '@/components/catalog-action';
@@ -14,6 +15,9 @@ import {
   resolveProduct,
   type ProductDestination,
 } from '@/services/catalog/product-discovery';
+import { usePublicCatalogQuery } from '@/features/location/use-public-catalog-query';
+import { CatalogQueryState } from '@/components/catalog-query-state';
+import { addCards, projectIdentity } from '@/services/catalog/remote-projections';
 import { tokens } from '@/theme';
 
 import { productAttributes, productMedia } from './product-card';
@@ -27,8 +31,52 @@ export function ProductDetailScreen({
 }) {
   const router = useRouter();
   const segments = useSegments();
-  const { catalog, city } = useCatalogCity();
-  const entry = resolveProduct(catalog, destination);
+  const { catalog: base, city } = useCatalogCity();
+  const [comparisonCursor, setComparisonCursor] = useState<string>();
+  const [listingCursor, setListingCursor] = useState<string>();
+  const listing = usePublicCatalogQuery(
+    'get_product_listing_v1',
+    {
+      p_city_id: city.id,
+      p_listing_id: destination.id,
+    },
+    destination.kind === 'anuncio',
+  );
+  const params = { p_city_id: city.id, p_catalog_product_id: destination.id };
+  const product = usePublicCatalogQuery(
+    'get_catalog_product_v1',
+    { ...params, p_cursor: listingCursor },
+    destination.kind === 'catalogo',
+  );
+  const comparison = usePublicCatalogQuery(
+    'get_price_comparison_v1',
+    { ...params, p_cursor: comparisonCursor },
+    destination.kind === 'catalogo',
+  );
+  const catalog = listing.data
+    ? addCards(base, [listing.data])
+    : product.data
+      ? addCards(base, product.data.items)
+      : base;
+  const priceComparison = comparison.data;
+  const entry =
+    product.data && priceComparison
+      ? {
+          kind: 'catalogo' as const,
+          id: destination.id,
+          product: projectIdentity(product.data.product),
+          listings: catalog.listings,
+          quotes: priceComparison.items.map((item) => ({
+            id: item.listing_id,
+            establishmentId: item.advertiser.id,
+            storeName: item.advertiser.name,
+            priceInCents: item.effective_price_cents,
+            isLowest: item.is_lowest,
+            tied:
+              item.is_lowest && priceComparison.items.filter((other) => other.is_lowest).length > 1,
+          })),
+        }
+      : resolveProduct(catalog, destination);
   const stamp = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: city.timezone });
   const date = new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
@@ -45,6 +93,24 @@ export function ProductDetailScreen({
           pathname: publicDetailPath(segments, 'estabelecimentos/[id]'),
           params: { id },
         });
+  if ((listing.isFetching && !listing.data) || listing.isError)
+    return (
+      <CatalogScreen title="Produto" showBack editorial>
+        <CatalogQueryState query={listing} />
+      </CatalogScreen>
+    );
+  if ((product.isFetching && !product.data) || product.isError)
+    return (
+      <CatalogScreen title="Produto" showBack editorial>
+        <CatalogQueryState query={product} />
+      </CatalogScreen>
+    );
+  if ((comparison.isFetching && !comparison.data) || comparison.isError)
+    return (
+      <CatalogScreen title="Comparação de preços" showBack editorial>
+        <CatalogQueryState query={comparison} />
+      </CatalogScreen>
+    );
   if (!entry)
     return (
       <CatalogScreen title="Produto indisponível" showBack editorial>
@@ -71,12 +137,16 @@ export function ProductDetailScreen({
           <View style={styles.group}>
             <SectionTitle
               compact
-              title={entry.quotes.length > 1 ? 'Comparação de preços' : 'Preço informado'}
+              title={
+                (priceComparison?.comparison_valid ?? entry.quotes.length > 1)
+                  ? 'Comparação de preços'
+                  : 'Preço informado'
+              }
             />
             {entry.quotes.length > 0 ? (
               <Text style={styles.copy}>
-                {entry.quotes.length}{' '}
-                {entry.quotes.length === 1
+                {priceComparison?.establishment_count ?? entry.quotes.length}{' '}
+                {(priceComparison?.establishment_count ?? entry.quotes.length) === 1
                   ? 'estabelecimento com preço atualizado'
                   : 'estabelecimentos com preço atualizado'}
               </Text>
@@ -86,8 +156,11 @@ export function ProductDetailScreen({
             <View style={styles.ranking}>
               {entry.quotes.map((quote) => {
                 const listing = entry.listings.find(({ id }) => id === quote.id);
-                if (!listing) return null;
-                const promo = listingPromotion(catalog, listing.id);
+                const remoteQuote = priceComparison?.items.find(
+                  (item) => item.listing_id === quote.id,
+                );
+                const confirmedAt = remoteQuote?.price_confirmed_at ?? listing?.priceConfirmedAt;
+                const promo = listing && listingPromotion(catalog, listing.id);
                 return (
                   <Pressable
                     key={quote.id}
@@ -102,16 +175,23 @@ export function ProductDetailScreen({
                       isLowest={quote.isLowest}
                       tied={quote.tied}
                       confirmedLabel={
-                        'Confirmado em ' + stamp.format(new Date(listing.priceConfirmedAt))
+                        confirmedAt
+                          ? 'Confirmado em ' + stamp.format(new Date(confirmedAt))
+                          : undefined
                       }
-                      previousPriceInCents={promo?.previousPriceInCents}
+                      previousPriceInCents={
+                        promo?.previousPriceInCents ??
+                        (remoteQuote?.promotion_id ? remoteQuote.normal_price_cents : undefined)
+                      }
                       promotionLabel={
                         promo
                           ? '-' +
                             promo.discountPercent +
                             '% · até ' +
                             date.format(new Date(promo.validUntil))
-                          : undefined
+                          : remoteQuote?.promotion_ends_at
+                            ? 'Até ' + date.format(new Date(remoteQuote.promotion_ends_at))
+                            : undefined
                       }
                     />
                   </Pressable>
@@ -119,6 +199,22 @@ export function ProductDetailScreen({
               })}
             </View>
           </View>
+          {!!comparisonCursor && (
+            <CatalogAction
+              label="Primeira página da comparação"
+              tone="text"
+              onPress={() => setComparisonCursor(undefined)}
+            />
+          )}
+          {!!priceComparison?.page_info.next_cursor && (
+            <CatalogAction
+              label="Próxima página da comparação"
+              tone="neutral"
+              onPress={() =>
+                setComparisonCursor(priceComparison.page_info.next_cursor ?? undefined)
+              }
+            />
+          )}
           {entry.listings.some(({ stale }) => stale) && (
             <View style={styles.group}>
               <SectionTitle compact title="Anúncios com preço desatualizado" />
@@ -139,11 +235,45 @@ export function ProductDetailScreen({
                 })}
             </View>
           )}
+          {!!listingCursor && (
+            <CatalogAction
+              label="Primeira página de anúncios"
+              tone="text"
+              onPress={() => setListingCursor(undefined)}
+            />
+          )}
+          {!!product.data?.page_info.next_cursor && (
+            <CatalogAction
+              label="Próxima página de anúncios"
+              tone="neutral"
+              onPress={() => setListingCursor(product.data?.page_info.next_cursor ?? undefined)}
+            />
+          )}
         </>
       ) : (
         <View style={styles.group}>
           <SectionTitle compact title={entry.advertiserName} />
           <ListingPrice listing={entry.listing} catalog={catalog} date={date} stamp={stamp} />
+          {!!listing.data?.catalog_product_id && (
+            <CatalogAction
+              label="Ver produto no catálogo"
+              tone="text"
+              onPress={() => {
+                const linked = listing.data?.catalog_product_id;
+                if (!linked) return;
+                if (fromSearch)
+                  router.push({
+                    pathname: '/resultado-da-busca',
+                    params: { kind: 'catalogo', id: linked, cityId: city.id },
+                  });
+                else
+                  router.push({
+                    pathname: publicDetailPath(segments, 'produtos/[kind]/[id]'),
+                    params: { kind: 'catalogo', id: linked },
+                  });
+              }}
+            />
+          )}
           <CatalogAction
             label="Ver anunciante"
             tone="neutral"
@@ -190,7 +320,9 @@ function ListingPrice({
         </Text>
       )}
       <Text style={styles.copy}>
-        Confirmado em {stamp.format(new Date(listing.priceConfirmedAt))}
+        {listing.priceConfirmedAt
+          ? 'Confirmado em ' + stamp.format(new Date(listing.priceConfirmedAt))
+          : 'Data de confirmação indisponível'}
       </Text>
     </>
   );

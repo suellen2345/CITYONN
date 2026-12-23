@@ -11,11 +11,21 @@ import { VisualSelector } from '@/components/visual-selector';
 import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
 import { useBusinessNavigation } from '@/features/business/use-business-navigation';
 import { useCatalogCity } from '@/features/location/catalog-city';
+import { CatalogQueryState } from '@/components/catalog-query-state';
+import { usePublicCatalogQuery } from '@/features/location/use-public-catalog-query';
+import { addCards, projectCoupon } from '@/services/catalog/remote-projections';
+import { commercialImageSource } from '@/services/catalog/public-api';
 import { tokens } from '@/theme';
 
 const TABS = ['Ofertas', 'Cupons'] as const;
 const ALL = 'Todas';
-type Filters = { category: string; subcategory: string; advertiser: string; order: string };
+type Filters = {
+  category: string;
+  subcategory: string;
+  advertiser: string;
+  advertiserId?: string;
+  order: string;
+};
 const DEFAULT: Filters = {
   category: ALL,
   subcategory: ALL,
@@ -27,12 +37,49 @@ export function OffersScreen() {
   const router = useRouter();
   const { aba } = useLocalSearchParams<{ aba?: string }>();
   const tab = aba === 'cupons' ? 'Cupons' : 'Ofertas';
-  const { catalog, city } = useCatalogCity();
+  const { catalog: base, city } = useCatalogCity();
   const publication = useBusinessNavigation(city.id, false);
   const [perTab, setPerTab] = useState({ Ofertas: DEFAULT, Cupons: DEFAULT });
   const [expanded, setExpanded] = useState(false);
   const filters = perTab[tab];
-  const update = (next: Filters) => setPerTab((current) => ({ ...current, [tab]: next }));
+  const [cursor, setCursor] = useState<{ tab: string; value: string }>();
+  const update = (next: Filters) => {
+    setCursor(undefined);
+    setPerTab((current) => ({ ...current, [tab]: next }));
+  };
+  const remote = !!base.isRemote;
+  const category = base.categories.find(({ name }) => name === filters.category);
+  const subcategory = base.subcategories.find(
+    ({ name, categoryId }) => name === filters.subcategory && categoryId === category?.id,
+  );
+  const params = {
+    p_city_id: city.id,
+    p_category_slug: category?.slug,
+    p_advertiser_id: filters.advertiserId,
+    p_subcategory_ids: subcategory ? [subcategory.id] : undefined,
+    p_cursor: cursor?.tab === tab ? cursor.value : undefined,
+  };
+  const offerQuery = usePublicCatalogQuery(
+    'list_offers_v1',
+    {
+      ...params,
+      p_order:
+        filters.order === 'Menor preço'
+          ? 'price'
+          : filters.order === 'Maior desconto'
+            ? 'discount'
+            : 'validity',
+    },
+    remote && tab === 'Ofertas',
+  );
+  const couponQuery = usePublicCatalogQuery('list_coupons_v1', params, remote && tab === 'Cupons');
+  const query = tab === 'Ofertas' ? offerQuery : couponQuery;
+  const catalog = remote
+    ? {
+        ...addCards(base, query.data?.items ?? []),
+        coupons: tab === 'Cupons' ? (couponQuery.data?.items.map(projectCoupon) ?? []) : [],
+      }
+    : base;
 
   const rows =
     tab === 'Ofertas'
@@ -50,8 +97,8 @@ export function OffersScreen() {
           expires: coupon.endsAt,
           coupon,
         }));
-  const categories = catalog.categories.filter(({ id }) =>
-    rows.some((row) => row.categoryId === id),
+  const categories = catalog.categories.filter(
+    ({ id }) => remote || rows.some((row) => row.categoryId === id),
   );
   const subcategories = catalog.subcategories.filter(
     ({ id, categoryId }) =>
@@ -59,10 +106,11 @@ export function OffersScreen() {
         (category) =>
           category.id === categoryId &&
           (filters.category === ALL || category.name === filters.category),
-      ) && rows.some((row) => row.subcategoryId === id),
+      ) &&
+      (remote || rows.some((row) => row.subcategoryId === id)),
   );
   const advertisers = [...new Set(rows.map((row) => row.advertiserName).filter(Boolean))];
-  const visible = rows
+  const localResults = rows
     .filter(
       (row) =>
         (filters.category === ALL ||
@@ -80,6 +128,7 @@ export function OffersScreen() {
         return b.discountPercent - a.discountPercent;
       return Date.parse(a.expires) - Date.parse(b.expires);
     });
+  const visible = remote ? rows : localResults;
   const active = Object.keys(DEFAULT).some(
     (key) => filters[key as keyof Filters] !== DEFAULT[key as keyof Filters],
   );
@@ -106,7 +155,7 @@ export function OffersScreen() {
         selection={tab}
         onSelect={(value) => router.setParams({ aba: value === 'Cupons' ? 'cupons' : 'ofertas' })}
       />
-      {rows.length > 0 && (
+      {(remote || rows.length > 0) && (
         <View style={styles.group}>
           <View style={styles.filterRow}>
             <CatalogAction
@@ -142,7 +191,9 @@ export function OffersScreen() {
                   label={filters.advertiser + ' ×'}
                   accessibilityLabel={'Remover anunciante: ' + filters.advertiser}
                   tone="neutral"
-                  onPress={() => update({ ...filters, advertiser: 'Todos' })}
+                  onPress={() =>
+                    update({ ...filters, advertiser: 'Todos', advertiserId: undefined })
+                  }
                 />
               )}
               {filters.order !== DEFAULT.order && (
@@ -176,7 +227,15 @@ export function OffersScreen() {
                   label="Anunciante"
                   options={['Todos', ...advertisers]}
                   value={filters.advertiser}
-                  onSelect={(advertiser) => update({ ...filters, advertiser })}
+                  onSelect={(advertiser) =>
+                    update({
+                      ...filters,
+                      advertiser,
+                      advertiserId: remote
+                        ? catalog.establishments.find(({ name }) => name === advertiser)?.id
+                        : undefined,
+                    })
+                  }
                 />
               )}
               {tab === 'Ofertas' && (
@@ -196,7 +255,8 @@ export function OffersScreen() {
           compact
           title={tab === 'Ofertas' ? 'Promoções vigentes' : 'Cupons vigentes'}
         />
-        {visible.length === 0 && (
+        {remote && <CatalogQueryState query={query} />}
+        {visible.length === 0 && (!remote || query.isSuccess) && (
           <CatalogEmpty
             message={
               rows.length
@@ -227,7 +287,9 @@ export function OffersScreen() {
                 validityLabel={validityLabel}
                 photo={
                   row.mediaId
-                    ? (OFFER_PHOTOS[row.mediaId] ?? PRODUCT_PHOTOS[row.mediaId])
+                    ? (commercialImageSource(row.mediaId) ??
+                      OFFER_PHOTOS[row.mediaId] ??
+                      PRODUCT_PHOTOS[row.mediaId])
                     : undefined
                 }
               />
@@ -235,6 +297,19 @@ export function OffersScreen() {
           return null;
         })}
       </View>
+      {remote && !!cursor && (
+        <CatalogAction label="Primeira página" tone="text" onPress={() => setCursor(undefined)} />
+      )}
+      {remote && !!query.data?.page_info.next_cursor && (
+        <CatalogAction
+          label="Próxima página"
+          tone="neutral"
+          onPress={() => {
+            const next = query.data?.page_info.next_cursor;
+            if (next) setCursor({ tab, value: next });
+          }}
+        />
+      )}
     </CatalogScreen>
   );
 }

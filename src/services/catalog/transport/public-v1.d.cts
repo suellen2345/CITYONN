@@ -1,0 +1,21 @@
+import type * as DTO from './public-v1';
+
+export function isCityPageV1(value: unknown): value is DTO.PublicPageV1<DTO.PublicCityV1>;
+export function isCategoriesV1(value: unknown): value is DTO.PublicCategoriesV1;
+export function isHomeV1(value: unknown): value is DTO.PublicHomeV1;
+export function isExploreV1(value: unknown): value is DTO.PublicExploreV1;
+export function isCatalogResultV1(value: unknown): value is DTO.PublicCatalogResultV1;
+export function isPublicAdvertiserV1(value: unknown): value is DTO.PublicAdvertiserV1;
+export function isAdvertiserContentV1(value: unknown): value is DTO.PublicAdvertiserContentV1;
+export function isServiceListingV1(value: unknown): value is DTO.PublicServiceListingV1;
+export function isProductListingV1(value: unknown): value is DTO.PublicProductListingV1;
+export function isCatalogProductV1(value: unknown): value is DTO.PublicCatalogProductV1;
+export function isPriceComparisonV1(value: unknown): value is DTO.PublicPriceComparisonV1;
+export function isComparableProductsV1(value: unknown): value is DTO.PublicComparableProductsV1;
+export function isPublicOffersV1(value: unknown): value is DTO.PublicOffersV1;
+export function isPublicPromotionV1(value: unknown): value is DTO.PublicPromotionV1;
+export function isPublicCouponsV1(value: unknown): value is DTO.PublicCouponsV1;
+export function isPublicCouponV1(value: unknown): value is DTO.PublicCouponV1;
+export function isPublicEventsV1(value: unknown): value is DTO.PublicEventsV1;
+export function isPublicEventDetailV1(value: unknown): value is DTO.PublicEventDetailV1;
+export function isPublicMapLocationsV1(value: unknown): value is DTO.PublicMapLocationsV1;

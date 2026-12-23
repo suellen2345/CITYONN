@@ -5,6 +5,7 @@ import { CatalogPhoto } from '@/components/catalog-photo';
 import { PriceText } from '@/components/price-text';
 import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
 import type { ProductDestination, ProductDiscovery } from '@/services/catalog/product-discovery';
+import { commercialImageSource } from '@/services/catalog/public-api';
 import { tokens } from '@/theme';
 import type { ProductIdentity } from '@/types';
 
@@ -13,11 +14,20 @@ export function productMedia(product: ProductDiscovery) {
     product.kind === 'catalogo'
       ? (product.product.media?.id ?? product.id)
       : product.listing.media?.id;
-  return id ? (PRODUCT_PHOTOS[id] ?? OFFER_PHOTOS[id]) : undefined;
+  return (
+    commercialImageSource(
+      product.kind === 'anuncio' ? product.listing.media?.id : product.product.media?.id,
+    ) ?? (id ? (PRODUCT_PHOTOS[id] ?? OFFER_PHOTOS[id]) : undefined)
+  );
 }
 
 export function productAttributes(identity: ProductIdentity) {
-  return [identity.brand, identity.model, identity.variant, identity.quantity + ' ' + identity.unit]
+  return [
+    identity.brand,
+    identity.model,
+    identity.variant,
+    identity.quantity && identity.unit ? identity.quantity + ' ' + identity.unit : undefined,
+  ]
     .filter(Boolean)
     .join(' · ');
 }
@@ -38,7 +48,7 @@ export function ProductCard({
   const identity = grouped ? entry.product : entry.listing.identity;
   const price = grouped ? entry.lowest : entry.listing.effectivePriceInCents;
   const stale = !grouped && entry.listing.stale;
-  const count = grouped ? entry.quotes.length : 0;
+  const count = grouped ? (entry.establishmentCount ?? entry.quotes.length) : 0;
   return (
     <Pressable
       accessibilityRole="link"

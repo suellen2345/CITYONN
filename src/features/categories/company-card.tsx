@@ -5,6 +5,7 @@ import { CatalogPhoto } from '@/components/catalog-photo';
 import { CATEGORY_PHOTOS } from '@/constants/catalog-photos';
 import { PriceText } from '@/components/price-text';
 import type { CategoryCompany, CategoryService } from '@/services/catalog/catalog-source';
+import { commercialImageSource } from '@/services/catalog/public-api';
 import { tokens } from '@/theme';
 
 type CompanyCardProps = {
@@ -32,7 +33,7 @@ export function CompanyCard({
     .map((word) => word.charAt(0).toLocaleUpperCase('pt-BR'))
     .join('');
 
-  const logo = logoId ? CATEGORY_PHOTOS[logoId] : undefined;
+  const logo = commercialImageSource(logoId) ?? (logoId ? CATEGORY_PHOTOS[logoId] : undefined);
   const content = (
     <>
       {logo ? (

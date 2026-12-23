@@ -3,6 +3,9 @@ import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { BrandLogo } from '@/components/brand-logo';
 import { CatalogAction } from '@/components/catalog-action';
+import { CatalogQueryState } from '@/components/catalog-query-state';
+import { usePublicCatalogQuery } from '@/features/location/use-public-catalog-query';
+import { projectRemoteHome } from '@/services/catalog/remote-catalog';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { CategoryGrid } from '@/components/category-grid';
 import { EventCard } from '@/components/event-card';
@@ -13,6 +16,7 @@ import { categoryDestination } from '@/features/categories/category-destination'
 import { CompanyCard } from '@/features/categories/company-card';
 import { useCatalogCity } from '@/features/location/catalog-city';
 import { publicDetailPath } from '@/features/navigation/public-tabs';
+import { commercialImageSource } from '@/services/catalog/public-api';
 import type { OfferPreview } from '@/services/catalog/catalog-source';
 import { tokens } from '@/theme';
 
@@ -23,7 +27,10 @@ export function HomeScreen() {
   const { width, fontScale } = useWindowDimensions();
   const segments = useSegments();
   const { city, catalog } = useCatalogCity();
-  const { categories, offers, highlights, events } = selectHomeContent(catalog);
+  const home = usePublicCatalogQuery('get_home_v1', { p_city_id: city.id }, !!catalog.isRemote);
+  const { categories, offers, highlights, events } = selectHomeContent(
+    home.data ? { ...catalog, remoteHome: projectRemoteHome(home.data) } : catalog,
+  );
   const date = new Intl.DateTimeFormat('pt-BR', {
     day: 'numeric',
     month: 'short',
@@ -50,9 +57,9 @@ export function HomeScreen() {
   }
 
   function renderOffer(offer: OfferPreview, variant: 'preview' | 'editorial' = 'preview') {
-    const photo = offer.mediaId
-      ? (OFFER_PHOTOS[offer.mediaId] ?? PRODUCT_PHOTOS[offer.mediaId])
-      : undefined;
+    const photo =
+      commercialImageSource(offer.mediaId) ??
+      (offer.mediaId ? (OFFER_PHOTOS[offer.mediaId] ?? PRODUCT_PHOTOS[offer.mediaId]) : undefined);
     return (
       <OfferCard
         key={offer.id}
@@ -97,7 +104,9 @@ export function HomeScreen() {
             Descubra {city.name}
           </Text>
           <Text style={styles.description}>
-            Explore o comércio local com dados fictícios de demonstração.
+            {catalog.isRemote
+              ? 'Explore o comércio local.'
+              : 'Explore o comércio local com dados fictícios de demonstração.'}
           </Text>
           <CatalogAction
             label="Explorar a cidade"
@@ -108,141 +117,177 @@ export function HomeScreen() {
         </View>
       </View>
 
-      <View style={styles.section}>
-        <SectionTitle compact title="Categorias principais" />
-        {categories.length ? (
-          <CategoryGrid
-            discovery
-            categories={categories}
-            onCategoryPress={({ id }) => openCategory(id)}
-            extra={{
-              label: 'Ver todas',
-              accessibilityLabel: 'Ver todas as categorias',
-              onPress: () => router.navigate('/explorar'),
-            }}
-          />
+      {catalog.isRemote && (home.isPending || home.isError || home.data === null) ? (
+        home.data === null ? (
+          <CatalogEmpty message="Esta cidade está indisponível." />
         ) : (
-          <CatalogEmpty message="Nenhuma categoria em destaque nesta cidade." />
-        )}
-      </View>
-
-      <View style={styles.section}>
-        <SectionTitle
-          compact
-          title="Ofertas vigentes"
-          action={
-            <CatalogAction
-              label="Ver ofertas"
-              tone="text"
-              style={styles.inline}
-              onPress={() => router.navigate('/ofertas-e-cupons')}
-            />
-          }
-        />
-        {offers.length ? (
-          <View style={styles.offerGrid}>
-            {offers.map((offer) => (
-              <View
-                key={offer.id}
-                style={[styles.offerCell, width / fontScale < 300 && styles.fullCell]}
-              >
-                {renderOffer(offer)}
-              </View>
-            ))}
+          <CatalogQueryState query={home} />
+        )
+      ) : (
+        <>
+          <View style={styles.section}>
+            <SectionTitle compact title="Categorias principais" />
+            {categories.length ? (
+              <CategoryGrid
+                discovery
+                categories={categories}
+                onCategoryPress={({ id }) => openCategory(id)}
+                extra={{
+                  label: 'Ver todas',
+                  accessibilityLabel: 'Ver todas as categorias',
+                  onPress: () => router.navigate('/explorar'),
+                }}
+              />
+            ) : (
+              <CatalogEmpty message="Nenhuma categoria em destaque nesta cidade." />
+            )}
           </View>
-        ) : (
-          <CatalogEmpty message="Nenhuma outra oferta vigente nesta cidade." />
-        )}
-      </View>
 
-      <View style={styles.shortcuts}>
-        <CatalogAction
-          label="Mapa da cidade"
-          icon="map-pin"
-          tone="neutral"
-          style={styles.shortcut}
-          onPress={() => router.navigate('/mapa')}
-        />
-        <CatalogAction
-          label="Comparar preços"
-          icon="chart"
-          tone="neutral"
-          style={styles.shortcut}
-          onPress={() => router.navigate('/comparacao-de-preco')}
-        />
-      </View>
-
-      {highlights.length > 0 && (
-        <View style={styles.section}>
-          <SectionTitle compact title="Destaques da cidade" />
-          {highlights.map((item) => {
-            if (item.kind === 'profile')
-              return (
-                <CompanyCard
-                  key={'profile:' + item.profile.id}
-                  company={item.profile}
-                  logoId={item.profile.media?.id}
-                  onPress={(id) =>
-                    router.navigate({
-                      pathname: publicDetailPath(segments, 'estabelecimentos/[id]'),
-                      params: { id },
-                    })
-                  }
-                />
-              );
-            if (item.kind === 'event')
-              return (
-                <EventCard
-                  key={'event:' + item.event.id}
-                  event={item.event}
-                  compact
-                  dateLabel={eventLabel(item.event.startsAt)}
-                />
-              );
-            return (
-              <View key={'promotion:' + item.offer.id} style={styles.highlight}>
-                {renderOffer(item.offer, 'editorial')}
+          <View style={styles.section}>
+            <SectionTitle
+              compact
+              title="Ofertas vigentes"
+              action={
                 <CatalogAction
-                  label="Ver promoção"
-                  tone="text"
-                  style={styles.highlightAction}
-                  onPress={() => openPromotion(item.offer.id)}
-                />
-              </View>
-            );
-          })}
-        </View>
-      )}
-
-      {events.length > 0 && (
-        <View style={styles.section}>
-          <SectionTitle
-            compact
-            title="Próximos eventos"
-            action={
-              agenda && (
-                <CatalogAction
-                  label="Ver agenda"
+                  label="Ver ofertas"
                   tone="text"
                   style={styles.inline}
-                  onPress={() => openCategory(agenda.id)}
+                  onPress={() => router.navigate('/ofertas-e-cupons')}
                 />
-              )
-            }
-          />
-          {events.map((event) => (
-            <EventCard
-              key={event.id}
-              event={event}
-              compact
-              dateLabel={eventLabel(event.startsAt)}
+              }
             />
-          ))}
-        </View>
-      )}
+            {offers.length ? (
+              <View style={styles.offerGrid}>
+                {offers.map((offer) => (
+                  <View
+                    key={offer.id}
+                    style={[styles.offerCell, width / fontScale < 300 && styles.fullCell]}
+                  >
+                    {renderOffer(offer)}
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <CatalogEmpty message="Nenhuma outra oferta vigente nesta cidade." />
+            )}
+          </View>
 
-      {!catalog.establishments.length && (
-        <CatalogEmpty message="Ainda não há anunciantes disponíveis nesta cidade." />
+          <View style={styles.shortcuts}>
+            <CatalogAction
+              label="Mapa da cidade"
+              icon="map-pin"
+              tone="neutral"
+              style={styles.shortcut}
+              onPress={() => router.navigate('/mapa')}
+            />
+            <CatalogAction
+              label="Comparar preços"
+              icon="chart"
+              tone="neutral"
+              style={styles.shortcut}
+              onPress={() => router.navigate('/comparacao-de-preco')}
+            />
+          </View>
+
+          {highlights.length > 0 && (
+            <View style={styles.section}>
+              <SectionTitle compact title="Destaques da cidade" />
+              {highlights.map((item) => {
+                if (item.kind === 'publication') {
+                  const { id, title } = item.item;
+                  return (
+                    <CatalogAction
+                      key={id}
+                      label={title}
+                      tone="row"
+                      onPress={() => {
+                        if (item.publicationKind === 'product_listing') {
+                          router.push({
+                            pathname: publicDetailPath(segments, 'produtos/[kind]/[id]'),
+                            params: { kind: 'anuncio', id },
+                          });
+                        } else {
+                          router.push({
+                            pathname: publicDetailPath(
+                              segments,
+                              item.publicationKind === 'coupon' ? 'cupons/[id]' : 'servicos/[id]',
+                            ),
+                            params: { id },
+                          });
+                        }
+                      }}
+                    />
+                  );
+                }
+                if (item.kind === 'profile')
+                  return (
+                    <CompanyCard
+                      key={'profile:' + item.profile.id}
+                      company={item.profile}
+                      logoId={item.profile.media?.id}
+                      onPress={(id) =>
+                        router.navigate({
+                          pathname: publicDetailPath(segments, 'estabelecimentos/[id]'),
+                          params: { id },
+                        })
+                      }
+                    />
+                  );
+                if (item.kind === 'event')
+                  return (
+                    <EventCard
+                      key={'event:' + item.event.id}
+                      event={item.event}
+                      compact
+                      dateLabel={eventLabel(item.event.startsAt)}
+                    />
+                  );
+                return (
+                  <View key={'promotion:' + item.offer.id} style={styles.highlight}>
+                    {renderOffer(item.offer, 'editorial')}
+                    <CatalogAction
+                      label="Ver promoção"
+                      tone="text"
+                      style={styles.highlightAction}
+                      onPress={() => openPromotion(item.offer.id)}
+                    />
+                  </View>
+                );
+              })}
+            </View>
+          )}
+
+          {events.length > 0 && (
+            <View style={styles.section}>
+              <SectionTitle
+                compact
+                title="Próximos eventos"
+                action={
+                  agenda && (
+                    <CatalogAction
+                      label="Ver agenda"
+                      tone="text"
+                      style={styles.inline}
+                      onPress={() => openCategory(agenda.id)}
+                    />
+                  )
+                }
+              />
+              {events.map((event) => (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  compact
+                  dateLabel={eventLabel(event.startsAt)}
+                />
+              ))}
+            </View>
+          )}
+
+          {!catalog.isRemote && !catalog.establishments.length && (
+            <CatalogEmpty message="Ainda não há anunciantes disponíveis nesta cidade." />
+          )}
+        </>
       )}
     </CatalogScreen>
   );

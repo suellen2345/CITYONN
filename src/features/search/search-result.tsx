@@ -4,13 +4,14 @@ import { OfferCard } from '@/components/offer-card';
 import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
 import { ServiceCard } from '@/features/business/service-card';
 import { CompanyCard } from '@/features/categories/company-card';
+import { commercialImageSource } from '@/services/catalog/public-api';
 import type { CityCatalog } from '@/services/catalog/catalog-source';
 import type { SearchHit } from '@/services/catalog/global-search';
 
 import type { SearchDestination } from './search-destination-screen';
 
 function photo(id?: string) {
-  return id ? (OFFER_PHOTOS[id] ?? PRODUCT_PHOTOS[id]) : undefined;
+  return commercialImageSource(id) ?? (id ? (OFFER_PHOTOS[id] ?? PRODUCT_PHOTOS[id]) : undefined);
 }
 
 export function SearchResult({
@@ -36,7 +37,10 @@ export function SearchResult({
       return (
         <CompanyCard
           company={hit.entity}
-          context={[kind, ...categories.map(({ name }) => name)].join(' · ')}
+          logoId={hit.entity.media?.id}
+          context={[catalog.isRemote ? undefined : kind, ...categories.map(({ name }) => name)]
+            .filter(Boolean)
+            .join(' · ')}
           onPress={openProfile}
         />
       );

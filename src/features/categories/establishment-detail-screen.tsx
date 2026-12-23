@@ -14,9 +14,18 @@ import { ContactChannels } from '@/features/business/contact-channels';
 import { ATTENDANCE_LABELS, ServiceCard } from '@/features/business/service-card';
 import { useBusinessNavigation } from '@/features/business/use-business-navigation';
 import { useCatalogCity } from '@/features/location/catalog-city';
+import { usePublicCatalogQuery } from '@/features/location/use-public-catalog-query';
+import { CatalogQueryState } from '@/components/catalog-query-state';
+import {
+  addAdvertiser,
+  addCards,
+  projectCoupon,
+  projectEvent,
+} from '@/services/catalog/remote-projections';
 import { ProductCard } from '@/features/products/product-card';
 import { resolveBusiness } from '@/services/catalog/business-discovery';
 import { confirmedProduct, listingPromotion } from '@/services/catalog/product-discovery';
+import { commercialImageSource } from '@/services/catalog/public-api';
 import { tokens } from '@/theme';
 
 const KIND = {
@@ -35,21 +44,41 @@ export function EstablishmentDetailScreen({
   fromSearch?: boolean;
 }) {
   const { catalog, city } = useCatalogCity();
-  const business = resolveBusiness(catalog, id);
+  const profile = usePublicCatalogQuery('get_public_advertiser_v1', {
+    p_city_id: city.id,
+    p_advertiser_id: id,
+  });
+  if ((profile.fetchStatus !== 'idle' && !profile.data) || profile.isError)
+    return (
+      <CatalogScreen title="Perfil comercial" showBack editorial>
+        <CatalogQueryState query={profile} />
+      </CatalogScreen>
+    );
+  const scoped = profile.data ? addAdvertiser(catalog, profile.data) : catalog;
+  const business = resolveBusiness(scoped, id);
   if (!business)
     return (
       <CatalogScreen title="Perfil indisponível" showBack editorial>
         <CatalogEmpty message="Este anunciante não está disponível na cidade selecionada." />
       </CatalogScreen>
     );
-  return <Profile key={city.id + ':' + id} business={business} fromSearch={fromSearch} />;
+  return (
+    <Profile
+      key={city.id + ':' + id}
+      business={business}
+      fromSearch={fromSearch}
+      units={scoped.publicUnits}
+    />
+  );
 }
 
 function Profile({
   business,
   fromSearch,
+  units,
 }: {
   business: NonNullable<ReturnType<typeof resolveBusiness>>;
+  units?: import('@/services/catalog/catalog-source').CityCatalog['publicUnits'];
   fromSearch: boolean;
 }) {
   const { city, catalog } = useCatalogCity();
@@ -58,18 +87,40 @@ function Profile({
     Math.max(0, Math.min(width, tokens.sizes.contentWidth) - tokens.spacing.screenPadding * 2) / 2;
   const navigate = useBusinessNavigation(city.id, fromSearch);
   const [selected, setSelected] = useState<Segment>('about');
-  const {
-    profile,
-    categories,
-    subcategories,
-    products,
-    services,
-    offers,
-    coupons,
-    events,
-    contacts,
-    address,
-  } = business;
+  const [cursor, setCursor] = useState<string>();
+  const content = usePublicCatalogQuery(
+    'get_advertiser_content_v1',
+    {
+      p_city_id: city.id,
+      p_advertiser_id: business.profile.id,
+      p_segment: selected === 'about' ? 'products' : selected,
+      p_cursor: cursor,
+    },
+    selected !== 'about',
+  );
+  const snapshot = content.data;
+  const projected = snapshot ? addCards(catalog, snapshot.items) : undefined;
+  const { profile, categories, subcategories, contacts, address } = business;
+  const products = projected?.listings ?? business.products;
+  const services = projected?.services ?? business.services;
+  const offers = projected?.promotionalOffers ?? business.offers;
+  const coupons =
+    snapshot?.segment === 'coupons'
+      ? snapshot.items.map((item) =>
+          projectCoupon({
+            ...item,
+            starts_at: snapshot.meta.server_time,
+            benefit_description: item.name,
+            benefit_value: null,
+            benefit_type: 'descriptive',
+            code: null,
+          }),
+        )
+      : business.coupons;
+  const events =
+    snapshot?.segment === 'events'
+      ? snapshot.items.map((item) => projectEvent(item, city.timezone))
+      : business.events;
   const food =
     categories.some(({ model }) => model === 'food') &&
     products.every(({ categoryId }) =>
@@ -84,7 +135,7 @@ function Profile({
     events: 'Eventos',
   };
   const segments = (Object.keys(labels) as Segment[]).filter(
-    (key) => key === 'about' || business[key].length > 0,
+    (key) => key === 'about' || units !== undefined || business[key].length > 0,
   );
   const active = segments.includes(selected) ? selected : 'about';
   const date = new Intl.DateTimeFormat('pt-BR', {
@@ -99,8 +150,10 @@ function Profile({
     .map((word) => word.charAt(0))
     .join('')
     .toLocaleUpperCase('pt-BR');
-  const logo = profile.media && MEDIA[profile.media.id];
-  const cover = profile.cover && MEDIA[profile.cover.id];
+  const logo =
+    commercialImageSource(profile.media?.id) ?? (profile.media && MEDIA[profile.media.id]);
+  const cover =
+    commercialImageSource(profile.cover?.id) ?? (profile.cover && MEDIA[profile.cover.id]);
   const categoryNames = [...new Set(categories.map(({ name }) => name))];
   const specialties = [...new Set(subcategories.map(({ name }) => name))].filter(
     (name) => !categoryNames.includes(name),
@@ -110,7 +163,7 @@ function Profile({
       {!!cover && (
         <View style={styles.group}>
           <CatalogPhoto source={cover} style={[styles.cover, { height: coverHeight }]} />
-          <Text style={styles.caption}>Foto ilustrativa</Text>
+          {!units && <Text style={styles.caption}>Foto ilustrativa</Text>}
         </View>
       )}
       <View style={styles.hero}>
@@ -139,15 +192,21 @@ function Profile({
           variant="chips"
           options={['Sobre', ...segments.slice(1).map((key) => labels[key])]}
           selection={labels[active]}
-          onSelect={(label) =>
-            setSelected(segments.find((key) => labels[key] === label) ?? 'about')
-          }
+          onSelect={(label) => {
+            setCursor(undefined);
+            setSelected(segments.find((key) => labels[key] === label) ?? 'about');
+          }}
         />
       )}
       {active === 'about' && (
         <View style={styles.group}>
           {!!profile.description && <Text style={styles.copy}>{profile.description}</Text>}
           <ContactChannels contacts={contacts} />
+          {Object.entries(units ?? {}).map(([id, unit]) => (
+            <Text key={id} style={styles.copy}>
+              {[unit.name, unit.address].filter(Boolean).join(' · ')}
+            </Text>
+          ))}
           {!!(address || profile.serviceArea || profile.attendance?.length || profile.hours) && (
             <View style={styles.attendance}>
               <SectionTitle compact title="Atendimento e localização" />
@@ -171,6 +230,10 @@ function Profile({
           )}
         </View>
       )}
+      {active !== 'about' && units && <CatalogQueryState query={content} />}
+      {active !== 'about' && units && snapshot?.items.length === 0 && (
+        <CatalogEmpty message="Nenhuma publicação disponível neste segmento." />
+      )}
       {active === 'products' &&
         products.map((listing) => {
           const linked = confirmedProduct(catalog, listing);
@@ -180,7 +243,11 @@ function Profile({
               <ProductCard
                 entry={{ kind: 'anuncio', id: listing.id, listing, advertiserName: profile.name }}
                 onOpen={navigate.product}
-                confirmation={'Confirmado em ' + stamp.format(new Date(listing.priceConfirmedAt))}
+                confirmation={
+                  listing.priceConfirmedAt
+                    ? 'Confirmado em ' + stamp.format(new Date(listing.priceConfirmedAt))
+                    : undefined
+                }
                 promotion={
                   promo
                     ? { ...promo, validity: date.format(new Date(promo.validUntil)) }
@@ -231,6 +298,16 @@ function Profile({
         events.map((event) => (
           <EventCard key={event.id} event={event} compact onOpen={() => navigate.event(event.id)} />
         ))}
+      {!!cursor && (
+        <CatalogAction label="Primeira página" tone="text" onPress={() => setCursor(undefined)} />
+      )}
+      {!!snapshot?.page_info.next_cursor && (
+        <CatalogAction
+          label="Próxima página"
+          tone="neutral"
+          onPress={() => setCursor(snapshot.page_info.next_cursor ?? undefined)}
+        />
+      )}
     </CatalogScreen>
   );
 }

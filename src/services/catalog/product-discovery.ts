@@ -13,6 +13,7 @@ export type ProductDiscovery =
       listings: readonly PublicListing[];
       quotes: ReturnType<typeof comparePrices>;
       lowest?: number;
+      establishmentCount?: number;
     }
   | { kind: 'anuncio'; id: string; listing: PublicListing; advertiserName: string };
 

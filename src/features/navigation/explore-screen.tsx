@@ -2,6 +2,8 @@ import { useRouter, useSegments } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { CatalogAction } from '@/components/catalog-action';
+import { CatalogQueryState } from '@/components/catalog-query-state';
+import { usePublicCatalogQuery } from '@/features/location/use-public-catalog-query';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { CategoryGrid } from '@/components/category-grid';
 import { SectionTitle } from '@/components/section-title';
@@ -16,15 +18,29 @@ export function ExploreScreen() {
   const router = useRouter();
   const segments = useSegments();
   const { city, catalog } = useCatalogCity();
-  const agenda = catalog.categories.find((category) => category.model === 'events');
+  const explore = usePublicCatalogQuery(
+    'get_explore_v1',
+    { p_city_id: city.id },
+    !!catalog.isRemote,
+  );
+  const agenda = catalog.isRemote
+    ? explore.data?.agenda
+    : catalog.categories.find((category) => category.model === 'events');
   const byCategory = catalog.categoryPages.flatMap((page) => {
     if (page.variant === 'events') return [];
     const first = page.variant === 'services' ? page.services[0] : page.companies[0];
     return first ? [{ ...first, categoryName: page.category.name }] : [];
   });
-  const businesses = [
-    ...new Map(byCategory.map((company) => [company.id, company])).values(),
-  ].slice(0, 4);
+  const businesses =
+    (catalog.isRemote
+      ? (explore.data?.businesses.map((item) => ({
+          id: item.advertiser.id,
+          name: item.advertiser.name,
+          categoryName: item.category_name,
+          logoId: item.media?.logo?.id,
+        })) ?? [])
+      : undefined) ??
+    [...new Map(byCategory.map((company) => [company.id, company])).values()].slice(0, 4);
 
   function openCategory(id: string) {
     const destination = categoryDestination(catalog, id, segments);
@@ -62,12 +78,19 @@ export function ExploreScreen() {
       )}
       <View style={styles.section}>
         <SectionTitle title="Negócios da cidade" compact />
-        {businesses.length ? (
+        {catalog.isRemote && (explore.isPending || explore.isError) ? (
+          <CatalogQueryState query={explore} />
+        ) : businesses.length ? (
           businesses.map((company) => (
             <CompanyCard
               key={company.id}
               company={company}
-              logoId={catalog.establishments.find(({ id }) => id === company.id)?.media?.id}
+              logoId={
+                ('logoId' in company && typeof company.logoId === 'string'
+                  ? company.logoId
+                  : undefined) ??
+                catalog.establishments.find(({ id }) => id === company.id)?.media?.id
+              }
               context={company.categoryName}
               onPress={(id) =>
                 router.navigate({

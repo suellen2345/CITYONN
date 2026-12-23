@@ -5,8 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { SectionTitle } from '@/components/section-title';
-import { useCatalogCity } from '@/features/location/catalog-city';
-import { mockCatalog } from '@/services/catalog/mock-catalog';
+import { listCatalogCities, useCatalogCity } from '@/features/location/catalog-city';
 import { tokens } from '@/theme';
 import type { City } from '@/types';
 
@@ -58,7 +57,7 @@ export function MoreScreen() {
               setBusy(true);
               setError(false);
               try {
-                setCities(await mockCatalog.listCities());
+                setCities(await listCatalogCities());
               } catch {
                 setError(true);
               } finally {

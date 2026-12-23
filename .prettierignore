@@ -5,3 +5,6 @@ coverage
 package-lock.json
 assets
 expo-env.d.ts
+
+src/services/catalog/transport/public-v1.ts
+src/services/catalog/transport/public-v1.cjs

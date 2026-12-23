@@ -24,10 +24,13 @@ export function SearchDestinationScreen() {
   if (city.id === cityId && typeof id === 'string') {
     if (kind === 'catalogo' || kind === 'anuncio')
       return <ProductDetailScreen destination={{ kind, id }} fromSearch />;
-    if (kind === 'perfil' && catalog.establishments.some((item) => item.id === id))
+    if (
+      kind === 'perfil' &&
+      (catalog.isRemote || catalog.establishments.some((item) => item.id === id))
+    )
       return <EstablishmentDetailScreen id={id} fromSearch />;
     if (kind === 'servico') return <ServiceDetailScreen id={id} fromSearch />;
-    if (kind === 'evento' && catalog.events.some((item) => item.id === id))
+    if (kind === 'evento' && (catalog.isRemote || catalog.events.some((item) => item.id === id)))
       return <EventDetailScreen id={id} fromSearch />;
     if (kind === 'promocao') return <PromotionDetailScreen id={id} fromSearch />;
     if (kind === 'cupom') return <CouponDetailScreen id={id} fromSearch />;

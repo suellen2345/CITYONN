@@ -54,14 +54,17 @@ const ATTENDANCE = { onsite: 'Presencial', home: 'Em domicílio', remote: 'Remot
 export function CategoryControls({
   content,
   timezone,
+  remote = false,
   children,
 }: {
   content: CategoryContent;
   timezone: string;
+  remote?: boolean;
   children: (
     content: CategoryContent,
     segment: Segment,
     onSegment: (segment: Segment) => void,
+    filters?: Filters,
   ) => ReactNode;
 }) {
   const isEvents = content.category.model === 'events';
@@ -70,7 +73,7 @@ export function CategoryControls({
   const [specific, setSpecific] = useState<Partial<Record<Segment, Partial<Filters>>>>({});
   const [expanded, setExpanded] = useState(false);
   const groups = ['profiles', 'products', 'offers', 'services'] as const;
-  const available = groups.filter((group) => content[group].length > 0);
+  const available = groups.filter((group) => remote || content[group].length > 0);
   const segment =
     selected === 'events' ||
     selected === 'overview' ||
@@ -89,7 +92,9 @@ export function CategoryControls({
     setShared(EMPTY_FILTERS);
     setSpecific({});
   };
-  const data = filterCategory(content, filters, segment, timezone, content.projectedAt);
+  const data = remote
+    ? content
+    : filterCategory(content, filters, segment, timezone, content.projectedAt);
   const count =
     segment === 'overview'
       ? groups.reduce((sum, group) => sum + data[group].length, 0)
@@ -183,7 +188,7 @@ export function CategoryControls({
         : [...current.subcategories, id],
     }));
   }
-  if (!hasContent) return children(content, segment, setSegment);
+  if (!hasContent && !remote) return children(content, segment, setSegment);
   return (
     <>
       <View style={styles.row}>
@@ -348,8 +353,8 @@ export function CategoryControls({
       )}
       {invalidRange ? (
         <CatalogEmpty message="Informe uma faixa de preço válida." />
-      ) : count ? (
-        children(data, segment, setSegment)
+      ) : remote || count ? (
+        children(data, segment, setSegment, remote ? filters : undefined)
       ) : (
         <CatalogEmpty
           message={

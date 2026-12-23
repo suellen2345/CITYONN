@@ -69,6 +69,23 @@ export type CategoryPage = {
 
 export type CityCatalog = {
   projectedAt: number;
+  isRemote?: boolean;
+  publicUnits?: Record<string, { businessId: string; name: string; address?: string }>;
+  remoteHome?: {
+    categories: readonly CatalogCategory[];
+    offers: readonly OfferPreview[];
+    events: readonly CatalogEvent[];
+    highlights: readonly (
+      | { kind: 'promotion'; offer: OfferPreview }
+      | { kind: 'event'; event: CatalogEvent }
+      | { kind: 'profile'; profile: CityCatalog['establishments'][number] }
+      | {
+          kind: 'publication';
+          publicationKind: 'product_listing' | 'service_listing' | 'coupon';
+          item: { id: string; title: string };
+        }
+    )[];
+  };
   city: City;
   categories: readonly CatalogCategory[];
   subcategories: readonly Subcategory[];

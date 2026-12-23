@@ -13,6 +13,10 @@ import {
   publicationDate,
 } from '@/features/publications/publication-ui';
 import { resolveEvent } from '@/services/catalog/publication-details';
+import { usePublicCatalogQuery } from '@/features/location/use-public-catalog-query';
+import { CatalogQueryState } from '@/components/catalog-query-state';
+import { addCards } from '@/services/catalog/remote-projections';
+import { commercialImageSource } from '@/services/catalog/public-api';
 import { tokens } from '@/theme';
 
 import { useCatalogCity } from './catalog-city';
@@ -26,18 +30,27 @@ export function EventDetailScreen({
 }) {
   const { city, catalog } = useCatalogCity();
   const navigation = useBusinessNavigation(city.id, fromSearch);
-  const detail = resolveEvent(catalog, id);
+  const remote = usePublicCatalogQuery('get_event_v1', { p_city_id: city.id, p_event_id: id });
+  if ((remote.isFetching && !remote.data) || remote.isError)
+    return (
+      <CatalogScreen title="Evento" showBack editorial>
+        <CatalogQueryState query={remote} />
+      </CatalogScreen>
+    );
+  const detail = resolveEvent(remote.data ? addCards(catalog, [remote.data]) : catalog, id);
   if (!detail) return <PublicationUnavailable title="Evento indisponível" />;
   const { event, business } = detail;
   const category = catalog.categories.find(({ id }) => id === event.categoryId);
   const subcategory = catalog.subcategories.find(({ id }) => id === event.subcategoryId);
-  const photo = event.media?.id === 'concert' ? SHOWCASE_PHOTOS.concert : undefined;
+  const photo =
+    commercialImageSource(event.media?.id) ??
+    (event.media?.id === 'concert' ? SHOWCASE_PHOTOS.concert : undefined);
   return (
     <CatalogScreen title={event.name} subtitle={city.name + ' – ' + city.state} showBack editorial>
       {!!photo && (
         <View style={styles.media}>
           <PublicationMedia icon="calendar" source={photo} />
-          <Text style={styles.caption}>Foto ilustrativa</Text>
+          {!remote.data && <Text style={styles.caption}>Foto ilustrativa</Text>}
         </View>
       )}
       <View style={styles.program}>

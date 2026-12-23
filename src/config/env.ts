@@ -89,3 +89,25 @@ export const webMaps = {
       : process.env.EXPO_PUBLIC_GOOGLE_MAPS_WEB_API_KEY?.trim() || undefined,
   mapId: __DEV__ ? (webMapId ?? 'DEMO_MAP_ID') : webMapId === 'DEMO_MAP_ID' ? undefined : webMapId,
 };
+
+const developmentOrigin = 'https://cmrspcvahpcfsbnarrsj.supabase.co';
+
+export function parseCatalogEnv(source?: string, url?: string, publicKey?: string, isTest = false) {
+  const normalizedUrl = url?.trim().replace(/\/$/, '');
+  const key = publicKey?.trim();
+  return {
+    mode: source === 'mock' || isTest ? ('mock' as const) : ('remote' as const),
+    url:
+      normalizedUrl === developmentOrigin || normalizedUrl === developmentOrigin + '/rest/v1'
+        ? developmentOrigin
+        : undefined,
+    key: key && /^sb_publishable_[A-Za-z0-9_-]+$/.test(key) ? key : undefined,
+  };
+}
+
+export const catalogEnv = parseCatalogEnv(
+  process.env.EXPO_PUBLIC_CATALOG_SOURCE,
+  process.env.EXPO_PUBLIC_SUPABASE_URL,
+  process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  process.env.NODE_ENV === 'test',
+);

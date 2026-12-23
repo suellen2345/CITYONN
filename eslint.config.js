@@ -3,7 +3,13 @@ const expoConfig = require('eslint-config-expo/flat');
 const eslintPluginPrettierRecommended = require('eslint-plugin-prettier/recommended');
 
 module.exports = defineConfig([
-  globalIgnores(['dist/*', '.expo/*', 'coverage/*', '.agents/*']),
+  globalIgnores([
+    'dist/*',
+    '.expo/*',
+    'coverage/*',
+    '.agents/*',
+    'src/services/catalog/transport/*',
+  ]),
   expoConfig,
   eslintPluginPrettierRecommended,
 ]);

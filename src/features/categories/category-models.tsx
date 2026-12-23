@@ -11,6 +11,7 @@ import type { CityCatalog } from '@/services/catalog/catalog-source';
 import { discoverProducts, type ProductDestination } from '@/services/catalog/product-discovery';
 import { SectionTitle } from '@/components/section-title';
 import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
+import { commercialImageSource } from '@/services/catalog/public-api';
 import { tokens } from '@/theme';
 import type { CategoryModel } from '@/types';
 
@@ -70,7 +71,10 @@ function SegmentedCategory({
 }
 
 function photo(media?: string) {
-  return media ? (OFFER_PHOTOS[media] ?? PRODUCT_PHOTOS[media]) : undefined;
+  return (
+    commercialImageSource(media) ??
+    (media ? (OFFER_PHOTOS[media] ?? PRODUCT_PHOTOS[media]) : undefined)
+  );
 }
 
 function profiles({ content, openProfile }: ModelProps, title: string): Group {

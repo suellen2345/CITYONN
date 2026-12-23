@@ -6,6 +6,9 @@ import { CatalogAction } from '@/components/catalog-action';
 import { CatalogScreen } from '@/components/catalog-screen';
 import { useBusinessNavigation } from '@/features/business/use-business-navigation';
 import { useCatalogCity } from '@/features/location/catalog-city';
+import { usePublicCatalogQuery } from '@/features/location/use-public-catalog-query';
+import { CatalogQueryState } from '@/components/catalog-query-state';
+import { addCards, projectCoupon } from '@/services/catalog/remote-projections';
 import { resolveCoupon } from '@/services/catalog/publication-details';
 import { tokens } from '@/theme';
 
@@ -21,7 +24,19 @@ export function CouponDetailScreen({
 }) {
   const { city, catalog } = useCatalogCity();
   const navigation = useBusinessNavigation(city.id, fromSearch);
-  const detail = resolveCoupon(catalog, id);
+  const remote = usePublicCatalogQuery('get_coupon_v1', { p_city_id: city.id, p_coupon_id: id });
+  if ((remote.fetchStatus !== 'idle' && !remote.data) || remote.isError)
+    return (
+      <CatalogScreen title="Cupom" showBack editorial>
+        <CatalogQueryState query={remote} />
+      </CatalogScreen>
+    );
+  const detail = resolveCoupon(
+    remote.data
+      ? { ...addCards(catalog, [remote.data]), coupons: [projectCoupon(remote.data)] }
+      : catalog,
+    id,
+  );
   if (!detail) return <PublicationUnavailable title="Cupom indisponível" />;
   const { coupon, business } = detail;
   return (

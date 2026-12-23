@@ -94,3 +94,24 @@ As rotas ficam em `src/app/` (e não em `app/` na raiz) por ser o layout padrão
 ## Desenvolvendo com o OpenAI Codex
 
 Abra a pasta deste repositório (`frontend/`) como raiz no Codex. Ele lê o `AGENTS.md` da raiz e descobre as skills em `.agents/skills/`. Reinicie o Codex se adicionar skills com ele já aberto.
+
+## Catálogo público com Supabase
+
+Preencha as duas variáveis Supabase de `.env.example` com a URL e a chave
+publicável de `cityonn-dev`. O catálogo remoto é o modo padrão. Para rodar a
+demonstração local, defina `EXPO_PUBLIC_CATALOG_SOURCE=mock`. Os testes
+automatizados de interface usam essa fonte demonstrativa explicitamente pelo
+ambiente de teste.
+
+Para sincronizar o transporte, copie `contracts/public-v1.ts` e
+`contracts/public-v1.cjs` de `CITYONN-SS` para
+`src/services/catalog/transport/` e revise `public-v1.d.cts` quando mudarem as
+assinaturas dos validadores. O cliente usa o schema `api` e imagens pelo caminho
+público da Edge Function.
+
+Exporte com `npx expo export --platform web`. Sirva `dist` como SPA e
+configure o host para servir `index.html` nas rotas do aplicativo, mantendo os
+arquivos estáticos com seus caminhos originais. Assim perfis e detalhes com
+UUID são resolvidos no navegador, inclusive para registros criados após o build.
+Uma URL direta pode incluir `?cityId=<uuid>` para abrir o registro no contexto
+da cidade correspondente.

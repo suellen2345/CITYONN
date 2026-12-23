@@ -9,6 +9,9 @@ import { SectionTitle } from '@/components/section-title';
 import { VisualSelector } from '@/components/visual-selector';
 import { ProductCard } from '@/features/products/product-card';
 import { groupProductHits } from '@/services/catalog/product-discovery';
+import { CatalogQueryState } from '@/components/catalog-query-state';
+import { usePublicCatalogQuery } from '@/features/location/use-public-catalog-query';
+import { addCards } from '@/services/catalog/remote-projections';
 import { useCatalogCity } from '@/features/location/catalog-city';
 import type { CityCatalog } from '@/services/catalog/catalog-source';
 import {
@@ -41,28 +44,81 @@ export function GlobalSearchScreen() {
   return <CitySearch key={city.id} catalog={catalog} />;
 }
 
-function CitySearch({ catalog }: { catalog: CityCatalog }) {
+function CitySearch({ catalog: base }: { catalog: CityCatalog }) {
   const router = useRouter();
-  const { city } = catalog;
+  const { city } = base;
   const [term, setTerm] = useState('');
   const [filters, setFilters] = useState<SearchFilters>({});
   const [expanded, setExpanded] = useState(false);
   const [page, setPage] = useState(0);
+  const [cursors, setCursors] = useState<string[]>([]);
   const query = normalizeSearch(term);
+  const remote = !!base.isRemote;
+  const search = usePublicCatalogQuery(
+    'search_public_catalog_v1',
+    {
+      p_city_id: city.id,
+      p_term: term.trim(),
+      p_segment: filters.type ?? 'all',
+      p_category_slug: base.categories.find(({ id }) => id === filters.categoryId)?.slug,
+      p_subcategory_ids: filters.subcategoryId ? [filters.subcategoryId] : undefined,
+      p_order: filters.order,
+      p_limit: PAGE_SIZE,
+      p_cursor: page ? cursors[page - 1] : undefined,
+    },
+    remote && !!query,
+  );
+  const group = filters.type ? search.data?.groups[filters.type] : undefined;
+  const next = group?.page_info.next_cursor;
+  const cards = Object.values(search.data?.groups ?? {}).flatMap((item) => item.items);
+  const catalog = remote
+    ? {
+        ...addCards(base, cards),
+        coupons: cards.flatMap((card) =>
+          card.segment === 'coupons'
+            ? [
+                {
+                  id: card.id,
+                  name: card.title,
+                  establishmentId: card.advertiser.id,
+                  startsAt: search.data?.meta.server_time ?? '',
+                  endsAt: card.valid_until,
+                  categoryId: card.classifications[0]?.category_id ?? '',
+                  status: 'published' as const,
+                  moderated: false,
+                  benefit: card.title,
+                  conditions: '',
+                },
+              ]
+            : [],
+        ),
+      }
+    : base;
   const documents = projectSearchDocuments(catalog);
-  const matches = searchCatalog(documents, query);
-  const results = groupProductHits(catalog, filterSearch(matches, filters));
+  const matches = remote
+    ? cards.flatMap((card) => {
+        const hit = documents.find(
+          ({ hit }) => hit.id === card.id && hit.type === card.segment,
+        )?.hit;
+        return hit ? [hit] : [];
+      })
+    : searchCatalog(documents, query);
+  const results = groupProductHits(catalog, remote ? matches : filterSearch(matches, filters));
   const typeMatches = filterSearch(matches, { type: filters.type });
   const categories = catalog.categories.filter(
     ({ id }) =>
+      remote ||
       typeMatches.some(({ classifications }) =>
         classifications.some(({ categoryId }) => id === categoryId),
-      ) || id === filters.categoryId,
+      ) ||
+      id === filters.categoryId,
   );
   const subcategories = catalog.subcategories.filter(
     ({ id, categoryId }) =>
       categoryId === filters.categoryId &&
-      (id === filters.subcategoryId ||
+      (remote ||
+        id === filters.subcategoryId ||
+        remote ||
         typeMatches.some(({ classifications }) =>
           classifications.some(({ subcategoryId }) => id === subcategoryId),
         )),
@@ -208,7 +264,9 @@ function CitySearch({ catalog }: { catalog: CityCatalog }) {
           )}
         </View>
       )}
-      {!documents.length ? (
+      {remote && !!query && (search.isPending || search.isError) ? (
+        <CatalogQueryState query={search} />
+      ) : !remote && !documents.length ? (
         <CatalogEmpty message="Ainda não há conteúdo público nesta cidade." />
       ) : !query ? (
         <CatalogEmpty message="Busque produtos, negócios, serviços, ofertas, cupons ou eventos na sua cidade." />
@@ -225,7 +283,9 @@ function CitySearch({ catalog }: { catalog: CityCatalog }) {
         <View key={id} style={styles.group}>
           <SectionTitle compact title={LABELS[id] + ' (' + items.length + ')'} />
           {(type
-            ? items.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE)
+            ? remote
+              ? items
+              : items.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE)
             : items.slice(0, PREVIEW_SIZE)
           ).map((hit) =>
             hit.type === 'product-card' ? (
@@ -234,7 +294,7 @@ function CitySearch({ catalog }: { catalog: CityCatalog }) {
               <SearchResult key={hit.id} hit={hit} catalog={catalog} date={date} open={open} />
             ) : null,
           )}
-          {!type && items.length > PREVIEW_SIZE && (
+          {!type && (remote || items.length > PREVIEW_SIZE) && (
             <CatalogAction
               label={'Ver todos: ' + LABELS[id]}
               tone="text"
@@ -244,7 +304,28 @@ function CitySearch({ catalog }: { catalog: CityCatalog }) {
           )}
         </View>
       ))}
-      {!!type && results.length > PAGE_SIZE && (
+      {remote && !!type && (page > 0 || next) && (
+        <View style={styles.filters}>
+          <CatalogAction
+            label="Anterior"
+            tone="neutral"
+            disabled={!page}
+            onPress={() => setPage(page - 1)}
+          />
+          <Text style={styles.count}>Página {page + 1}</Text>
+          <CatalogAction
+            label="Próxima"
+            tone="neutral"
+            disabled={!next}
+            onPress={() => {
+              if (!next) return;
+              setCursors((current) => [...current.slice(0, page), next]);
+              setPage(page + 1);
+            }}
+          />
+        </View>
+      )}
+      {!remote && !!type && results.length > PAGE_SIZE && (
         <View style={styles.filters}>
           <CatalogAction
             label="Anterior"

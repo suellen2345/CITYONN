@@ -1,6 +1,7 @@
 import type { CityCatalog } from '@/services/catalog/catalog-source';
 
 export function selectHomeContent(catalog: CityCatalog) {
+  if (catalog.remoteHome) return catalog.remoteHome;
   const categories = catalog.categories
     .filter((category) => category.homeOrder !== undefined)
     .sort((a, b) => (a.homeOrder ?? 0) - (b.homeOrder ?? 0))

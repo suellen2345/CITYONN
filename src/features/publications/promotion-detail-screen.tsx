@@ -7,6 +7,10 @@ import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
 import { useBusinessNavigation } from '@/features/business/use-business-navigation';
 import { useCatalogCity } from '@/features/location/catalog-city';
 import { resolvePromotion } from '@/services/catalog/publication-details';
+import { usePublicCatalogQuery } from '@/features/location/use-public-catalog-query';
+import { CatalogQueryState } from '@/components/catalog-query-state';
+import { addCards } from '@/services/catalog/remote-projections';
+import { commercialImageSource } from '@/services/catalog/public-api';
 import { tokens } from '@/theme';
 
 import {
@@ -25,11 +29,56 @@ export function PromotionDetailScreen({
 }) {
   const { city, catalog } = useCatalogCity();
   const navigation = useBusinessNavigation(city.id, fromSearch);
-  const detail = resolvePromotion(catalog, id);
+  const remote = usePublicCatalogQuery('get_promotion_v1', {
+    p_city_id: city.id,
+    p_promotion_id: id,
+  });
+  const linked = remote.data;
+  const product = usePublicCatalogQuery(
+    'get_product_listing_v1',
+    {
+      p_city_id: city.id,
+      p_listing_id: linked?.listing_id ?? '',
+    },
+    linked?.listing_kind === 'product',
+  );
+  const serviceQuery = usePublicCatalogQuery(
+    'get_service_listing_v1',
+    {
+      p_city_id: city.id,
+      p_listing_id: linked?.listing_id ?? '',
+    },
+    linked?.listing_kind === 'service',
+  );
+  if ((remote.isFetching && !remote.data) || remote.isError)
+    return (
+      <CatalogScreen title="Promoção" showBack editorial>
+        <CatalogQueryState query={remote} />
+      </CatalogScreen>
+    );
+  if ((product.isFetching && !product.data) || product.isError)
+    return (
+      <CatalogScreen title="Promoção" showBack editorial>
+        <CatalogQueryState query={product} />
+      </CatalogScreen>
+    );
+  if ((serviceQuery.isFetching && !serviceQuery.data) || serviceQuery.isError)
+    return (
+      <CatalogScreen title="Promoção" showBack editorial>
+        <CatalogQueryState query={serviceQuery} />
+      </CatalogScreen>
+    );
+  const target = product.data ?? serviceQuery.data;
+  const detail = resolvePromotion(
+    linked && target ? addCards(catalog, [linked, target]) : catalog,
+    id,
+  );
   if (!detail) return <PublicationUnavailable title="Promoção indisponível" />;
   const { offer, business, related } = detail;
   const photo = offer.mediaId
-    ? (OFFER_PHOTOS[offer.mediaId] ?? PRODUCT_PHOTOS[offer.mediaId])
+    ? (commercialImageSource(offer.mediaId) ??
+      OFFER_PHOTOS[offer.mediaId] ??
+      PRODUCT_PHOTOS[offer.mediaId])
     : undefined;
   const service = related.kind === 'service' ? related.service : undefined;
   const relatedName = related.kind === 'product' ? related.listing.name : related.service.name;

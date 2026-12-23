@@ -7,6 +7,10 @@ import { PriceText } from '@/components/price-text';
 import { OFFER_PHOTOS } from '@/constants/catalog-photos';
 import { useCatalogCity } from '@/features/location/catalog-city';
 import { resolveService } from '@/services/catalog/business-discovery';
+import { usePublicCatalogQuery } from '@/features/location/use-public-catalog-query';
+import { CatalogQueryState } from '@/components/catalog-query-state';
+import { addCards, projectContacts } from '@/services/catalog/remote-projections';
+import { commercialImageSource } from '@/services/catalog/public-api';
 import { tokens } from '@/theme';
 
 import { ContactChannels } from './contact-channels';
@@ -22,7 +26,25 @@ export function ServiceDetailScreen({
 }) {
   const { catalog, city } = useCatalogCity();
   const navigation = useBusinessNavigation(city.id, fromSearch);
-  const details = resolveService(catalog, id);
+  const remote = usePublicCatalogQuery('get_service_listing_v1', {
+    p_city_id: city.id,
+    p_listing_id: id,
+  });
+  if ((remote.isFetching && !remote.data) || remote.isError)
+    return (
+      <CatalogScreen title="Serviço" showBack editorial>
+        <CatalogQueryState query={remote} />
+      </CatalogScreen>
+    );
+  const details = resolveService(
+    remote.data
+      ? {
+          ...addCards(catalog, [remote.data]),
+          contacts: projectContacts(remote.data.advertiser.id, remote.data.contacts),
+        }
+      : catalog,
+    id,
+  );
   if (!details)
     return (
       <CatalogScreen title="Serviço indisponível" showBack editorial>
@@ -47,7 +69,10 @@ export function ServiceDetailScreen({
       <View style={styles.hero}>
         <CatalogPhoto
           fallbackIcon="briefcase"
-          source={service.media ? OFFER_PHOTOS[service.media.id] : undefined}
+          source={
+            commercialImageSource(service.media?.id) ??
+            (service.media ? OFFER_PHOTOS[service.media.id] : undefined)
+          }
           style={styles.photo}
         />
         <View style={styles.body}>

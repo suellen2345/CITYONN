@@ -5,6 +5,7 @@ import { CatalogPhoto } from '@/components/catalog-photo';
 import { PriceText } from '@/components/price-text';
 import { OFFER_PHOTOS } from '@/constants/catalog-photos';
 import type { CityCatalog } from '@/services/catalog/catalog-source';
+import { commercialImageSource } from '@/services/catalog/public-api';
 import { tokens } from '@/theme';
 
 export const ATTENDANCE_LABELS = { onsite: 'Presencial', home: 'Em domicílio', remote: 'Remoto' };
@@ -39,7 +40,10 @@ export function ServiceCard({
     >
       <CatalogPhoto
         fallbackIcon="briefcase"
-        source={service.media ? OFFER_PHOTOS[service.media.id] : undefined}
+        source={
+          commercialImageSource(service.media?.id) ??
+          (service.media ? OFFER_PHOTOS[service.media.id] : undefined)
+        }
         style={styles.photo}
       />
       <View style={styles.body}>

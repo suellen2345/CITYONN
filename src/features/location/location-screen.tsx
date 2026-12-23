@@ -1,14 +1,19 @@
+import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSegments } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { CatalogQueryState } from '@/components/catalog-query-state';
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { SearchField } from '@/components/search-field';
 import { VisualSelector } from '@/components/visual-selector';
 import { CompanyCard } from '@/features/categories/company-card';
 import { publicDetailPath } from '@/features/navigation/public-tabs';
+import { catalogEnv } from '@/config/env';
+import { catalogQueryClient } from '@/services/catalog/catalog-query-client';
+import { getRemoteMap } from '@/services/catalog/remote-catalog';
 import { tokens } from '@/theme';
 import { externalDirectionsUrl, openExternalDirections } from '@/utils/external-directions';
 import { cityViewport, formatDistance } from '@/utils/geography';
@@ -56,14 +61,38 @@ function CityMap() {
   const [selectedId, setSelected] = useState<string>();
   const [directionsError, setDirectionsError] = useState(false);
   const list = mode === 'Lista';
-  const entries = commercialLocations(catalog);
   const categories = catalog.categories;
   const subcategories = catalog.subcategories.filter(
     ({ categoryId: parent }) => parent === categoryId,
   );
   const category = categories.find(({ id }) => id === categoryId);
   const subcategory = subcategories.find(({ id }) => id === subcategoryId);
-  const visible = filterCommercialLocations(entries, query, categoryId, subcategoryId, origin);
+  const remote = catalogEnv.mode === 'remote';
+  const map = useQuery(
+    {
+      queryKey: ['public-map', city.id, category?.slug, subcategoryId, query.trim()],
+      queryFn: ({ signal }) =>
+        getRemoteMap(
+          {
+            p_city_id: city.id,
+            p_term: query.trim() || undefined,
+            p_category_slug: category?.slug,
+            p_subcategory_ids: subcategoryId ? [subcategoryId] : undefined,
+          },
+          signal,
+        ),
+      enabled: remote && focused,
+    },
+    catalogQueryClient,
+  );
+  const entries = commercialLocations(map.data ? { ...catalog, ...map.data } : catalog);
+  const visible = filterCommercialLocations(
+    entries,
+    remote ? '' : query,
+    categoryId,
+    subcategoryId,
+    origin,
+  );
   const selected = visible.find(({ marker }) => marker.id === selectedId);
   if (selectedId && !selected) {
     setSelected(undefined);
@@ -238,7 +267,8 @@ function CityMap() {
           })}
         </>
       )}
-      {!visible.length && <CatalogEmpty message={emptyMessage} />}
+      {remote && <CatalogQueryState query={map} />}
+      {!visible.length && (!remote || map.isSuccess) && <CatalogEmpty message={emptyMessage} />}
     </CatalogScreen>
   );
 }

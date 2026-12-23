@@ -1,6 +1,10 @@
 import { useRouter, useSegments } from 'expo-router';
 import { useState } from 'react';
 
+import { CatalogAction } from '@/components/catalog-action';
+import { CatalogQueryState } from '@/components/catalog-query-state';
+import { usePublicCatalogQuery } from '@/features/location/use-public-catalog-query';
+import { projectIdentity } from '@/services/catalog/remote-projections';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { SearchField } from '@/components/search-field';
 import { useCatalogCity } from '@/features/location/catalog-city';
@@ -14,12 +18,33 @@ export function PriceComparisonScreen() {
   const segments = useSegments();
   const { catalog, city } = useCatalogCity();
   const [query, setQuery] = useState('');
+  const [cursor, setCursor] = useState<string>();
+  const remote = !!catalog.isRemote;
+  const comparable = usePublicCatalogQuery(
+    'list_comparable_products_v1',
+    {
+      p_city_id: city.id,
+      p_term: query.trim() || undefined,
+      p_cursor: cursor,
+    },
+    remote,
+  );
   const eligible = discoverProducts(catalog)
     .filter((entry) => entry.kind === 'catalogo')
     .filter((entry) => entry.quotes.length >= 2);
-  const results = eligible.filter((entry) =>
-    matchesSearch(query, [entry.product.name, entry.product.brand, entry.product.model]),
-  );
+  const results = remote
+    ? (comparable.data?.items.map((item) => ({
+        kind: 'catalogo' as const,
+        id: item.id,
+        product: projectIdentity(item),
+        listings: [],
+        quotes: [],
+        lowest: item.minimum_cents,
+        establishmentCount: item.establishment_count,
+      })) ?? [])
+    : eligible.filter((entry) =>
+        matchesSearch(query, [entry.product.name, entry.product.brand, entry.product.model]),
+      );
   return (
     <CatalogScreen
       title="Comparar preços"
@@ -31,10 +56,18 @@ export function PriceComparisonScreen() {
         accessibilityLabel="Buscar produto para comparar"
         placeholder="Nome ou marca"
         value={query}
-        onChangeText={setQuery}
-        onClear={() => setQuery('')}
+        onChangeText={(value) => {
+          setQuery(value);
+          setCursor(undefined);
+        }}
+        onClear={() => {
+          setQuery('');
+          setCursor(undefined);
+        }}
       />
-      {results.length ? (
+      {remote && (comparable.isPending || comparable.isError) ? (
+        <CatalogQueryState query={comparable} />
+      ) : results.length ? (
         results.map((entry) => (
           <ProductCard
             key={entry.id}
@@ -51,6 +84,16 @@ export function PriceComparisonScreen() {
               ? 'Nenhum produto encontrado com este termo.'
               : 'Nenhum produto tem preços atualizados em dois estabelecimentos nesta cidade.'
           }
+        />
+      )}
+      {!!cursor && (
+        <CatalogAction label="Primeira página" tone="text" onPress={() => setCursor(undefined)} />
+      )}
+      {!!comparable.data?.page_info.next_cursor && (
+        <CatalogAction
+          label="Próxima página"
+          tone="neutral"
+          onPress={() => setCursor(comparable.data?.page_info.next_cursor ?? undefined)}
         />
       )}
     </CatalogScreen>

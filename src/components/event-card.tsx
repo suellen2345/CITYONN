@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SHOWCASE_PHOTOS } from '@/constants/catalog-photos';
 import type { CatalogEvent } from '@/services/catalog/catalog-source';
 import { publicDetailPath } from '@/features/navigation/public-tabs';
+import { commercialImageSource } from '@/services/catalog/public-api';
 import { tokens } from '@/theme';
 
 import { AppIcon } from './app-icon';
@@ -24,7 +25,9 @@ export function EventCard({
 }) {
   const router = useRouter();
   const segments = useSegments();
-  const photo = event.media?.id === 'concert' ? SHOWCASE_PHOTOS.concert : undefined;
+  const photo =
+    commercialImageSource(event.media?.id) ??
+    (event.media?.id === 'concert' ? SHOWCASE_PHOTOS.concert : undefined);
   return (
     <Pressable
       accessibilityRole="button"
