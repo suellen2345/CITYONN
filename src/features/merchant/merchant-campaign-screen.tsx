@@ -33,6 +33,8 @@ import {
 } from './merchant-content';
 import { QueryError, useContentCache } from './merchant-content-screen';
 import { MerchantField } from './merchant-fields';
+import { submitCorrection } from './merchant-moderation';
+import { PublicationHistory } from './merchant-moderation-screen';
 import { useMerchantSession } from './merchant-session';
 
 async function loadOptions(advertiser: string) {
@@ -149,6 +151,7 @@ function CampaignForm({
   const [venue, setVenue] = useState(campaign?.event?.venue ?? '');
   const [address, setAddress] = useState(campaign?.event?.address ?? '');
   const [busy, setBusy] = useState(false);
+  const [correcting, setCorrecting] = useState(false);
   const [remove, setRemove] = useState(false);
   const [cursors, setCursors] = useState<string[]>([]);
   const running = useRef(false);
@@ -156,6 +159,11 @@ function CampaignForm({
   const ended = !!campaign?.ended;
   const [openedAt] = useState(Date.now);
   const expired = !!campaign && !draft && Date.parse(campaign.ends) <= openedAt;
+  const canCorrect =
+    merchant.status === 'approved' &&
+    campaign?.moderation === 'blocked' &&
+    (campaign.status === 'published' || campaign.status === 'paused');
+  const correctionMode = correcting && canCorrect;
   const readOnly =
     merchant.status === 'suspended' ||
     (!!campaign &&
@@ -335,37 +343,105 @@ function CampaignForm({
     }, 'Imagem salva.');
   }
 
+  const descriptionField = (
+    <MerchantField
+      label={kind === 'coupon' ? 'Descrição do benefício' : 'Descrição'}
+      value={description}
+      onChangeText={setDescription}
+      editable={editable || (correctionMode && !busy)}
+      multiline
+      maxLength={4000}
+    />
+  );
+  const conditionsField = (
+    <MerchantField
+      label={kind === 'event' ? 'Condições de ingresso' : 'Condições de utilização'}
+      value={conditions}
+      onChangeText={setConditions}
+      multiline
+      maxLength={4000}
+      editable={editable || (correctionMode && promotion && !busy)}
+    />
+  );
+
   return (
     <>
       {campaign && (
         <SectionTitle
           compact
           title={
-            situationLabels[
-              campaign.moderation !== 'clear'
-                ? 'moderated'
-                : campaign.status === 'archived'
-                  ? 'archived'
-                  : ended
-                    ? 'ended'
-                    : expired
-                      ? 'expired'
-                      : campaign.status === 'published' && Date.parse(campaign.starts) > openedAt
-                        ? 'scheduled'
-                        : campaign.status
-            ]
+            campaign.status === 'archived'
+              ? situationLabels.archived
+              : campaign.moderation === 'in_review'
+                ? 'Correção em revisão'
+                : situationLabels[
+                    campaign.moderation !== 'clear'
+                      ? 'moderated'
+                      : ended
+                        ? 'ended'
+                        : expired
+                          ? 'expired'
+                          : campaign.status === 'published' &&
+                              Date.parse(campaign.starts) > openedAt
+                            ? 'scheduled'
+                            : campaign.status
+                  ]
           }
         />
       )}
-      {readOnly && <CatalogEmpty message="Este conteúdo está disponível para consulta." />}
+      {readOnly && !correctionMode && (
+        <CatalogEmpty message="Este conteúdo está disponível para consulta." />
+      )}
       {!!message && <CatalogEmpty message={message} />}
+
+      {campaign && (
+        <PublicationHistory
+          merchant={merchant}
+          kind={kind}
+          content={campaign.id}
+          onCorrect={
+            canCorrect && !correcting && !busy
+              ? (values) => {
+                  if (values) {
+                    setTitle(values.title);
+                    if (kind === 'promotion') setConditions(values.text);
+                    else setDescription(values.text);
+                  }
+                  setCorrecting(true);
+                }
+              : undefined
+          }
+        />
+      )}
+      {correctionMode && (
+        <CatalogEmpty message="Edite o título e o texto principal da versão corrigida." />
+      )}
       <MerchantField
         label={kind === 'event' ? 'Nome do evento' : 'Título'}
         value={title}
         onChangeText={setTitle}
         maxLength={160}
-        editable={editable}
+        editable={editable || (correctionMode && !busy)}
       />
+      {correctionMode && (promotion ? conditionsField : descriptionField)}
+      {correctionMode && campaign && (
+        <CatalogAction
+          label="Enviar correção para revisão"
+          loading={busy}
+          onPress={() =>
+            void run(async () => {
+              await submitCorrection(
+                merchant.id,
+                kind,
+                campaign.id,
+                title,
+                kind === 'promotion' ? conditions : description,
+              );
+              setCorrecting(false);
+            }, 'Correção enviada para revisão.')
+          }
+        />
+      )}
       <Choice
         label="Cidade"
         items={cities}
@@ -445,14 +521,7 @@ function CampaignForm({
         </>
       ) : (
         <>
-          <MerchantField
-            label={kind === 'coupon' ? 'Descrição do benefício' : 'Descrição'}
-            value={description}
-            onChangeText={setDescription}
-            editable={editable}
-            multiline
-            maxLength={4000}
-          />
+          {!correctionMode && descriptionField}
           <Choice
             label="Classificação"
             items={eligibleCategories}
@@ -577,14 +646,8 @@ function CampaignForm({
         editable={editable}
         maxLength={16}
       />
-      <MerchantField
-        label={kind === 'event' ? 'Condições de ingresso' : 'Condições de utilização'}
-        value={conditions}
-        onChangeText={setConditions}
-        multiline
-        maxLength={4000}
-        editable={editable}
-      />
+      {(!correctionMode || !promotion) && conditionsField}
+
       {!readOnly && (
         <CatalogAction
           label={draft ? 'Salvar rascunho' : 'Salvar alterações'}

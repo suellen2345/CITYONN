@@ -22,7 +22,7 @@ export const situationLabels = {
   published: 'Publicado',
   paused: 'Pausado',
   archived: 'Arquivado',
-  moderated: 'Em moderação',
+  moderated: 'Retirado por moderação',
   scheduled: 'Agendado',
   expired: 'Expirado',
   ended: 'Encerrado',

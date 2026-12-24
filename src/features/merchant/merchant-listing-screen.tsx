@@ -32,6 +32,8 @@ import {
 } from './merchant-content';
 import { QueryError, useContentCache } from './merchant-content-screen';
 import { MerchantField } from './merchant-fields';
+import { submitCorrection } from './merchant-moderation';
+import { PublicationHistory } from './merchant-moderation-screen';
 import { useMerchantSession } from './merchant-session';
 
 const pricingOptions = [
@@ -140,11 +142,17 @@ function ListingForm({
   const [pricing, setPricing] = useState<Listing['pricing']>(listing?.pricing ?? 'fixed');
   const [price, setPrice] = useState(formatEditablePrice(listing?.price));
   const [busy, setBusy] = useState(false);
+  const [correcting, setCorrecting] = useState(false);
   const [removeImage, setRemoveImage] = useState(false);
   const running = useRef(false);
   const product = kind === 'product_listing';
   const draft = !listing || listing.status === 'draft';
   const approved = merchant.status === 'approved';
+  const canCorrect =
+    merchant.status === 'approved' &&
+    listing?.moderation === 'blocked' &&
+    (listing.status === 'published' || listing.status === 'paused');
+  const correctionMode = correcting && canCorrect;
   const readOnly =
     merchant.status === 'suspended' ||
     (!!listing &&
@@ -256,18 +264,53 @@ function ListingForm({
 
   return (
     <>
-      {listing && <SectionTitle title={situationLabels[listing.status]} compact />}
-      {readOnly && <CatalogEmpty message="Este conteúdo está disponível para consulta." />}
+      {listing && (
+        <SectionTitle
+          title={
+            listing.status === 'archived'
+              ? situationLabels.archived
+              : listing.moderation === 'in_review'
+                ? 'Correção em revisão'
+                : situationLabels[listing.moderation === 'blocked' ? 'moderated' : listing.status]
+          }
+          compact
+        />
+      )}
+      {readOnly && !correctionMode && (
+        <CatalogEmpty message="Este conteúdo está disponível para consulta." />
+      )}
       {message !== '' && <CatalogEmpty message={message} />}
       {message.includes('Recarregue') && (
         <CatalogAction label="Recarregar dados do formulário" tone="secondary" onPress={reload} />
+      )}
+
+      {listing && (
+        <PublicationHistory
+          merchant={merchant}
+          kind={kind}
+          content={listing.id}
+          onCorrect={
+            canCorrect && !correcting && !busy
+              ? (values) => {
+                  if (values) {
+                    setTitle(values.title);
+                    setDescription(values.text);
+                  }
+                  setCorrecting(true);
+                }
+              : undefined
+          }
+        />
+      )}
+      {correctionMode && (
+        <CatalogEmpty message="Edite o título e o texto principal da versão corrigida." />
       )}
       <MerchantField
         label="Título"
         value={title}
         onChangeText={setTitle}
         maxLength={160}
-        editable={!readOnly && !busy}
+        editable={(!readOnly || correctionMode) && !busy}
       />
       <MerchantField
         label="Descrição"
@@ -275,8 +318,21 @@ function ListingForm({
         onChangeText={setDescription}
         multiline
         maxLength={4000}
-        editable={!readOnly && !busy}
+        editable={(!readOnly || correctionMode) && !busy}
       />
+
+      {correctionMode && listing && (
+        <CatalogAction
+          label="Enviar correção para revisão"
+          loading={busy}
+          onPress={() =>
+            void run(async () => {
+              await submitCorrection(merchant.id, kind, listing.id, title, description);
+              setCorrecting(false);
+            }, 'Correção enviada para revisão.')
+          }
+        />
+      )}
       <Choice
         label="Cidade"
         items={cities}

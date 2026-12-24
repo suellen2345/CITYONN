@@ -75,19 +75,42 @@ export function MerchantDashboard({ merchant }: { merchant: Merchant }) {
     queryKey: [...key, 'counts'],
     queryFn: () => loadCommercialCounts(merchant.id),
   });
+  const moderated = useQuery({
+    queryKey: [...key, 'moderated'],
+    queryFn: () => loadContentPage(merchant.id, { situation: 'moderated' }),
+  });
   if (dashboard.isPending) return <CatalogEmpty message="Carregando indicadores…" />;
   if (dashboard.isError) return <QueryError retry={() => void dashboard.refetch()} />;
   return (
     <>
-      <SectionTitle title="Publicações por estado" compact />
+      <SectionTitle title="Situações comerciais registradas" compact />
       <View style={styles.metrics}>
         {dashboard.data.map(({ status, count }) => (
           <View key={status} style={styles.metric}>
             <Text style={styles.count}>{count}</Text>
-            <Text style={styles.text}>{situationLabels[status]}</Text>
+            <Text style={styles.text}>
+              {status === 'published' ? 'Com publicação registrada' : situationLabels[status]}
+            </Text>
           </View>
         ))}
       </View>
+      <CatalogAction
+        label="Moderação e correções"
+        tone="row"
+        onPress={() =>
+          router.push({
+            pathname: '/anunciante/[secao]',
+            params: { secao: 'conteudos', situacao: 'moderated' },
+          })
+        }
+      />
+      {moderated.isError && <QueryError retry={() => void moderated.refetch()} />}
+      {moderated.data?.items.slice(0, 3).map((item) => (
+        <Text key={item.kind + item.id} style={styles.text}>
+          {item.title} ·{' '}
+          {item.moderation === 'in_review' ? 'Correção em revisão' : 'Retirado por moderação'}
+        </Text>
+      ))}
       <CatalogAction
         label="Conteúdos que precisam de atenção"
         tone="row"
@@ -119,15 +142,15 @@ export function QueryError({ retry }: { retry: () => void }) {
 
 export function MerchantContentCenter({
   merchant,
-  attention,
+  initialSituation,
 }: {
   merchant: Merchant;
-  attention: boolean;
+  initialSituation?: 'attention' | 'moderated';
 }) {
   const router = useRouter();
   const { key, refresh } = useContentCache(merchant);
   const [kind, setKind] = useState<ContentKind | 'all'>('all');
-  const [situation, setSituation] = useState(attention ? 'attention' : 'all');
+  const [situation, setSituation] = useState<string>(initialSituation ?? 'all');
   const [input, setInput] = useState('');
   const [term, setTerm] = useState('');
   const [cursors, setCursors] = useState<Pick<ContentRow, 'id' | 'kind'>[]>([]);
@@ -273,7 +296,10 @@ export function MerchantContentCenter({
           <View key={row.kind + row.id} style={styles.card}>
             <SectionTitle title={row.title} compact />
             <Text style={styles.text}>
-              {kindLabels[row.kind]} · {situationLabels[row.situation]}
+              {kindLabels[row.kind]} ·{' '}
+              {row.situation === 'moderated' && row.moderation === 'in_review'
+                ? 'Correção em revisão'
+                : situationLabels[row.situation]}
             </Text>
             <Text style={styles.text}>
               {(row.endsAt ? 'Vigência até ' : 'Atualizado em ') +
@@ -285,7 +311,13 @@ export function MerchantContentCenter({
               </Text>
             ))}
             <CatalogAction
-              label={editable ? 'Editar' : 'Ver detalhes'}
+              label={
+                row.moderation !== 'clear'
+                  ? 'Ver moderação e correções'
+                  : editable
+                    ? 'Editar'
+                    : 'Ver detalhes'
+              }
               tone="secondary"
               disabled={busy}
               onPress={() => openListing(sections[row.kind], row.id)}

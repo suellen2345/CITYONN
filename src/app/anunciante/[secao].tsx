@@ -15,7 +15,7 @@ export default function MerchantSectionRoute() {
     <MerchantAreaScreen
       section={secao}
       content={id}
-      attention={situacao === 'attention'}
+      initialSituation={situacao === 'attention' || situacao === 'moderated' ? situacao : undefined}
       saved={salvo === '1'}
     />
   );

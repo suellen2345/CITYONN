@@ -147,6 +147,7 @@ type CommercialRpc =
   | 'advertiser_catalog_v1'
   | 'advertiser_request_catalog_link_v1'
   | 'advertiser_history_v1'
+  | 'advertiser_submit_correction_v1'
   | 'advertiser_update_profile_v1'
   | 'advertiser_prepare_registration_v1'
   | 'advertiser_remove_registration_scope_v1'

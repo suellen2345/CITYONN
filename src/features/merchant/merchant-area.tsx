@@ -263,12 +263,12 @@ export type MerchantSection = keyof typeof sections;
 export function MerchantAreaScreen({
   section,
   content,
-  attention = false,
+  initialSituation,
   saved = false,
 }: {
   section?: MerchantSection;
   content?: string;
-  attention?: boolean;
+  initialSituation?: 'attention' | 'moderated';
   saved?: boolean;
 }) {
   const area = useContext(Area);
@@ -337,7 +337,11 @@ export function MerchantAreaScreen({
       ) : section === 'dashboard' && merchant ? (
         <MerchantDashboard merchant={merchant} />
       ) : section === 'conteudos' && merchant ? (
-        <MerchantContentCenter key={String(attention)} merchant={merchant} attention={attention} />
+        <MerchantContentCenter
+          key={initialSituation ?? 'all'}
+          merchant={merchant}
+          initialSituation={initialSituation}
+        />
       ) : campaign && merchant ? (
         <>
           {saved && <CatalogEmpty message="Rascunho salvo." />}
