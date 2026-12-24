@@ -39,7 +39,7 @@ function options<T extends string>(labels: Record<T, string>): Option<T>[] {
   return (Object.keys(labels) as T[]).map((id) => ({ id, name: labels[id] }));
 }
 
-function Choice<T extends string>({
+export function Choice<T extends string>({
   label,
   items,
   value,
@@ -1082,7 +1082,7 @@ function ProfileImages({
   });
 }
 
-function ImageActions({
+export function ImageActions({
   title,
   uri,
   media,
@@ -1130,7 +1130,10 @@ function ImageActions({
       {preview && token && catalogEnv.key && !failed ? (
         <Image
           accessibilityLabel={title}
-          source={{ uri, headers: { Authorization: 'Bearer ' + token, apikey: catalogEnv.key } }}
+          source={{
+            uri: preview,
+            headers: { Authorization: 'Bearer ' + token, apikey: catalogEnv.key },
+          }}
           style={styles.image}
           resizeMode="contain"
           onError={() => setFailed(true)}

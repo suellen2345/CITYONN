@@ -25,21 +25,21 @@ export const contactTypes = {
   social: 'Rede social',
 } as const;
 
-function object(value: unknown): value is Record<string, unknown> {
+export function object(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 export function uuid(value: unknown): value is string {
   return typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 }
-function nullableText(value: unknown) {
+export function nullableText(value: unknown) {
   if (value === null || typeof value === 'string') return value;
   throw Error('Resposta comercial inválida.');
 }
-function requiredText(value: unknown) {
+export function requiredText(value: unknown) {
   if (typeof value === 'string') return value;
   throw Error('Resposta comercial inválida.');
 }
-function flag(value: unknown) {
+export function flag(value: unknown) {
   if (typeof value === 'boolean') return value;
   throw Error('Resposta comercial inválida.');
 }
@@ -47,16 +47,16 @@ function coordinate(value: unknown) {
   if (value === null || (typeof value === 'number' && Number.isFinite(value))) return value;
   throw Error('Resposta comercial inválida.');
 }
-function id(value: unknown) {
+export function id(value: unknown) {
   if (uuid(value)) return value;
   throw Error('Resposta comercial inválida.');
 }
-function choice<T extends string>(value: unknown, choices: readonly T[]): T {
+export function choice<T extends string>(value: unknown, choices: readonly T[]): T {
   const match = choices.find((item) => item === value);
   if (match) return match;
   throw Error('Resposta comercial inválida.');
 }
-function rows<T>(value: unknown, parse: (row: Record<string, unknown>) => T) {
+export function rows<T>(value: unknown, parse: (row: Record<string, unknown>) => T) {
   if (!Array.isArray(value)) throw Error('Resposta comercial inválida.');
   return value.map((row: unknown) => {
     if (!object(row)) throw Error('Resposta comercial inválida.');
@@ -137,6 +137,14 @@ export type Dashboard = ReturnType<typeof parseDashboard>;
 type CommercialRpc =
   | 'advertiser_create_v1'
   | 'advertiser_dashboard_v1'
+  | 'advertiser_content_center_v1'
+  | 'advertiser_content_v1'
+  | 'advertiser_save_content_v1'
+  | 'advertiser_edit_listing_v1'
+  | 'advertiser_publication_state_v1'
+  | 'advertiser_confirm_price_v1'
+  | 'advertiser_catalog_v1'
+  | 'advertiser_request_catalog_link_v1'
   | 'advertiser_history_v1'
   | 'advertiser_update_profile_v1'
   | 'advertiser_prepare_registration_v1'
@@ -154,6 +162,12 @@ export async function commercialRpc(
   const { data, error } = await merchantClient.schema('api').rpc(name, args);
   if (error) {
     if (error.code === '42501') throw Error('Esta ação não está disponível neste cadastro.');
+    if (error.code === '40001') throw Error('O conte?do mudou. Recarregue antes de salvar.');
+    if (error.code === '23P01') throw Error('Já existe uma promoção neste intervalo.');
+    if (error.message === 'PROMOTION_PRICE_CONFLICT')
+      throw Error('O preço informado entra em conflito com uma promoção vigente ou agendada.');
+    if (error.message === 'PUBLICATION_REQUIREMENTS_NOT_MET')
+      throw Error('Confira a cidade, a classificação, a unidade e o contato comercial público.');
     if (error.code === '23503')
       throw Error('A cidade tem uma unidade ou conteúdo vinculado e não pode ser removida.');
     if (error.code === '23505') throw Error('Já existe um cadastro ou pedido com esses dados.');
@@ -251,13 +265,14 @@ export async function privateImage(token: string, media: string, signal: AbortSi
 
 export async function changeImage(
   advertiser: string,
-  kind: 'logo' | 'cover',
+  kind: 'logo' | 'cover' | 'product_listing' | 'service_listing',
   previous: string | null,
   body?: ArrayBuffer,
+  target = advertiser,
 ) {
   if (!merchantClient) throw Error('Serviço de imagens indisponível.');
   const { error } = await merchantClient.functions.invoke(
-    ['commercial-images-v1', 'advertisers', advertiser, kind, advertiser].join('/'),
+    ['commercial-images-v1', 'advertisers', advertiser, kind, target].join('/'),
     {
       method: body ? 'PUT' : 'DELETE',
       headers: {

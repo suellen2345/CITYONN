@@ -1,3 +1,4 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Redirect, Slot, useRouter } from 'expo-router';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
@@ -5,6 +6,7 @@ import { AppState } from 'react-native';
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { SectionTitle } from '@/components/section-title';
+import { catalogQueryClient } from '@/services/catalog/catalog-query-client';
 
 import { merchantClient, validName } from './merchant-auth';
 import {
@@ -15,6 +17,8 @@ import {
   type Merchant,
 } from './merchant-authority';
 import { CommercialProfile, CreateCommercialDraft } from './merchant-commercial-screen';
+import { MerchantContentCenter, MerchantDashboard } from './merchant-content-screen';
+import { MerchantListingScreen } from './merchant-listing-screen';
 import { MerchantField } from './merchant-fields';
 import { useMerchantSession } from './merchant-session';
 
@@ -42,7 +46,9 @@ export function MerchantAreaLayout() {
   if (session === undefined) return <AreaMessage message="Restaurando sessão…" />;
   if (!session?.user.email_confirmed_at) return <Redirect href="/entrar" />;
   return (
-    <MerchantGate key={session.user.id} userId={session.user.id} token={session.access_token} />
+    <QueryClientProvider client={catalogQueryClient}>
+      <MerchantGate key={session.user.id} userId={session.user.id} token={session.access_token} />
+    </QueryClientProvider>
   );
 }
 
@@ -125,6 +131,7 @@ function MerchantGate({ userId, token }: { userId: string; token: string }) {
     try {
       const { error } = await merchantClient.auth.signOut({ scope: 'local' });
       if (error) throw error;
+      catalogQueryClient.removeQueries({ queryKey: ['merchant-content', userId] });
       router.replace('/entrar');
     } catch {
       setLogoutFailed(true);
@@ -243,11 +250,23 @@ const sections = {
   perfil: 'Perfil comercial',
   conteudos: 'Central de conteúdos',
   configuracoes: 'Configurações',
+  produto: 'Produto',
+  servico: 'Serviço',
 };
 
 export type MerchantSection = keyof typeof sections;
 
-export function MerchantAreaScreen({ section }: { section?: MerchantSection }) {
+export function MerchantAreaScreen({
+  section,
+  content,
+  attention = false,
+  saved = false,
+}: {
+  section?: MerchantSection;
+  content?: string;
+  attention?: boolean;
+  saved?: boolean;
+}) {
   const area = useContext(Area);
   const router = useRouter();
   if (!area) return null;
@@ -258,7 +277,13 @@ export function MerchantAreaScreen({ section }: { section?: MerchantSection }) {
   if (merchant) destinations.push('dashboard', 'perfil', 'conteudos');
   destinations.push('configuracoes');
 
-  if (section && !destinations.includes(section)) return <Redirect href="/anunciante" />;
+  const listing = section === 'produto' || section === 'servico';
+  if (
+    section &&
+    !destinations.includes(section) &&
+    !(listing && merchant && (content || merchant.status !== 'suspended'))
+  )
+    return <Redirect href="/anunciante" />;
 
   return (
     <CatalogScreen
@@ -297,8 +322,19 @@ export function MerchantAreaScreen({ section }: { section?: MerchantSection }) {
         ) : (
           <CreateCommercialDraft onCreate={selectMerchant} />
         )
-      ) : section ? (
-        <CatalogEmpty message="Esta funcionalidade ainda não está disponível no aplicativo." />
+      ) : section === 'dashboard' && merchant ? (
+        <MerchantDashboard merchant={merchant} />
+      ) : section === 'conteudos' && merchant ? (
+        <MerchantContentCenter key={String(attention)} merchant={merchant} attention={attention} />
+      ) : listing && merchant ? (
+        <>
+          {saved && <CatalogEmpty message="Rascunho salvo." />}
+          <MerchantListingScreen
+            merchant={merchant}
+            kind={section === 'produto' ? 'product_listing' : 'service_listing'}
+            content={content}
+          />
+        </>
       ) : (
         <>
           {switchMerchant && (
