@@ -18,6 +18,7 @@ import {
 } from './merchant-authority';
 import { CommercialProfile, CreateCommercialDraft } from './merchant-commercial-screen';
 import { MerchantContentCenter, MerchantDashboard } from './merchant-content-screen';
+import { MerchantCampaignScreen } from './merchant-campaign-screen';
 import { MerchantListingScreen } from './merchant-listing-screen';
 import { MerchantField } from './merchant-fields';
 import { useMerchantSession } from './merchant-session';
@@ -250,6 +251,9 @@ const sections = {
   perfil: 'Perfil comercial',
   conteudos: 'Central de conteúdos',
   configuracoes: 'Configurações',
+  promocao: 'Promoção',
+  cupom: 'Cupom',
+  evento: 'Evento',
   produto: 'Produto',
   servico: 'Serviço',
 };
@@ -277,11 +281,19 @@ export function MerchantAreaScreen({
   if (merchant) destinations.push('dashboard', 'perfil', 'conteudos');
   destinations.push('configuracoes');
 
+  const campaign =
+    section === 'promocao'
+      ? 'promotion'
+      : section === 'cupom'
+        ? 'coupon'
+        : section === 'evento'
+          ? 'event'
+          : undefined;
   const listing = section === 'produto' || section === 'servico';
   if (
     section &&
     !destinations.includes(section) &&
-    !(listing && merchant && (content || merchant.status !== 'suspended'))
+    !((listing || campaign) && merchant && (content || merchant.status !== 'suspended'))
   )
     return <Redirect href="/anunciante" />;
 
@@ -326,6 +338,16 @@ export function MerchantAreaScreen({
         <MerchantDashboard merchant={merchant} />
       ) : section === 'conteudos' && merchant ? (
         <MerchantContentCenter key={String(attention)} merchant={merchant} attention={attention} />
+      ) : campaign && merchant ? (
+        <>
+          {saved && <CatalogEmpty message="Rascunho salvo." />}
+          <MerchantCampaignScreen
+            key={merchant.id + campaign + (content ?? '')}
+            merchant={merchant}
+            kind={campaign}
+            content={content}
+          />
+        </>
       ) : listing && merchant ? (
         <>
           {saved && <CatalogEmpty message="Rascunho salvo." />}

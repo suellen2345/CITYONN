@@ -150,7 +150,15 @@ export function MerchantContentCenter({
       ),
   });
 
-  function openListing(section: 'produto' | 'servico', content?: string) {
+  const sections = {
+    product_listing: 'produto',
+    service_listing: 'servico',
+    promotion: 'promocao',
+    coupon: 'cupom',
+    event: 'evento',
+  } as const;
+
+  function openListing(section: (typeof sections)[ContentKind], content?: string) {
     router.push({ pathname: '/anunciante/[secao]', params: { secao: section, id: content } });
   }
 
@@ -188,20 +196,18 @@ export function MerchantContentCenter({
             accessibilityState={{ expanded: creating }}
             onPress={() => setCreating(!creating)}
           />
-          {creating && (
-            <>
-              <CatalogAction
-                label="Cadastrar produto"
-                tone="row"
-                onPress={() => openListing('produto')}
-              />
-              <CatalogAction
-                label="Cadastrar serviço"
-                tone="row"
-                onPress={() => openListing('servico')}
-              />
-            </>
-          )}
+          {creating &&
+            kindOptions.map(
+              ({ id }) =>
+                id !== 'all' && (
+                  <CatalogAction
+                    key={id}
+                    label={kindLabels[id]}
+                    tone="row"
+                    onPress={() => openListing(sections[id])}
+                  />
+                ),
+            )}
         </>
       )}
       <MerchantField
@@ -252,9 +258,9 @@ export function MerchantContentCenter({
         <CatalogEmpty message="Nenhum conteúdo para estes filtros." />
       )}
       {page.data?.items.map((row) => {
-        const listing = row.kind === 'product_listing' || row.kind === 'service_listing';
         const editable =
-          listing &&
+          row.situation !== 'ended' &&
+          row.situation !== 'expired' &&
           row.moderation === 'clear' &&
           row.status !== 'archived' &&
           merchant.status !== 'suspended' &&
@@ -278,16 +284,12 @@ export function MerchantContentCenter({
                 {attentionLabels[reason]}
               </Text>
             ))}
-            {listing && (
-              <CatalogAction
-                label={editable ? 'Editar' : 'Ver detalhes'}
-                tone="secondary"
-                disabled={busy}
-                onPress={() =>
-                  openListing(row.kind === 'product_listing' ? 'produto' : 'servico', row.id)
-                }
-              />
-            )}
+            <CatalogAction
+              label={editable ? 'Editar' : 'Ver detalhes'}
+              tone="secondary"
+              disabled={busy}
+              onPress={() => openListing(sections[row.kind], row.id)}
+            />
             {merchant.status === 'approved' &&
               availableActions(row).map((action) => (
                 <CatalogAction
@@ -364,7 +366,7 @@ function availableActions(row: ContentRow): ContentAction[] {
     row.situation === 'published' || row.situation === 'scheduled' || row.situation === 'paused';
   const listing = row.kind === 'product_listing' || row.kind === 'service_listing';
   if (row.moderation === 'clear') {
-    if (listing && row.situation === 'draft') actions.push('publish');
+    if (row.situation === 'draft') actions.push('publish');
     if (row.situation === 'paused') actions.push('reactivate');
     if (live && row.status === 'published') actions.push('pause');
     if (row.kind === 'product_listing') actions.push('confirm');

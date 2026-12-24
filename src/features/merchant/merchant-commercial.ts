@@ -139,6 +139,7 @@ type CommercialRpc =
   | 'advertiser_dashboard_v1'
   | 'advertiser_content_center_v1'
   | 'advertiser_content_v1'
+  | 'advertiser_promotion_targets_v1'
   | 'advertiser_save_content_v1'
   | 'advertiser_edit_listing_v1'
   | 'advertiser_publication_state_v1'
@@ -162,10 +163,12 @@ export async function commercialRpc(
   const { data, error } = await merchantClient.schema('api').rpc(name, args);
   if (error) {
     if (error.code === '42501') throw Error('Esta ação não está disponível neste cadastro.');
-    if (error.code === '40001') throw Error('O conte?do mudou. Recarregue antes de salvar.');
+    if (error.code === '40001') throw Error('O conteúdo mudou. Recarregue antes de salvar.');
     if (error.code === '23P01') throw Error('Já existe uma promoção neste intervalo.');
     if (error.message === 'PROMOTION_PRICE_CONFLICT')
       throw Error('O preço informado entra em conflito com uma promoção vigente ou agendada.');
+    if (error.message === 'INVALID_STATE_TRANSITION')
+      throw Error('Esta ação não está disponível na situação atual do conteúdo.');
     if (error.message === 'PUBLICATION_REQUIREMENTS_NOT_MET')
       throw Error('Confira a cidade, a classificação, a unidade e o contato comercial público.');
     if (error.code === '23503')
@@ -265,7 +268,7 @@ export async function privateImage(token: string, media: string, signal: AbortSi
 
 export async function changeImage(
   advertiser: string,
-  kind: 'logo' | 'cover' | 'product_listing' | 'service_listing',
+  kind: 'logo' | 'cover' | 'product_listing' | 'service_listing' | 'promotion' | 'coupon' | 'event',
   previous: string | null,
   body?: ArrayBuffer,
   target = advertiser,
