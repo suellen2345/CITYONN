@@ -27,6 +27,14 @@
       ["expo-router", { "asyncRoutes": false }],
       "expo-secure-store",
       [
+        "expo-image-picker",
+        {
+          "cameraPermission": false,
+          "microphonePermission": false,
+          "photosPermission": "Permita que o CITYONN escolha imagens para seu perfil comercial."
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "Permita que o CITYONN use sua localização para encontrar anunciantes próximos.",

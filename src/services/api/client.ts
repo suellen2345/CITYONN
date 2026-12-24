@@ -46,7 +46,11 @@ function messageFromBody(body: unknown, fallback: string): string {
 export function createApiClient(config: ApiClientConfig) {
   const doFetch = config.fetchImpl ?? fetch;
 
-  async function request<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  async function request<T>(
+    path: string,
+    options: ApiRequestOptions = {},
+    readSuccess?: (response: Response) => Promise<T>,
+  ): Promise<T> {
     const baseUrl = config.getBaseUrl();
     if (!baseUrl) {
       throw new ApiError({
@@ -96,6 +100,7 @@ export function createApiClient(config: ApiClientConfig) {
         throw new ApiError({ kind: 'network', message: 'Falha de rede ao acessar a API.', cause });
       }
 
+      if (response.ok && readSuccess) return await readSuccess(response);
       const parsed = await readBody(response);
 
       if (!response.ok) {
@@ -122,6 +127,8 @@ export function createApiClient(config: ApiClientConfig) {
     request,
     get: <T>(path: string, options?: BodylessOptions) =>
       request<T>(path, { ...options, method: 'GET' }),
+    getBlob: (path: string, options?: BodylessOptions) =>
+      request(path, { ...options, method: 'GET' }, (response) => response.blob()),
     post: withMethod('POST'),
     put: withMethod('PUT'),
     patch: withMethod('PATCH'),

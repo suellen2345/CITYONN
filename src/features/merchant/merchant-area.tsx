@@ -14,6 +14,7 @@ import {
   type Authority,
   type Merchant,
 } from './merchant-authority';
+import { CommercialProfile, CreateCommercialDraft } from './merchant-commercial-screen';
 import { MerchantField } from './merchant-fields';
 import { useMerchantSession } from './merchant-session';
 
@@ -30,6 +31,8 @@ type AreaContext = {
   merchant?: NamedMerchant;
   reason?: string;
   switchMerchant?: () => void;
+  selectMerchant: (id: string) => void;
+  markSubmitted: () => void;
   logout: ReactNode;
 };
 const Area = createContext<AreaContext | null>(null);
@@ -213,6 +216,19 @@ function MerchantGate({ userId, token }: { userId: string; token: string }) {
         merchant,
         reason: snapshot.reason,
         switchMerchant: merchants.length > 1 ? () => select() : undefined,
+        selectMerchant: select,
+        markSubmitted: () => {
+          setSnapshot(
+            (current) =>
+              current && {
+                ...current,
+                reason: undefined,
+                merchants: current.merchants.map((item) =>
+                  item.id === merchant?.id ? { ...item, status: 'in_review' } : item,
+                ),
+              },
+          );
+        },
         logout: logoutAction,
       }}
     >
@@ -235,8 +251,8 @@ export function MerchantAreaScreen({ section }: { section?: MerchantSection }) {
   const area = useContext(Area);
   const router = useRouter();
   if (!area) return null;
-  const { merchant, reason, switchMerchant, logout } = area;
-  const registration = !merchant || merchant.status === 'draft' || merchant.status === 'rejected';
+  const { merchant, reason, switchMerchant, selectMerchant, markSubmitted, logout } = area;
+  const registration = !merchant || ['draft', 'in_review', 'rejected'].includes(merchant.status);
   const destinations: MerchantSection[] = [];
   if (registration) destinations.push('cadastro');
   if (merchant) destinations.push('dashboard', 'perfil', 'conteudos');
@@ -251,7 +267,9 @@ export function MerchantAreaScreen({ section }: { section?: MerchantSection }) {
       showBack
       editorial
     >
-      {merchant && <SectionTitle compact title={statusLabels[merchant.status]} />}
+      {merchant && section !== 'cadastro' && section !== 'perfil' && (
+        <SectionTitle compact title={statusLabels[merchant.status]} />
+      )}
       {!merchant && !section && (
         <CatalogEmpty message="Sua conta ainda não tem um cadastro comercial." />
       )}
@@ -269,6 +287,16 @@ export function MerchantAreaScreen({ section }: { section?: MerchantSection }) {
           )}
           {logout}
         </>
+      ) : section === 'cadastro' || section === 'perfil' ? (
+        merchant ? (
+          <CommercialProfile
+            key={merchant.id}
+            advertiser={merchant.id}
+            onSubmitted={markSubmitted}
+          />
+        ) : (
+          <CreateCommercialDraft onCreate={selectMerchant} />
+        )
       ) : section ? (
         <CatalogEmpty message="Esta funcionalidade ainda não está disponível no aplicativo." />
       ) : (
