@@ -18,7 +18,7 @@ it('resolve as doze categorias pela pilha de Explorar, inclusive Beleza', () => 
   expect(catalog.categories).toHaveLength(12);
   for (const category of catalog.categories) {
     expect(categoryDestination(catalog, category.id, ['(tabs)', '(explorar)'])).toEqual({
-      pathname: '/(tabs)/(explorar)/categorias/[slug]',
+      pathname: '/(publico)/(tabs)/(explorar)/categorias/[slug]',
       params: { slug: category.slug },
     });
   }
@@ -29,7 +29,9 @@ it('abre detalhes na pilha de origem e usa Explorar fora das abas', () => {
   for (const { name } of PUBLIC_TABS) {
     expect(
       publicDetailPath(['(tabs)', name, 'categorias', '[slug]'], 'estabelecimentos/[id]'),
-    ).toBe('/(tabs)/' + name + '/estabelecimentos/[id]');
+    ).toBe('/(publico)/(tabs)/' + name + '/estabelecimentos/[id]');
   }
-  expect(publicDetailPath(['busca'], 'eventos/[id]')).toBe('/(tabs)/(explorar)/eventos/[id]');
+  expect(publicDetailPath(['busca'], 'eventos/[id]')).toBe(
+    '/(publico)/(tabs)/(explorar)/eventos/[id]',
+  );
 });

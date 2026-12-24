@@ -1,5 +1,5 @@
-import { MerchantFormScreen } from '@/features/merchant/merchant-form-screen';
+import { Redirect } from 'expo-router';
 
 export default function MerchantRegistrationRoute() {
-  return <MerchantFormScreen register />;
+  return <Redirect href={{ pathname: '/anunciante/[secao]', params: { secao: 'cadastro' } }} />;
 }

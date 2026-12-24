@@ -22,7 +22,7 @@ type DetailPath =
 export function publicDetailPath<Path extends DetailPath>(
   segments: readonly string[],
   path: Path,
-): `/(tabs)/${PublicGroup}/${Path}` {
+): `/(publico)/(tabs)/${PublicGroup}/${Path}` {
   const group = PUBLIC_TABS.find((tab) => segments.includes(tab.name))?.name ?? '(explorar)';
-  return `/(tabs)/${group}/${path}`;
+  return `/(publico)/(tabs)/${group}/${path}`;
 }

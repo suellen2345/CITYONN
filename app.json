@@ -25,6 +25,7 @@
     },
     "plugins": [
       ["expo-router", { "asyncRoutes": false }],
+      "expo-secure-store",
       [
         "expo-location",
         {

@@ -90,7 +90,7 @@ it('compartilha busca e seleção entre modos, navega pela pilha do Mapa e limpa
   expect(screen.queryByRole('button', { name: /^Marcador:/ })).not.toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Ver perfil' }));
   expect(mockNavigate).toHaveBeenCalledWith({
-    pathname: '/(tabs)/(mapa)/estabelecimentos/[id]',
+    pathname: '/(publico)/(tabs)/(mapa)/estabelecimentos/[id]',
     params: { id: 'atacadao' },
   });
   await fireEvent.changeText(search, 'endereco FICTICIO');

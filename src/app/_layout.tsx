@@ -2,7 +2,7 @@ import { DarkTheme, ThemeProvider } from 'expo-router/react-navigation';
 import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
 
-import { CatalogCityProvider } from '@/features/location/catalog-city';
+import { MerchantSessionProvider } from '@/features/merchant/merchant-session';
 import { tokens } from '@/theme';
 
 const theme = {
@@ -21,9 +21,9 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={theme}>
       <StatusBar style="light" />
-      <CatalogCityProvider>
+      <MerchantSessionProvider>
         <Stack screenOptions={{ headerShown: false }} />
-      </CatalogCityProvider>
+      </MerchantSessionProvider>
     </ThemeProvider>
   );
 }

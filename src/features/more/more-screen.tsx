@@ -71,18 +71,18 @@ export function MoreScreen() {
       <View style={styles.business}>
         <SectionTitle compact title="Divulgue seu negócio" />
         <Text style={styles.copy}>
-          A área empresarial está em preparação. Conheça os fluxos de demonstração.
+          Acesse sua conta para acompanhar a situação do seu cadastro comercial.
         </Text>
         <CatalogAction
           label="Quero anunciar"
           icon="megaphone"
-          onPress={() => router.push('/cadastro-de-empresa')}
+          onPress={() => router.push('/auth/criar-conta')}
         />
         <CatalogAction
           label="Área do anunciante"
           icon="briefcase"
           tone="row"
-          onPress={() => router.push('/entrar')}
+          onPress={() => router.push('/anunciante')}
         />
       </View>
       <View style={styles.group}>

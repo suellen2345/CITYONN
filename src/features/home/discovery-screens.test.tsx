@@ -93,17 +93,17 @@ it('limita as categorias da Home e abre destinos reais para catálogo e conteúd
   }
   await fireEvent.press(screen.getByRole('button', { name: 'Supermercados' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(inicio)/categorias/[slug]',
+    pathname: '/(publico)/(tabs)/(inicio)/categorias/[slug]',
     params: { slug: 'supermercados' },
   });
   await fireEvent.press(screen.getByRole('button', { name: 'Ver promoção' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(inicio)/promocoes/[id]',
+    pathname: '/(publico)/(tabs)/(inicio)/promocoes/[id]',
     params: { id: 'large-pizza' },
   });
   await fireEvent.press(screen.getByRole('button', { name: 'Ver detalhes de Dourada FG' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(inicio)/eventos/[id]',
+    pathname: '/(publico)/(tabs)/(inicio)/eventos/[id]',
     params: { id: 'dourada-fg' },
   });
 }, 15_000);
@@ -127,18 +127,18 @@ it('Explorar abre as doze categorias, a agenda e um perfil na sua pilha', async 
   for (const category of catalog.categories) {
     await fireEvent.press(screen.getByRole('button', { name: category.name }));
     expect(mockNavigate).toHaveBeenLastCalledWith({
-      pathname: '/(tabs)/(explorar)/categorias/[slug]',
+      pathname: '/(publico)/(tabs)/(explorar)/categorias/[slug]',
       params: { slug: category.slug },
     });
   }
   await fireEvent.press(screen.getByRole('button', { name: 'Agenda de eventos' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(explorar)/categorias/[slug]',
+    pathname: '/(publico)/(tabs)/(explorar)/categorias/[slug]',
     params: { slug: 'eventos' },
   });
   await fireEvent.press(screen.getByRole('button', { name: 'Mercado Santa Clara' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(explorar)/estabelecimentos/[id]',
+    pathname: '/(publico)/(tabs)/(explorar)/estabelecimentos/[id]',
     params: { id: 'atacadao' },
   });
 });
@@ -176,7 +176,7 @@ it('abre somente perfis com localização pública na pilha do Mapa', async () =
   await fireEvent.press(screen.getByRole('button', { name: /^Mercado Santa Clara ·/ }));
   await fireEvent.press(screen.getByRole('button', { name: 'Ver perfil' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(mapa)/estabelecimentos/[id]',
+    pathname: '/(publico)/(tabs)/(mapa)/estabelecimentos/[id]',
     params: { id: 'atacadao' },
   });
 });
@@ -184,8 +184,8 @@ it('abre somente perfis com localização pública na pilha do Mapa', async () =
 it('organiza os destinos empresariais e institucionais em Mais', async () => {
   await renderScreen(<MoreScreen />);
   for (const [label, path] of [
-    ['Quero anunciar', '/cadastro-de-empresa'],
-    ['Área do anunciante', '/entrar'],
+    ['Quero anunciar', '/auth/criar-conta'],
+    ['Área do anunciante', '/anunciante'],
     ['Ajuda e suporte', '/ajuda-e-suporte'],
     ['Sobre o CITYONN', '/sobre'],
   ]) {
@@ -205,7 +205,7 @@ it('Comércio separa a lista de produtos das promoções e abre o produto na pil
   expect(screen.queryByText('Promoções vigentes')).toBeNull();
   await fireEvent.press(screen.getByRole('link', { name: 'Ver produto: Arroz 5kg' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(inicio)/produtos/[kind]/[id]',
+    pathname: '/(publico)/(tabs)/(inicio)/produtos/[kind]/[id]',
     params: { kind: 'catalogo', id: 'rice-5kg' },
   });
 });
@@ -257,7 +257,7 @@ it('Eventos abre o detalhe da agenda na pilha de Explorar', async () => {
   expect(screen.queryByText('Evento encerrado')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Ver detalhes de Dourada FG' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(explorar)/eventos/[id]',
+    pathname: '/(publico)/(tabs)/(explorar)/eventos/[id]',
     params: { id: 'dourada-fg' },
   });
 });
@@ -385,7 +385,7 @@ it('a rota legada seleciona o produto sem renderizar um ranking próprio', async
   expect(screen.queryByText('Smart TV 55 polegadas')).toBeNull();
   await fireEvent.press(screen.getByRole('link', { name: 'Ver produto: Arroz 5kg' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(inicio)/produtos/[kind]/[id]',
+    pathname: '/(publico)/(tabs)/(inicio)/produtos/[kind]/[id]',
     params: { kind: 'catalogo', id: 'rice-5kg' },
   });
 });
@@ -405,12 +405,12 @@ it('o perfil oferece apenas segmentos com conteúdo e separa anúncio e catálog
     screen.getByRole('link', { name: 'Ver produto: Arroz 5kg · Mercado Santa Clara' }),
   );
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(inicio)/produtos/[kind]/[id]',
+    pathname: '/(publico)/(tabs)/(inicio)/produtos/[kind]/[id]',
     params: { kind: 'anuncio', id: 'rice-atacadao' },
   });
   await fireEvent.press(screen.getByRole('button', { name: 'Ver produto no catálogo: Arroz 5kg' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(inicio)/produtos/[kind]/[id]',
+    pathname: '/(publico)/(tabs)/(inicio)/produtos/[kind]/[id]',
     params: { kind: 'catalogo', id: 'rice-5kg' },
   });
 });
@@ -430,7 +430,7 @@ it('busca por serviço abre o anúncio, e a categoria preserva sua pilha', async
   await fireEvent.press(screen.getByRole('button', { name: 'Serviços' }));
   await fireEvent.press(screen.getByRole('link', { name: 'Ver serviço: Conserto' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(inicio)/servicos/[id]',
+    pathname: '/(publico)/(tabs)/(inicio)/servicos/[id]',
     params: { id: 'repair-demo' },
   });
 });
@@ -440,7 +440,7 @@ it('detalhe de serviço distingue preço inicial e abre o perfil do prestador', 
   expect(screen.getByText('A partir de')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Ver perfil do prestador' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(inicio)/estabelecimentos/[id]',
+    pathname: '/(publico)/(tabs)/(inicio)/estabelecimentos/[id]',
     params: { id: 'service-rapido' },
   });
 });
@@ -488,7 +488,7 @@ it('não infere gratuidade nem endereço do evento e oferece acesso ao organizad
   expect(screen.queryByText('Endereço do evento')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Ver organizador' }));
   expect(mockNavigate).toHaveBeenLastCalledWith({
-    pathname: '/(tabs)/(inicio)/estabelecimentos/[id]',
+    pathname: '/(publico)/(tabs)/(inicio)/estabelecimentos/[id]',
     params: { id: 'events-luz' },
   });
 });

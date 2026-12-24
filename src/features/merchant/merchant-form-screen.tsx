@@ -1,172 +1,166 @@
+import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
 import { CatalogAction } from '@/components/catalog-action';
-import { CatalogScreen } from '@/components/catalog-screen';
-import { SectionTitle } from '@/components/section-title';
-import { useCatalogCity } from '@/features/location/catalog-city';
+import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { tokens } from '@/theme';
 
-const COMPANY_FIELDS = [
-  { key: 'company', label: 'Nome da empresa' },
-  { key: 'address', label: 'Endereço' },
-  { key: 'whatsapp', label: 'WhatsApp' },
-  { key: 'owner', label: 'Nome do responsável' },
-  { key: 'document', label: 'CPF ou CNPJ (opcional)' },
-] as const;
+import {
+  emailRedirect,
+  merchantClient,
+  MIN_PASSWORD_LENGTH,
+  recoveryClient,
+  validEmail,
+  validName,
+} from './merchant-auth';
+import { MerchantField } from './merchant-fields';
+import { useMerchantSession } from './merchant-session';
 
-type FieldKey = (typeof COMPANY_FIELDS)[number]['key'] | 'email' | 'password';
-type FormValues = Partial<Record<FieldKey, string>>;
+const titles = {
+  login: 'Entrar',
+  signup: 'Criar conta',
+  recovery: 'Recuperar senha',
+};
 
-export function MerchantFormScreen({ register = false }: { register?: boolean }) {
-  const { catalog, city } = useCatalogCity();
-  const [values, setValues] = useState<FormValues>({});
-  const [categories, setCategories] = useState<string[]>([]);
+export function MerchantFormScreen({ mode = 'login' }: { mode?: keyof typeof titles }) {
+  const router = useRouter();
+  const session = useMerchantSession();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
-  const [complete, setComplete] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  function update(key: FieldKey, value: string) {
-    setValues((current) => ({ ...current, [key]: value }));
+  async function submit() {
+    const client = merchantClient;
+    const address = email.trim();
+    const fullName = name.trim();
+    if (!client || busy) return;
+    if (!validEmail(address)) return setMessage('Informe um e-mail válido.');
+    if (mode === 'signup' && !validName(fullName)) {
+      return setMessage('Informe seu nome com até 120 caracteres.');
+    }
+    if (mode === 'signup' && [...password].length < MIN_PASSWORD_LENGTH) {
+      return setMessage('Use pelo menos 12 caracteres na senha.');
+    }
+    if (mode === 'login' && !password) return setMessage('Informe sua senha.');
+
+    setBusy(true);
     setMessage('');
+    try {
+      if (mode === 'recovery') {
+        if (!recoveryClient) return;
+        const { error } = await recoveryClient.auth.resetPasswordForEmail(address, {
+          redirectTo: emailRedirect('/auth/reset-password'),
+        });
+        if (error && (error.status === 0 || (error.status ?? 0) >= 500)) throw error;
+        setSent(true);
+      } else if (mode === 'signup') {
+        const { error } = await client.auth.signUp({
+          email: address,
+          password,
+          options: {
+            emailRedirectTo: emailRedirect('/auth/callback'),
+            data: { full_name: fullName },
+          },
+        });
+        if (error && (error.code === 'weak_password' || (error.status ?? 0) >= 500)) throw error;
+        setSent(true);
+      } else {
+        const { error } = await client.auth.signInWithPassword({ email: address, password });
+        if (error?.code === 'email_not_confirmed') {
+          setMessage('Confirme seu e-mail pelo link recebido antes de entrar.');
+        } else if (error?.status === 429) {
+          setMessage('Muitas tentativas. Aguarde antes de tentar novamente.');
+        } else if (error?.code === 'invalid_credentials') {
+          setMessage('Confira o e-mail e a senha e tente novamente.');
+        } else if (error) throw error;
+      }
+    } catch {
+      setMessage('Não foi possível concluir agora. Tente novamente.');
+    } finally {
+      setPassword('');
+      setBusy(false);
+    }
   }
 
-  function submit() {
-    if (!/^[^\s@]+@[^\s@]+[.][^\s@]+$/.test(values.email?.trim() ?? '')) {
-      setMessage('Informe um e-mail válido.');
-      return;
-    }
-    if ((values.password?.length ?? 0) < 8) {
-      setMessage('Use pelo menos oito caracteres na senha fictícia.');
-      return;
-    }
-    if (register) {
-      if (!values.company?.trim() || !values.address?.trim() || !values.owner?.trim()) {
-        setMessage('Preencha o nome da empresa, o endereço e o nome do responsável.');
-        return;
-      }
-      if ((values.whatsapp?.replace(/[^0-9]/g, '').length ?? 0) < 10) {
-        setMessage('Informe um WhatsApp fictício com DDD.');
-        return;
-      }
-      if (!categories.length) {
-        setMessage('Selecione pelo menos uma categoria.');
-        return;
-      }
-    }
-    setValues({});
-    setCategories([]);
-    setMessage(
-      register
-        ? 'Demonstração do formulário. Nenhum cadastro foi enviado.'
-        : 'Demonstração do formulário. Nenhuma sessão foi iniciada.',
-    );
-    setComplete(true);
-  }
-
-  function field(key: FieldKey, label: string) {
-    return (
-      <View key={key} style={styles.field}>
-        <Text style={styles.label}>{label}</Text>
-        <TextInput
-          accessibilityLabel={label}
-          autoCapitalize={key === 'email' || key === 'password' ? 'none' : 'sentences'}
-          autoCorrect={false}
-          keyboardType={
-            key === 'email' ? 'email-address' : key === 'whatsapp' ? 'phone-pad' : 'default'
-          }
-          secureTextEntry={key === 'password'}
-          value={values[key] ?? ''}
-          onChangeText={(value) => update(key, value)}
-          style={styles.input}
-        />
-      </View>
-    );
-  }
-
+  if (session?.user.email_confirmed_at && mode !== 'recovery')
+    return <Redirect href="/anunciante" />;
   return (
     <CatalogScreen
-      title={register ? 'Cadastro de empresa' : 'Entrar como lojista'}
+      title={sent && mode === 'signup' ? 'Confirme seu e-mail' : titles[mode]}
       showBack
       editorial
     >
-      <Text style={styles.copy}>Demonstração para lojistas. Use dados fictícios.</Text>
-      {!complete && (
+      {!merchantClient ? (
+        <CatalogEmpty message="A área do anunciante está indisponível neste ambiente." />
+      ) : session === undefined ? (
+        <ActivityIndicator accessibilityLabel="Restaurando sessão" color={tokens.colors.primary} />
+      ) : sent ? (
         <>
-          {register && (
+          <CatalogEmpty
+            message={
+              mode === 'signup'
+                ? 'Se o endereço puder ser cadastrado, você receberá um link para confirmar o e-mail. Verifique também o spam.'
+                : 'Se houver uma conta para esse endereço, você receberá um link para redefinir a senha.'
+            }
+          />
+          <CatalogAction label="Voltar para entrar" onPress={() => router.replace('/entrar')} />
+        </>
+      ) : (
+        <>
+          {mode === 'signup' && (
+            <MerchantField
+              label="Seu nome"
+              value={name}
+              onChangeText={setName}
+              autoComplete="name"
+            />
+          )}
+          <MerchantField
+            label="E-mail"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+          />
+          {mode !== 'recovery' && (
+            <MerchantField
+              label={mode === 'signup' ? 'Senha (mínimo de 12 caracteres)' : 'Senha'}
+              value={password}
+              onChangeText={setPassword}
+              autoCapitalize="none"
+              secureTextEntry
+              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+            />
+          )}
+          {message && <CatalogEmpty message={message} />}
+          <CatalogAction
+            label={mode === 'recovery' ? 'Enviar link' : titles[mode]}
+            loading={busy}
+            onPress={() => void submit()}
+          />
+          {mode === 'login' && (
             <>
-              <Text style={styles.label}>
-                Cidade: {city.name} - {city.state}
-              </Text>
-              {COMPANY_FIELDS.map(({ key, label }) => field(key, label))}
-              <SectionTitle compact title="Categorias da empresa" />
-              <View style={styles.categories}>
-                {catalog.categories.map(({ id, name }) => {
-                  const checked = categories.includes(id);
-                  return (
-                    <Pressable
-                      key={id}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked }}
-                      style={[styles.option, checked && styles.checked]}
-                      onPress={() => {
-                        setCategories((current) =>
-                          current.includes(id)
-                            ? current.filter((item) => item !== id)
-                            : [...current, id],
-                        );
-                        setMessage('');
-                      }}
-                    >
-                      <Text style={styles.label}>
-                        {checked ? '✓ ' : ''}
-                        {name}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+              <CatalogAction
+                label="Esqueci minha senha"
+                tone="text"
+                disabled={busy}
+                onPress={() => router.push('/auth/recuperar')}
+              />
+              <CatalogAction
+                label="Criar conta"
+                tone="row"
+                disabled={busy}
+                onPress={() => router.push('/auth/criar-conta')}
+              />
             </>
           )}
-          {field('email', 'E-mail')}
-          {field('password', 'Senha fictícia')}
-          <CatalogAction
-            label={register ? 'Simular cadastro' : 'Simular entrada'}
-            onPress={submit}
-          />
         </>
-      )}
-      {!!message && (
-        <Text accessibilityLiveRegion="polite" style={styles.label}>
-          {message}
-        </Text>
       )}
     </CatalogScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  field: { gap: tokens.spacing.xs },
-  label: { ...tokens.typography.emphasis, color: tokens.colors.textPrimary },
-  copy: { ...tokens.typography.body, color: tokens.colors.textMuted },
-  input: {
-    ...tokens.typography.body,
-    color: tokens.colors.textPrimary,
-    backgroundColor: tokens.colors.surface,
-    borderRadius: tokens.radii.field,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-    minHeight: tokens.sizes.touchTarget,
-    paddingHorizontal: tokens.spacing.md,
-  },
-  categories: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
-  option: {
-    minHeight: tokens.sizes.touchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: tokens.spacing.md,
-    borderRadius: tokens.radii.pill,
-    backgroundColor: tokens.colors.elevated,
-    borderWidth: 1,
-    borderColor: tokens.colors.border,
-  },
-  checked: { backgroundColor: tokens.colors.primary, borderColor: tokens.colors.primary },
-});
