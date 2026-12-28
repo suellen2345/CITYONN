@@ -151,6 +151,7 @@ type PublicMetaV1 = Pick<PublicPageV1<never>, 'meta'>;
 type PublicCityScopeV1 = { city_id: string };
 type PublicClassificationsV1 = CatalogCardBase['classifications'];
 type PublicContactV1 = {
+  is_demo?: true;
   id: string;
   type: string;
   value: string;
@@ -271,6 +272,7 @@ export type PublicAgendaItemV1 = Extract<PublicCatalogCardV1, { segment: 'events
   admission_conditions: string | null;
 };
 export type PublicMapLocationV1 = NamedReference & PublicCityScopeV1 & {
+  is_demo?: true;
   advertiser: NamedReference;
   classifications: PublicClassificationsV1;
   address: PublicAddressV1 & { street: string };

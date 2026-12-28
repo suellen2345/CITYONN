@@ -225,7 +225,7 @@ export async function getRemoteMap(
       businessId: item.advertiser.id,
       public: true,
       confirmed: true,
-      demo: false,
+      demo: item.is_demo === true,
       latitude: item.latitude,
       longitude: item.longitude,
       address: formatPublicAddress(item.address),

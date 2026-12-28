@@ -129,7 +129,10 @@ const exact = (value, keys) => value !== null && typeof value === 'object' &&
 const every = (value, validate) => Array.isArray(value) && value.every(validate);
 const meta = value => exact(value, ['server_time']) && timestamp(value.server_time);
 const scope = value => uuid(value?.city_id) && meta(value.meta);
-const contact = value => exact(value, ['id', 'type', 'value', 'label', 'location_id']) && uuid(value.id) &&
+const optionalDemo = (value, keys) => Object.hasOwn(value ?? {}, 'is_demo')
+  ? exact(value, [...keys, 'is_demo']) && value.is_demo === true
+  : exact(value, keys);
+const contact = value => optionalDemo(value, ['id', 'type', 'value', 'label', 'location_id']) && uuid(value.id) &&
   string(value.type) && string(value.value) && nullable(value.label, string) && nullable(value.location_id, uuid);
 const addressKeys = ['street', 'number', 'complement', 'neighborhood', 'postal_code'];
 const address = value => exact(value, addressKeys) && addressKeys.every(key => nullable(value[key], string));
@@ -263,7 +266,7 @@ Object.assign(module.exports, {
   isPublicCouponV1: value => campaignDetail(value, 'coupons'),
   isPublicEventsV1: value => campaignPage(value, 'events'),
   isPublicEventDetailV1: value => campaignDetail(value, 'events'),
-  isPublicMapLocationsV1: value => scopePage(value, [], item => named(item) && exact(item, mapKeys) &&
+  isPublicMapLocationsV1: value => scopePage(value, [], item => named(item) && optionalDemo(item, mapKeys) &&
     item.city_id === value.city_id && exactNamed(item.advertiser) && every(item.classifications, classification) &&
     address(item.address) && string(item.address.street) && item.address.street.trim() !== '' &&
     coordinate(item.latitude, 90) && coordinate(item.longitude, 180) && profileImages(item.media)),

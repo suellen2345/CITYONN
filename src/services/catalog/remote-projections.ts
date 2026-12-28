@@ -147,7 +147,9 @@ export function projectContacts(
       kind !== 'social'
     )
       return [];
-    return [{ businessId: advertiserId, kind, value: item.value, public: true }];
+    return [
+      { businessId: advertiserId, kind, value: item.value, public: true, demo: item.is_demo },
+    ];
   });
 }
 
