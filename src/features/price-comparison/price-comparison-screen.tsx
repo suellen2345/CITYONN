@@ -80,7 +80,7 @@ export function PriceComparisonScreen() {
       ) : (
         <CatalogEmpty
           message={
-            eligible.length
+            (remote ? query.trim().length > 0 : eligible.length > 0)
               ? 'Nenhum produto encontrado com este termo.'
               : 'Nenhum produto tem preços atualizados em dois estabelecimentos nesta cidade.'
           }

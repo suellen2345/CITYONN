@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppIcon } from '@/components/app-icon';
 import { CatalogPhoto } from '@/components/catalog-photo';
 import { PriceText } from '@/components/price-text';
+import { catalogEnv } from '@/config/env';
 import { OFFER_PHOTOS, PRODUCT_PHOTOS } from '@/constants/catalog-photos';
 import type { ProductDestination, ProductDiscovery } from '@/services/catalog/product-discovery';
 import { commercialImageSource } from '@/services/catalog/public-api';
@@ -10,15 +11,10 @@ import { tokens } from '@/theme';
 import type { ProductIdentity } from '@/types';
 
 export function productMedia(product: ProductDiscovery) {
-  const id =
-    product.kind === 'catalogo'
-      ? (product.product.media?.id ?? product.id)
-      : product.listing.media?.id;
-  return (
-    commercialImageSource(
-      product.kind === 'anuncio' ? product.listing.media?.id : product.product.media?.id,
-    ) ?? (id ? (PRODUCT_PHOTOS[id] ?? OFFER_PHOTOS[id]) : undefined)
-  );
+  const media = product.kind === 'catalogo' ? product.product.media : product.listing.media;
+  if (catalogEnv.mode === 'remote') return commercialImageSource(media?.id);
+  const id = media?.id ?? (product.kind === 'catalogo' ? product.id : undefined);
+  return id ? (PRODUCT_PHOTOS[id] ?? OFFER_PHOTOS[id]) : undefined;
 }
 
 export function productAttributes(identity: ProductIdentity) {

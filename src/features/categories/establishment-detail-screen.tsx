@@ -279,7 +279,10 @@ function Profile({
             key={offer.id}
             {...offer}
             onOpen={() => navigate.promotion(offer.id)}
-            photo={offer.mediaId ? MEDIA[offer.mediaId] : undefined}
+            photo={
+              commercialImageSource(offer.mediaId) ??
+              (offer.mediaId ? MEDIA[offer.mediaId] : undefined)
+            }
             validityLabel={'Até ' + date.format(new Date(offer.validUntil))}
           />
         ))}

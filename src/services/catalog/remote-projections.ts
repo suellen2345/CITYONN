@@ -11,7 +11,7 @@ type Service = Extract<Card, { segment: 'services' }>;
 export function projectIdentity(
   item: Pick<
     DTO.PublicCatalogIdentityV1,
-    'id' | 'name' | 'brand' | 'model' | 'variant' | 'quantity' | 'unit'
+    'id' | 'name' | 'brand' | 'model' | 'variant' | 'quantity' | 'unit' | 'media'
   >,
 ): CatalogProduct {
   return {
@@ -22,6 +22,7 @@ export function projectIdentity(
     variant: item.variant ?? undefined,
     quantity: item.quantity ?? 0,
     unit: item.unit ?? '',
+    media: item.media ?? undefined,
   };
 }
 

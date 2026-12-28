@@ -43,10 +43,21 @@ const CATEGORY_ICONS: Readonly<Record<string, AppIconName>> = {
   furniture: 'armchair',
   beauty: 'sparkles',
   events: 'ticket',
+  cart: 'basket',
+  store: 'store',
+  tools: 'briefcase',
+  medical: 'pill',
+  food: 'utensils',
+  paw: 'paw',
+  hammer: 'hammer',
+  shirt: 'shirt',
+  device: 'monitor',
+  chair: 'armchair',
+  calendar: 'ticket',
 };
 
-export function categoryIconName(id: string): AppIconName {
-  return CATEGORY_ICONS[id] ?? 'store';
+export function categoryIconName(key: string): AppIconName {
+  return Object.hasOwn(CATEGORY_ICONS, key) ? (CATEGORY_ICONS[key] ?? 'store') : 'store';
 }
 
 type AppIconProps = {

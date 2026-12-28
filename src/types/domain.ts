@@ -13,7 +13,7 @@ export type City = {
   enabled: boolean;
 };
 export type CategoryModel = 'commerce' | 'food' | 'services' | 'events';
-export type Category = { id: string; name: string };
+export type Category = { id: string; name: string; iconKey?: string };
 export type CatalogCategory = Category & {
   slug: string;
   model: CategoryModel;

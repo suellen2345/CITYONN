@@ -168,7 +168,7 @@ export function HomeScreen() {
                 ))}
               </View>
             ) : (
-              <CatalogEmpty message="Nenhuma outra oferta vigente nesta cidade." />
+              <CatalogEmpty message="Nenhuma oferta vigente nesta cidade." />
             )}
           </View>
 

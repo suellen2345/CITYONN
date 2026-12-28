@@ -74,7 +74,7 @@ export function CategoryScreen({ slug }: { slug: string }) {
         {(filtered, segment, onSegment, filters) => (
           <CategoryResults
             key={JSON.stringify([city.id, slug, segment, filters])}
-            base={catalog}
+            base={base}
             slug={slug}
             filters={filters}
             segment={segment}
@@ -200,7 +200,14 @@ function CategoryResults({
       : category.data
         ? projectCategory(base, category.data)
         : undefined;
-  if (!scoped) return <CatalogEmpty message="Nenhum conteúdo disponível nesta categoria." />;
+  const content = scoped && resolveCategoryContent(scoped, slug);
+  if (!content) return <CatalogEmpty message="Nenhum conteúdo disponível nesta categoria." />;
+  const hasResults =
+    segment === 'overview'
+      ? [content.profiles, content.products, content.offers, content.services].some(
+          (group) => group.length > 0,
+        )
+      : content[segment].length > 0;
   const next = useEventList
     ? events.data?.page_info.next_cursor
     : kind === 'all'
@@ -208,7 +215,17 @@ function CategoryResults({
       : category.data?.groups[kind]?.page_info.next_cursor;
   return (
     <>
-      {children(resolveCategoryContent(scoped, slug), scoped)}
+      {!hasResults && !useAgenda ? (
+        <CatalogEmpty
+          message={
+            filters.query.trim()
+              ? 'Nenhum resultado para esta busca na categoria.'
+              : 'Nenhum resultado com os filtros selecionados.'
+          }
+        />
+      ) : (
+        children(content, scoped)
+      )}
       {!!cursor && (
         <CatalogAction label="Primeira página" tone="text" onPress={() => setCursor(undefined)} />
       )}

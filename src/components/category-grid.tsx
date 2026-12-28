@@ -50,7 +50,7 @@ export function CategoryGrid({
           ) : (
             <View style={discovery && styles.iconSurface}>
               <AppIcon
-                name={categoryIconName(category.id)}
+                name={categoryIconName(category.iconKey ?? category.id)}
                 size={discovery ? 24 : undefined}
                 color={discovery ? tokens.colors.accentText : tokens.colors.primary}
               />

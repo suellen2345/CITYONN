@@ -208,7 +208,7 @@ export type PublicCatalogIdentityV1 = NamedReference & {
   quantity: number | null;
   unit: string | null;
   gtin: string | null;
-  media: null;
+  media: CommercialImageV1 | null;
 };
 export type PublicCatalogProductV1 = PublicPageV1<PublicProductListingItemV1> & PublicCityScopeV1 & {
   product: PublicCatalogIdentityV1;

@@ -31,6 +31,7 @@ function categoryFromDTO(item: PublicHomeCategoryV1, homeOrder?: number): Catalo
     id: item.id,
     name: item.name,
     slug: item.slug,
+    iconKey: item.icon_key,
     model: item.presentation_model,
     order: item.display_order,
     enabled: true,

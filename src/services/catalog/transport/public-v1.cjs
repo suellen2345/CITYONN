@@ -193,7 +193,7 @@ function listingResponse(value, segment) {
 const isServiceListingV1 = value => listingResponse(value, 'services');
 const isProductListingV1 = value => listingResponse(value, 'products');
 const identityKeys = ['id', 'name', 'brand', 'model', 'variant', 'quantity', 'unit', 'gtin', 'media'];
-const identity = (value, extra = []) => named(value) && exact(value, [...identityKeys, ...extra]) && value.media === null &&
+const identity = (value, extra = []) => named(value) && exact(value, [...identityKeys, ...extra]) && image(value.media) &&
   ['brand', 'model', 'variant', 'unit', 'gtin'].every(key => nullable(value[key], string)) &&
   nullable(value.quantity, quantity => Number.isFinite(quantity) && quantity > 0) &&
   (value.quantity === null) === (value.unit === null);

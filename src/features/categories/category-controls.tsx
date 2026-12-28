@@ -73,7 +73,7 @@ export function CategoryControls({
   const [specific, setSpecific] = useState<Partial<Record<Segment, Partial<Filters>>>>({});
   const [expanded, setExpanded] = useState(false);
   const groups = ['profiles', 'products', 'offers', 'services'] as const;
-  const available = groups.filter((group) => remote || content[group].length > 0);
+  const available = groups.filter((group) => content[group].length > 0);
   const segment =
     selected === 'events' ||
     selected === 'overview' ||
@@ -188,7 +188,7 @@ export function CategoryControls({
         : [...current.subcategories, id],
     }));
   }
-  if (!hasContent && !remote) return children(content, segment, setSegment);
+  if (!hasContent && (!remote || !isEvents)) return children(content, segment, setSegment);
   return (
     <>
       <View style={styles.row}>

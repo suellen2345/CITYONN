@@ -1,11 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 
+import { categoryIconName } from '@/components/app-icon';
+import { productMedia } from '@/features/products/product-card';
 import { resolveContact } from '@/utils/contact-destination';
 import { canOpenDirections } from '@/utils/geography';
 
 import { commercialImageSource, publicRpc } from './public-api';
-import { getRemoteMap } from './remote-catalog';
-import { projectContacts } from './remote-projections';
+import { getRemoteMap, projectRemoteHome } from './remote-catalog';
+import { projectContacts, projectIdentity } from './remote-projections';
 
 jest.mock('@supabase/supabase-js', () => ({ createClient: jest.fn() }));
 jest.mock('@/config/env', () => ({
@@ -76,6 +78,81 @@ test('resolve mídia somente pelo identificador público', () => {
 
 const businessId = '00000000-0000-4000-8000-000000000002';
 const locationId = '00000000-0000-4000-8000-000000000003';
+
+test('preserva a iconografia das doze categorias com UUID remoto', () => {
+  const icons = [
+    ['cart', 'basket'],
+    ['store', 'store'],
+    ['tools', 'briefcase'],
+    ['medical', 'pill'],
+    ['food', 'utensils'],
+    ['paw', 'paw'],
+    ['hammer', 'hammer'],
+    ['shirt', 'shirt'],
+    ['device', 'monitor'],
+    ['chair', 'armchair'],
+    ['beauty', 'sparkles'],
+    ['calendar', 'ticket'],
+  ] as const;
+  const { categories } = projectRemoteHome({
+    ...home,
+    categories: icons.map(([key], index) => ({
+      id: '00000000-0000-4000-8000-' + String(index + 100).padStart(12, '0'),
+      name: key,
+      slug: key,
+      icon_key: key,
+      presentation_model: 'commerce',
+      display_order: index,
+    })),
+  });
+  expect(categories.map(({ id, iconKey }) => categoryIconName(iconKey ?? id))).toEqual(
+    icons.map(([, icon]) => icon),
+  );
+  expect(categoryIconName('supermarkets')).toBe('basket');
+  expect(categoryIconName('constructor')).toBe('store');
+});
+
+test('usa a imagem pública na comparação e mantém o fallback visual quando a mídia está ausente', async () => {
+  const path = '/functions/v1/commercial-images-v1/public/' + locationId;
+  response.mockResolvedValueOnce({
+    status: 200,
+    data: {
+      city_id: cityId,
+      meta: home.meta,
+      page_info: { has_more: false, next_cursor: null },
+      items: [
+        {
+          id: businessId,
+          name: 'Leite integral 1 L',
+          brand: 'Marca',
+          model: null,
+          variant: null,
+          quantity: 1,
+          unit: 'L',
+          gtin: null,
+          media: { id: locationId, content_type: 'image/jpeg', path },
+          establishment_count: 4,
+          minimum_cents: 499,
+          maximum_cents: 649,
+          potential_savings_cents: 150,
+        },
+      ],
+    },
+  });
+  const result = await publicRpc('list_comparable_products_v1', { p_city_id: cityId });
+  const item = result!.items[0]!;
+  const entry = {
+    kind: 'catalogo' as const,
+    id: item.id,
+    product: projectIdentity(item),
+    listings: [],
+    quotes: [],
+  };
+  expect(productMedia(entry)).toEqual({ uri: 'https://example.supabase.co' + path });
+  expect(
+    productMedia({ ...entry, id: 'rice-5kg', product: projectIdentity({ ...item, media: null }) }),
+  ).toBeUndefined();
+});
 
 test('mantém a localização demonstrativa selecionável sem permitir rota externa', async () => {
   const location = {
