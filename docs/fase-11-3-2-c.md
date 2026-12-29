@@ -44,4 +44,4 @@ No Android, o mapa expôs os cinco rótulos dos pins. Selecionar o Mercado Santa
 
 - `npm.cmd run check` passou em TypeScript, ESLint, Prettier e Jest, com 156 testes em 35 suítes. Os dois testes de transporte público do backend passaram. Também foram verificados o ensaio SQL em rollback, a aplicação e a resposta das RPCs públicas.
 - A validação visual Web foi feita nos modos mock e remoto. A leitura pública confirmou a permanência do lote demonstrativo, sem mudança na taxonomia, na conta reservada, no Auth global ou nos secrets.
-- Os perfis remotos ainda oferecem a faixa completa de segmentos. A RPC de conteúdo do anunciante entrega um segmento por consulta e o perfil não recebe um resumo de disponibilidade. Os seletores de categoria desta fase usam os grupos retornados pelo próprio contrato da tela.
+- A faixa de segmentos vazios nos perfis remotos era uma pendência desta rodada. O ajuste do contrato e o aceite complementar estão na [Fase 11.3.3](fase-11-3-3.md). Os seletores de categoria usam os grupos retornados pelo próprio contrato da tela.
