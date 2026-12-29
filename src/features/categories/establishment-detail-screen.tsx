@@ -26,6 +26,7 @@ import { ProductCard } from '@/features/products/product-card';
 import { resolveBusiness } from '@/services/catalog/business-discovery';
 import { confirmedProduct, listingPromotion } from '@/services/catalog/product-discovery';
 import { commercialImageSource } from '@/services/catalog/public-api';
+import type { PublicAdvertiserContentSegmentV1 } from '@/services/catalog/transport/public-v1';
 import { tokens } from '@/theme';
 
 const KIND = {
@@ -34,7 +35,7 @@ const KIND = {
   organizer: 'Organizador de eventos',
 };
 const MEDIA = { ...CATEGORY_PHOTOS, ...OFFER_PHOTOS, ...PRODUCT_PHOTOS };
-type Segment = 'about' | 'products' | 'services' | 'offers' | 'coupons' | 'events';
+type Segment = 'about' | PublicAdvertiserContentSegmentV1;
 
 export function EstablishmentDetailScreen({
   id,
@@ -47,6 +48,7 @@ export function EstablishmentDetailScreen({
   const profile = usePublicCatalogQuery('get_public_advertiser_v1', {
     p_city_id: city.id,
     p_advertiser_id: id,
+    p_include_segments: true,
   });
   if ((profile.fetchStatus !== 'idle' && !profile.data) || profile.isError)
     return (
@@ -68,6 +70,7 @@ export function EstablishmentDetailScreen({
       business={business}
       fromSearch={fromSearch}
       units={scoped.publicUnits}
+      availableSegments={profile.data?.available_segments}
     />
   );
 }
@@ -76,10 +79,12 @@ function Profile({
   business,
   fromSearch,
   units,
+  availableSegments,
 }: {
   business: NonNullable<ReturnType<typeof resolveBusiness>>;
   units?: import('@/services/catalog/catalog-source').CityCatalog['publicUnits'];
   fromSearch: boolean;
+  availableSegments?: PublicAdvertiserContentSegmentV1[];
 }) {
   const { city, catalog } = useCatalogCity();
   const { width } = useWindowDimensions();
@@ -88,15 +93,19 @@ function Profile({
   const navigate = useBusinessNavigation(city.id, fromSearch);
   const [selected, setSelected] = useState<Segment>('about');
   const [cursor, setCursor] = useState<string>();
+  const active =
+    selected !== 'about' && availableSegments && !availableSegments.includes(selected)
+      ? 'about'
+      : selected;
   const content = usePublicCatalogQuery(
     'get_advertiser_content_v1',
     {
       p_city_id: city.id,
       p_advertiser_id: business.profile.id,
-      p_segment: selected === 'about' ? 'products' : selected,
+      p_segment: active === 'about' ? 'products' : active,
       p_cursor: cursor,
     },
-    selected !== 'about',
+    active !== 'about',
   );
   const snapshot = content.data;
   const projected = snapshot ? addCards(catalog, snapshot.items) : undefined;
@@ -135,9 +144,10 @@ function Profile({
     events: 'Eventos',
   };
   const segments = (Object.keys(labels) as Segment[]).filter(
-    (key) => key === 'about' || units !== undefined || business[key].length > 0,
+    (key) =>
+      key === 'about' ||
+      (availableSegments?.includes(key) ?? (units !== undefined || business[key].length > 0)),
   );
-  const active = segments.includes(selected) ? selected : 'about';
   const date = new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
     timeStyle: 'short',

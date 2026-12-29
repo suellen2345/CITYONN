@@ -146,8 +146,13 @@ const scopePage = (value, extra, validate) => scope(value) && exact(value, [...p
   list(value.items, 50, validate);
 
 function isPublicAdvertiserV1(value) {
+  const hasSegments = Object.hasOwn(value ?? {}, 'available_segments');
+  const extra = hasSegments ? ['available_segments'] : [];
   return scope(value) && named(value) && exact(value, ['id', 'city_id', 'name', 'slug', 'type',
-    'description', 'media', 'classifications', 'cities', 'locations', 'contacts', 'meta']) &&
+    'description', 'media', 'classifications', 'cities', 'locations', 'contacts', 'meta', ...extra]) &&
+    (!hasSegments || (list(value.available_segments, 5, segment =>
+      segment !== 'businesses' && segments.includes(segment)) &&
+      new Set(value.available_segments).size === value.available_segments.length)) &&
     string(value.slug) && string(value.description) && profileImages(value.media) &&
     ['company', 'autonomous', 'organizer'].includes(value.type) &&
     every(value.classifications, classification) &&

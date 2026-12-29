@@ -1,3 +1,4 @@
+import { PASSOS_COMMERCIAL_BOUNDS } from '@/constants/commercial-geography';
 import type { BusinessProfile, Listing, Period, Publication } from '@/types';
 
 import { categories, subcategories } from './category-pages';
@@ -12,7 +13,7 @@ export const PASSOS = {
   geography: {
     center: { latitude: -20.72, longitude: -46.61 },
     viewport: { latitudeDelta: 0.12, longitudeDelta: 0.14 },
-    bounds: { south: -20.78, north: -20.66, west: -46.68, east: -46.54 },
+    bounds: PASSOS_COMMERCIAL_BOUNDS,
   },
   enabled: true,
 };

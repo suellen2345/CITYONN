@@ -174,6 +174,7 @@ export type PublicAdvertiserV1 = NamedReference & PublicCityScopeV1 & PublicMeta
   cities: (NamedReference & { state: string; slug: string })[];
   locations: (NamedReference & { address: PublicAddressV1 | null })[];
   contacts: PublicContactV1[];
+  available_segments?: PublicAdvertiserContentSegmentV1[];
 };
 
 type PublicProductFreshnessV1 = {
@@ -243,8 +244,9 @@ export type PublicComparableProductsV1 = PublicPageV1<PublicCatalogIdentityV1 & 
 
 type PublicCityParamsV1 = { p_city_id: string };
 type PublicPageParamsV1 = { p_limit?: number; p_cursor?: string };
-export type PublicAdvertiserParamsV1 = PublicCityParamsV1 & { p_advertiser_id: string };
-export type PublicAdvertiserContentParamsV1 = PublicAdvertiserParamsV1 & PublicPageParamsV1 & {
+type PublicAdvertiserScopeV1 = PublicCityParamsV1 & { p_advertiser_id: string };
+export type PublicAdvertiserParamsV1 = PublicAdvertiserScopeV1 & { p_include_segments?: true };
+export type PublicAdvertiserContentParamsV1 = PublicAdvertiserScopeV1 & PublicPageParamsV1 & {
   p_segment: PublicAdvertiserContentSegmentV1;
   p_category_slug?: string;
 };

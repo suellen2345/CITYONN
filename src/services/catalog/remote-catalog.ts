@@ -1,3 +1,4 @@
+import { PASSOS_COMMERCIAL_BOUNDS } from '@/constants/commercial-geography';
 import type { CatalogCategory, City } from '@/types';
 
 import type { CatalogEvent, CityCatalog, OfferPreview } from './catalog-source';
@@ -22,6 +23,7 @@ function cityFromDTO(city: PublicCityV1): City {
     geography: {
       center: { latitude: city.center_latitude, longitude: city.center_longitude },
       viewport: { latitudeDelta: 0.08, longitudeDelta: 0.08 },
+      bounds: city.slug === 'passos' && city.state === 'MG' ? PASSOS_COMMERCIAL_BOUNDS : undefined,
     },
   };
 }

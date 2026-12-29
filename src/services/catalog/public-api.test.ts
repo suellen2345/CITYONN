@@ -3,10 +3,10 @@ import { createClient } from '@supabase/supabase-js';
 import { categoryIconName } from '@/components/app-icon';
 import { productMedia } from '@/features/products/product-card';
 import { resolveContact } from '@/utils/contact-destination';
-import { canOpenDirections } from '@/utils/geography';
+import { canOpenDirections, cityViewport } from '@/utils/geography';
 
 import { commercialImageSource, publicRpc } from './public-api';
-import { getRemoteMap, projectRemoteHome } from './remote-catalog';
+import { getRemoteMap, listRemoteCities, projectRemoteHome } from './remote-catalog';
 import { projectContacts, projectIdentity } from './remote-projections';
 
 jest.mock('@supabase/supabase-js', () => ({ createClient: jest.fn() }));
@@ -47,6 +47,24 @@ test('entrega DTO válido para a cidade solicitada e usa sessão anônima', asyn
   response.mockResolvedValue({ data: home, status: 200 });
   await expect(publicRpc('get_home_v1', { p_city_id: cityId })).resolves.toEqual(home);
   expect(rpc).toHaveBeenCalledWith('get_home_v1', { p_city_id: cityId });
+});
+
+test('aplica a região comercial de Passos também no catálogo remoto', async () => {
+  response.mockResolvedValueOnce({
+    status: 200,
+    data: {
+      items: [{ ...city, slug: 'passos', name: 'Passos' }],
+      page_info: { has_more: false, next_cursor: null },
+      meta: home.meta,
+    },
+  });
+  const [passos] = await listRemoteCities();
+  const inside = { latitude: -20.72, longitude: -46.61 };
+  expect(cityViewport(passos!, inside)).toMatchObject({ origin: inside, outside: false });
+  expect(cityViewport(passos!, { latitude: -22, longitude: -46 })).toMatchObject({
+    origin: undefined,
+    outside: true,
+  });
 });
 
 test('rejeita o DTO de outra cidade e o DTO inválido', async () => {
@@ -222,4 +240,40 @@ test('exibe o contato demonstrativo sem destino e preserva a ação de um contat
   const [demo, real] = projectContacts(businessId, profile!.contacts).map(resolveContact);
   expect(demo).toMatchObject({ demo: true, destination: undefined });
   expect(real).toMatchObject({ demo: false, destination: 'tel:+553533333333' });
+});
+
+test.each([
+  { segments: [], valid: true },
+  { segments: ['services', 'coupons'], valid: true },
+  { segments: ['businesses'], valid: false },
+  { segments: ['products', 'products'], valid: false },
+])('valida a disponibilidade pública $segments', async ({ segments, valid }) => {
+  response.mockResolvedValueOnce({
+    status: 200,
+    data: {
+      id: businessId,
+      city_id: cityId,
+      name: 'Empresa',
+      description: '',
+      slug: 'empresa',
+      type: 'company',
+      media: null,
+      classifications: [],
+      cities: [{ id: cityId, name: city.name, state: city.state, slug: city.slug }],
+      locations: [],
+      contacts: [],
+      available_segments: segments,
+      meta: home.meta,
+    },
+  });
+  const profile = publicRpc('get_public_advertiser_v1', {
+    p_city_id: cityId,
+    p_advertiser_id: businessId,
+    p_include_segments: true,
+  });
+  if (valid) {
+    await expect(profile).resolves.toMatchObject({ available_segments: segments });
+  } else {
+    await expect(profile).rejects.toMatchObject({ kind: 'invalid-response' });
+  }
 });
