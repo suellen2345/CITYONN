@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
+import { BrandLogo } from '@/components/brand-logo';
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 
@@ -10,7 +11,7 @@ import {
   recoveryClient,
   withoutCallbackParameters,
 } from './merchant-auth';
-import { MerchantField } from './merchant-fields';
+import { MerchantPasswordField } from './merchant-fields';
 
 export function MerchantCallbackScreen({ recovery = false }: { recovery?: boolean }) {
   const router = useRouter();
@@ -67,6 +68,7 @@ export function MerchantCallbackScreen({ recovery = false }: { recovery?: boolea
 
   return (
     <CatalogScreen title={recovery ? 'Redefinir senha' : 'Confirmar e-mail'} showBack editorial>
+      <BrandLogo />
       {state === 'loading' && <CatalogEmpty message="Validando o link…" />}
       {state === 'invalid' && (
         <>
@@ -79,17 +81,15 @@ export function MerchantCallbackScreen({ recovery = false }: { recovery?: boolea
       )}
       {state === 'ready' && (
         <>
-          <MerchantField
+          <MerchantPasswordField
             label="Nova senha (mínimo de 12 caracteres)"
-            secureTextEntry
             autoComplete="new-password"
             autoCapitalize="none"
             value={password}
             onChangeText={setPassword}
           />
-          <MerchantField
+          <MerchantPasswordField
             label="Confirme a nova senha"
-            secureTextEntry
             autoComplete="new-password"
             autoCapitalize="none"
             value={confirmation}
@@ -109,6 +109,12 @@ export function MerchantCallbackScreen({ recovery = false }: { recovery?: boolea
           <CatalogAction label="Entrar" onPress={() => router.replace('/entrar')} />
         </>
       )}
+      <CatalogAction
+        label="Voltar ao CITYONN"
+        icon="home"
+        tone="text"
+        onPress={() => router.dismissTo('/home')}
+      />
     </CatalogScreen>
   );
 }

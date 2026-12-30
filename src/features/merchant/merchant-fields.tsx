@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { CatalogAction } from '@/components/catalog-action';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { tokens } from '@/theme';
@@ -6,7 +8,13 @@ export function MerchantField({ label, ...props }: TextInputProps & { label: str
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput accessibilityLabel={label} autoCorrect={false} style={styles.input} {...props} />
+      <TextInput
+        accessibilityLabel={label}
+        autoCorrect={false}
+        placeholderTextColor={tokens.colors.textMuted}
+        style={styles.input}
+        {...props}
+      />
     </View>
   );
 }
@@ -25,3 +33,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: tokens.spacing.md,
   },
 });
+
+export function MerchantPasswordField(props: TextInputProps & { label: string }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <View style={styles.field}>
+      <MerchantField {...props} autoCapitalize="none" secureTextEntry={!visible} />
+      <CatalogAction
+        label={(visible ? 'Ocultar ' : 'Mostrar ') + props.label.toLowerCase()}
+        tone="text"
+        onPress={() => setVisible(!visible)}
+      />
+    </View>
+  );
+}

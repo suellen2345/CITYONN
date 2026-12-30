@@ -2,6 +2,7 @@ import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 
+import { BrandLogo } from '@/components/brand-logo';
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
 import { tokens } from '@/theme';
@@ -14,7 +15,7 @@ import {
   validEmail,
   validName,
 } from './merchant-auth';
-import { MerchantField } from './merchant-fields';
+import { MerchantField, MerchantPasswordField } from './merchant-fields';
 import { useMerchantSession } from './merchant-session';
 
 const titles = {
@@ -90,10 +91,13 @@ export function MerchantFormScreen({ mode = 'login' }: { mode?: keyof typeof tit
     return <Redirect href="/anunciante" />;
   return (
     <CatalogScreen
-      title={sent && mode === 'signup' ? 'Confirme seu e-mail' : titles[mode]}
+      title={
+        sent ? (mode === 'signup' ? 'Confirme seu e-mail' : 'Confira seu e-mail') : titles[mode]
+      }
       showBack
       editorial
     >
+      <BrandLogo />
       {!merchantClient ? (
         <CatalogEmpty message="A área do anunciante está indisponível neste ambiente." />
       ) : session === undefined ? (
@@ -111,6 +115,15 @@ export function MerchantFormScreen({ mode = 'login' }: { mode?: keyof typeof tit
         </>
       ) : (
         <>
+          <CatalogEmpty
+            message={
+              {
+                login: 'Acesse sua conta para cuidar do seu negócio no CITYONN.',
+                signup: 'Crie sua conta e confirme o e-mail para cadastrar seu negócio.',
+                recovery: 'Informe o e-mail da sua conta para receber um link de recuperação.',
+              }[mode]
+            }
+          />
           {mode === 'signup' && (
             <MerchantField
               label="Seu nome"
@@ -121,6 +134,7 @@ export function MerchantFormScreen({ mode = 'login' }: { mode?: keyof typeof tit
           )}
           <MerchantField
             label="E-mail"
+            placeholder="voce@exemplo.com"
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -128,12 +142,11 @@ export function MerchantFormScreen({ mode = 'login' }: { mode?: keyof typeof tit
             autoComplete="email"
           />
           {mode !== 'recovery' && (
-            <MerchantField
+            <MerchantPasswordField
               label={mode === 'signup' ? 'Senha (mínimo de 12 caracteres)' : 'Senha'}
               value={password}
               onChangeText={setPassword}
               autoCapitalize="none"
-              secureTextEntry
               autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
             />
           )}
@@ -161,6 +174,12 @@ export function MerchantFormScreen({ mode = 'login' }: { mode?: keyof typeof tit
           )}
         </>
       )}
+      <CatalogAction
+        label="Voltar ao CITYONN"
+        icon="home"
+        tone="text"
+        onPress={() => router.dismissTo('/home')}
+      />
     </CatalogScreen>
   );
 }
