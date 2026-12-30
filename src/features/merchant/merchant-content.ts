@@ -55,17 +55,20 @@ function integer(value: unknown) {
   throw Error('Resposta comercial inválida.');
 }
 
-export async function loadCommercialCounts(advertiser: string) {
-  const response = await commercialRpc('advertiser_dashboard_v1', { advertiser_id: advertiser });
-  if (
-    !object(response) ||
-    !object(response.profile) ||
-    response.profile.id !== advertiser ||
-    !object(response.counts)
-  )
-    throw Error('Resposta comercial inválida.');
-  const counts = response.counts;
-  return publicationStates.map((status) => ({ status, count: integer(counts[status] ?? 0) }));
+export const contentSections = {
+  product_listing: 'produto',
+  service_listing: 'servico',
+  promotion: 'promocao',
+  coupon: 'cupom',
+  event: 'evento',
+} as const;
+
+export function isSituation(value: unknown): value is Situation {
+  return typeof value === 'string' && Object.hasOwn(situationLabels, value);
+}
+
+export function isContentKind(value: unknown): value is ContentKind {
+  return typeof value === 'string' && Object.hasOwn(kindLabels, value);
 }
 
 export function parseContentPage(value: unknown) {

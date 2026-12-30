@@ -1,11 +1,12 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Redirect, Slot, useRouter } from 'expo-router';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Pressable, StyleSheet } from 'react-native';
 
+import { AppIcon } from '@/components/app-icon';
+import { tokens } from '@/theme';
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty, CatalogScreen } from '@/components/catalog-screen';
-import { SectionTitle } from '@/components/section-title';
 import { catalogQueryClient } from '@/services/catalog/catalog-query-client';
 
 import { merchantClient, validName } from './merchant-auth';
@@ -17,10 +18,14 @@ import {
   type Merchant,
 } from './merchant-authority';
 import { CommercialProfile, CreateCommercialDraft } from './merchant-commercial-screen';
-import { MerchantContentCenter, MerchantDashboard } from './merchant-content-screen';
+import { MerchantContentCenter, MerchantCreate } from './merchant-content-screen';
 import { MerchantCampaignScreen } from './merchant-campaign-screen';
 import { MerchantListingScreen } from './merchant-listing-screen';
 import { MerchantField } from './merchant-fields';
+import type { ContentKind, Situation } from './merchant-content';
+import { MerchantHome } from './merchant-home';
+import { MerchantNavigation } from './merchant-navigation';
+import type { RegistrationStep } from './merchant-registration';
 import { useMerchantSession } from './merchant-session';
 
 const statusLabels: Record<Merchant['status'], string> = {
@@ -204,7 +209,7 @@ function MerchantGate({ userId, token }: { userId: string; token: string }) {
     merchants.length === 1 ? merchants[0] : merchants.find((item) => item.id === selected);
   if (merchants.length > 1 && !merchant) {
     return (
-      <CatalogScreen title="Escolher anunciante" showBack editorial>
+      <CatalogScreen title="Escolher negócio" showBack editorial>
         {merchants.map((item) => (
           <CatalogAction
             key={item.id}
@@ -247,9 +252,10 @@ function MerchantGate({ userId, token }: { userId: string; token: string }) {
 
 const sections = {
   cadastro: 'Cadastro comercial',
-  dashboard: 'Dashboard',
-  perfil: 'Perfil comercial',
-  conteudos: 'Central de conteúdos',
+  dashboard: 'Meu negócio',
+  perfil: 'Meu perfil',
+  conteudos: 'Publicações',
+  criar: 'Criar publicação',
   configuracoes: 'Configurações',
   promocao: 'Promoção',
   cupom: 'Cupom',
@@ -264,11 +270,15 @@ export function MerchantAreaScreen({
   section,
   content,
   initialSituation,
+  initialKind,
+  initialStep,
   saved = false,
 }: {
   section?: MerchantSection;
   content?: string;
-  initialSituation?: 'attention' | 'moderated';
+  initialSituation?: Situation;
+  initialKind?: ContentKind;
+  initialStep?: RegistrationStep;
   saved?: boolean;
 }) {
   const area = useContext(Area);
@@ -280,6 +290,7 @@ export function MerchantAreaScreen({
   if (registration) destinations.push('cadastro');
   if (merchant) destinations.push('dashboard', 'perfil', 'conteudos');
   destinations.push('configuracoes');
+  if (merchant && merchant.status !== 'suspended') destinations.push('criar');
 
   const campaign =
     section === 'promocao'
@@ -297,91 +308,115 @@ export function MerchantAreaScreen({
   )
     return <Redirect href="/anunciante" />;
 
+  const home = !section || section === 'dashboard';
+  const tabbed = home || section === 'conteudos' || section === 'perfil';
   return (
-    <CatalogScreen
-      title={section ? sections[section] : 'Área do anunciante'}
-      subtitle={merchant?.name}
-      showBack
-      editorial
-    >
-      {merchant && section !== 'cadastro' && section !== 'perfil' && (
-        <SectionTitle compact title={statusLabels[merchant.status]} />
-      )}
-      {!merchant && !section && (
-        <CatalogEmpty message="Sua conta ainda não tem um cadastro comercial." />
-      )}
-      {merchant?.status === 'in_review' && (
-        <CatalogEmpty message="O cadastro foi enviado e está em análise." />
-      )}
-      {merchant?.status === 'suspended' && (
-        <CatalogEmpty message="Este anunciante pode consultar seu cadastro. Alterações e publicações estão bloqueadas." />
-      )}
-      {reason && <CatalogEmpty message={reason} />}
-      {section === 'configuracoes' ? (
-        <>
-          {switchMerchant && (
-            <CatalogAction label="Trocar anunciante" tone="row" onPress={switchMerchant} />
-          )}
-          {logout}
-        </>
-      ) : section === 'cadastro' || section === 'perfil' ? (
-        merchant ? (
-          <CommercialProfile
-            key={merchant.id}
-            advertiser={merchant.id}
-            onSubmitted={markSubmitted}
-          />
-        ) : (
-          <CreateCommercialDraft onCreate={selectMerchant} />
-        )
-      ) : section === 'dashboard' && merchant ? (
-        <MerchantDashboard merchant={merchant} />
-      ) : section === 'conteudos' && merchant ? (
-        <MerchantContentCenter
-          key={initialSituation ?? 'all'}
-          merchant={merchant}
-          initialSituation={initialSituation}
-        />
-      ) : campaign && merchant ? (
-        <>
-          {saved && <CatalogEmpty message="Rascunho salvo." />}
-          <MerchantCampaignScreen
-            key={merchant.id + campaign + (content ?? '')}
-            merchant={merchant}
-            kind={campaign}
-            content={content}
-          />
-        </>
-      ) : listing && merchant ? (
-        <>
-          {saved && <CatalogEmpty message="Rascunho salvo." />}
-          <MerchantListingScreen
-            merchant={merchant}
-            kind={section === 'produto' ? 'product_listing' : 'service_listing'}
-            content={content}
-          />
-        </>
-      ) : (
-        <>
-          {switchMerchant && (
-            <CatalogAction label="Trocar anunciante" tone="text" onPress={switchMerchant} />
-          )}
-          {destinations.map((item) => (
-            <CatalogAction
-              key={item}
-              label={sections[item]}
-              tone="row"
+    <>
+      <CatalogScreen
+        title={home ? 'Meu negócio' : sections[section]}
+        subtitle={home ? undefined : merchant?.name}
+        showBack={!tabbed}
+        bottomSafeArea={!tabbed}
+        editorial={!home}
+        accessory={
+          home && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Configurações"
+              style={({ pressed }) => [styles.settings, pressed && styles.pressed]}
               onPress={() =>
-                router.push({ pathname: '/anunciante/[secao]', params: { secao: item } })
+                router.push({ pathname: '/anunciante/[secao]', params: { secao: 'configuracoes' } })
               }
+            >
+              <AppIcon name="menu" size={23} color={tokens.colors.textPrimary} />
+            </Pressable>
+          )
+        }
+      >
+        {!home && merchant?.status === 'suspended' && (
+          <CatalogEmpty message="Alterações e publicações estão bloqueadas neste cadastro." />
+        )}
+        {section === 'cadastro' && reason && <CatalogEmpty message={reason} />}
+        {home ? (
+          <MerchantHome merchant={merchant} reason={reason} />
+        ) : section === 'configuracoes' ? (
+          <>
+            {switchMerchant && (
+              <CatalogAction
+                label="Trocar negócio"
+                tone="row"
+                onPress={() => {
+                  router.replace('/anunciante');
+                  switchMerchant();
+                }}
+              />
+            )}
+            <CatalogAction
+              label="Voltar ao CITYONN"
+              icon="home"
+              tone="row"
+              onPress={() => router.dismissTo('/home')}
             />
-          ))}
-        </>
-      )}
-    </CatalogScreen>
+            {logout}
+          </>
+        ) : section === 'cadastro' || section === 'perfil' ? (
+          merchant ? (
+            <CommercialProfile
+              key={merchant.id + (initialStep ?? '')}
+              initialStep={initialStep}
+              advertiser={merchant.id}
+              onSubmitted={markSubmitted}
+            />
+          ) : (
+            <CreateCommercialDraft onCreate={selectMerchant} />
+          )
+        ) : section === 'criar' && merchant ? (
+          <MerchantCreate />
+        ) : section === 'conteudos' && merchant ? (
+          <MerchantContentCenter
+            key={(initialSituation ?? 'all') + (initialKind ?? 'all')}
+            merchant={merchant}
+            initialSituation={initialSituation}
+            initialKind={initialKind}
+          />
+        ) : campaign && merchant ? (
+          <>
+            {saved && <CatalogEmpty message="Rascunho salvo." />}
+            <MerchantCampaignScreen
+              key={merchant.id + campaign + (content ?? '')}
+              merchant={merchant}
+              kind={campaign}
+              content={content}
+            />
+          </>
+        ) : listing && merchant ? (
+          <>
+            {saved && <CatalogEmpty message="Rascunho salvo." />}
+            <MerchantListingScreen
+              merchant={merchant}
+              kind={section === 'produto' ? 'product_listing' : 'service_listing'}
+              content={content}
+            />
+          </>
+        ) : null}
+      </CatalogScreen>
+      {tabbed && <MerchantNavigation section={home ? 'dashboard' : section} merchant={merchant} />}
+    </>
   );
 }
 
 export function isMerchantSection(value: unknown): value is MerchantSection {
   return typeof value === 'string' && Object.hasOwn(sections, value);
 }
+
+const styles = StyleSheet.create({
+  settings: {
+    minWidth: tokens.sizes.touchTarget,
+    minHeight: tokens.sizes.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: tokens.colors.surface,
+    borderRadius: tokens.radii.field,
+  },
+  pressed: { opacity: tokens.interaction.pressedOpacity },
+});

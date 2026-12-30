@@ -13,7 +13,8 @@ import { Choice } from './merchant-commercial-screen';
 import {
   changeContentState,
   kindLabels,
-  loadCommercialCounts,
+  contentSections,
+  isSituation,
   loadContentPage,
   situationLabels,
   type ContentAction,
@@ -68,65 +69,35 @@ export function useContentCache(merchant: Merchant) {
   };
 }
 
-export function MerchantDashboard({ merchant }: { merchant: Merchant }) {
+export function MerchantCreate() {
   const router = useRouter();
-  const { key } = useContentCache(merchant);
-  const dashboard = useQuery({
-    queryKey: [...key, 'counts'],
-    queryFn: () => loadCommercialCounts(merchant.id),
-  });
-  const moderated = useQuery({
-    queryKey: [...key, 'moderated'],
-    queryFn: () => loadContentPage(merchant.id, { situation: 'moderated' }),
-  });
-  if (dashboard.isPending) return <CatalogEmpty message="Carregando indicadores…" />;
-  if (dashboard.isError) return <QueryError retry={() => void dashboard.refetch()} />;
+  const icons = {
+    product_listing: 'basket',
+    service_listing: 'briefcase',
+    promotion: 'percent',
+    coupon: 'ticket',
+    event: 'calendar',
+  } as const;
   return (
     <>
-      <SectionTitle title="Situações comerciais registradas" compact />
-      <View style={styles.metrics}>
-        {dashboard.data.map(({ status, count }) => (
-          <View key={status} style={styles.metric}>
-            <Text style={styles.count}>{count}</Text>
-            <Text style={styles.text}>
-              {status === 'published' ? 'Com publicação registrada' : situationLabels[status]}
-            </Text>
-          </View>
-        ))}
-      </View>
-      <CatalogAction
-        label="Moderação e correções"
-        tone="row"
-        onPress={() =>
-          router.push({
-            pathname: '/anunciante/[secao]',
-            params: { secao: 'conteudos', situacao: 'moderated' },
-          })
-        }
-      />
-      {moderated.isError && <QueryError retry={() => void moderated.refetch()} />}
-      {moderated.data?.items.slice(0, 3).map((item) => (
-        <Text key={item.kind + item.id} style={styles.text}>
-          {item.title} ·{' '}
-          {item.moderation === 'in_review' ? 'Correção em revisão' : 'Retirado por moderação'}
-        </Text>
-      ))}
-      <CatalogAction
-        label="Conteúdos que precisam de atenção"
-        tone="row"
-        onPress={() =>
-          router.push({
-            pathname: '/anunciante/[secao]',
-            params: { secao: 'conteudos', situacao: 'attention' },
-          })
-        }
-      />
-      <CatalogAction
-        label="Abrir central de conteúdos"
-        onPress={() =>
-          router.push({ pathname: '/anunciante/[secao]', params: { secao: 'conteudos' } })
-        }
-      />
+      <SectionTitle compact title="O que você quer anunciar?" />
+      {kindOptions.map(
+        ({ id }) =>
+          id !== 'all' && (
+            <CatalogAction
+              key={id}
+              label={kindLabels[id]}
+              icon={icons[id]}
+              tone="row"
+              onPress={() =>
+                router.push({
+                  pathname: '/anunciante/[secao]',
+                  params: { secao: contentSections[id] },
+                })
+              }
+            />
+          ),
+      )}
     </>
   );
 }
@@ -143,18 +114,19 @@ export function QueryError({ retry }: { retry: () => void }) {
 export function MerchantContentCenter({
   merchant,
   initialSituation,
+  initialKind,
 }: {
   merchant: Merchant;
-  initialSituation?: 'attention' | 'moderated';
+  initialSituation?: Situation;
+  initialKind?: ContentKind;
 }) {
   const router = useRouter();
   const { key, refresh } = useContentCache(merchant);
-  const [kind, setKind] = useState<ContentKind | 'all'>('all');
+  const [kind, setKind] = useState<ContentKind | 'all'>(initialKind ?? 'all');
   const [situation, setSituation] = useState<string>(initialSituation ?? 'all');
   const [input, setInput] = useState('');
   const [term, setTerm] = useState('');
   const [cursors, setCursors] = useState<Pick<ContentRow, 'id' | 'kind'>[]>([]);
-  const [creating, setCreating] = useState(false);
   const [confirmation, setConfirmation] = useState<{ row: ContentRow; action: ContentAction }>();
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -173,15 +145,7 @@ export function MerchantContentCenter({
       ),
   });
 
-  const sections = {
-    product_listing: 'produto',
-    service_listing: 'servico',
-    promotion: 'promocao',
-    coupon: 'cupom',
-    event: 'evento',
-  } as const;
-
-  function openListing(section: (typeof sections)[ContentKind], content?: string) {
+  function openListing(section: (typeof contentSections)[ContentKind], content?: string) {
     router.push({ pathname: '/anunciante/[secao]', params: { secao: section, id: content } });
   }
 
@@ -212,26 +176,14 @@ export function MerchantContentCenter({
   return (
     <>
       {merchant.status !== 'suspended' && (
-        <>
-          <CatalogAction
-            label={creating ? 'Fechar opções de criação' : 'Criar publicação'}
-            disabled={busy}
-            accessibilityState={{ expanded: creating }}
-            onPress={() => setCreating(!creating)}
-          />
-          {creating &&
-            kindOptions.map(
-              ({ id }) =>
-                id !== 'all' && (
-                  <CatalogAction
-                    key={id}
-                    label={kindLabels[id]}
-                    tone="row"
-                    onPress={() => openListing(sections[id])}
-                  />
-                ),
-            )}
-        </>
+        <CatalogAction
+          label="Criar publicação"
+          icon="sparkles"
+          disabled={busy}
+          onPress={() =>
+            router.push({ pathname: '/anunciante/[secao]', params: { secao: 'criar' } })
+          }
+        />
       )}
       <MerchantField
         label="Buscar nos seus conteúdos"
@@ -320,7 +272,7 @@ export function MerchantContentCenter({
               }
               tone="secondary"
               disabled={busy}
-              onPress={() => openListing(sections[row.kind], row.id)}
+              onPress={() => openListing(contentSections[row.kind], row.id)}
             />
             {merchant.status === 'approved' &&
               availableActions(row).map((action) => (
@@ -387,10 +339,6 @@ export function MerchantContentCenter({
   );
 }
 
-function isSituation(value: string): value is Situation {
-  return Object.hasOwn(situationLabels, value);
-}
-
 function availableActions(row: ContentRow): ContentAction[] {
   if (row.status === 'archived') return [];
   const actions: ContentAction[] = [];
@@ -416,14 +364,5 @@ const styles = StyleSheet.create({
     padding: tokens.spacing.md,
     gap: tokens.spacing.sm,
   },
-  metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
-  metric: {
-    flexGrow: 1,
-    flexBasis: '45%',
-    borderRadius: tokens.radii.field,
-    backgroundColor: tokens.colors.card,
-    padding: tokens.spacing.md,
-  },
-  count: { ...tokens.typography.body, fontWeight: '700', color: tokens.colors.textPrimary },
   text: { ...tokens.typography.body, color: tokens.colors.textSecondary },
 });

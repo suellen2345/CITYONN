@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 import { useEffect, useRef, useState } from 'react';
 import { Image, Platform, StyleSheet, Text } from 'react-native';
@@ -27,13 +28,16 @@ import {
   type Dashboard,
   type MerchantType,
 } from './merchant-commercial';
+import {
+  registrationRequirements,
+  registrationSteps as steps,
+  type RegistrationStep,
+} from './merchant-registration';
 import { MerchantField } from './merchant-fields';
 import { useMerchantSession } from './merchant-session';
 
 type Option<T extends string = string> = { id: T; name: string };
 type Run = (action: () => Promise<void | false>, success?: string) => void;
-const steps = ['Identificação', 'Atuação', 'Unidades', 'Contatos', 'Imagens', 'Revisão'] as const;
-type Step = (typeof steps)[number];
 
 function options<T extends string>(labels: Record<T, string>): Option<T>[] {
   return (Object.keys(labels) as T[]).map((id) => ({ id, name: labels[id] }));
@@ -185,14 +189,17 @@ export function CreateCommercialDraft({ onCreate }: { onCreate: (id: string) => 
 export function CommercialProfile({
   advertiser,
   onSubmitted,
+  initialStep = 'Identificação',
 }: {
   advertiser: string;
   onSubmitted: () => void;
+  initialStep?: RegistrationStep;
 }) {
   const session = useMerchantSession();
   const token = session?.access_token;
+  const queryClient = useQueryClient();
   const [dashboard, setDashboard] = useState<Dashboard>();
-  const [step, setStep] = useState<Step>('Identificação');
+  const [step, setStep] = useState<RegistrationStep>(initialStep);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [cities, setCities] = useState<Option[]>([]);
@@ -248,6 +255,10 @@ export function CommercialProfile({
           loadDashboard(advertiser),
           loadProfileChanges(advertiser),
         ]);
+        queryClient.setQueryData(
+          ['merchant-content', session?.user.id, advertiser, 'profile'],
+          data,
+        );
         setDashboard(data);
         setChanges(requests);
         setMessage(success);
@@ -293,22 +304,12 @@ export function CommercialProfile({
     );
   });
   const canSubmit = !approved && !readOnly;
-  const reviewProblems = [
-    !dashboard.cities.length && 'Adicione uma cidade de atuação.',
-    !dashboard.classifications.length && 'Adicione uma categoria.',
-    !profile.document_masked && 'Envie o documento na identificação.',
-    !dashboard.contacts.some(
-      (contact) => contact.is_active && contact.is_public && !contact.location_id,
-    ) &&
-      !dashboard.locations.some(
-        (location) =>
-          location.is_active &&
-          location.is_address_public &&
-          location.location_confirmed_at &&
-          scopedCities.some((city) => city.id === location.city_id),
-      ) &&
-      'Adicione um contato público do perfil ou uma unidade com endereço público confirmado.',
-  ].filter((item): item is string => typeof item === 'string');
+  const reviewProblems = registrationRequirements({
+    ...dashboard,
+    cities: scopedCities.map(({ id }) => id),
+  })
+    .filter((item) => !item.complete)
+    .map((item) => item.message);
 
   return (
     <>
