@@ -165,9 +165,14 @@ export async function commercialRpc(
   if (error) {
     if (error.code === '42501') throw Error('Esta ação não está disponível neste cadastro.');
     if (error.code === '40001') throw Error('O conteúdo mudou. Recarregue antes de salvar.');
-    if (error.code === '23P01') throw Error('Já existe uma promoção neste intervalo.');
+    if (error.code === '23P01')
+      throw Error(
+        'Este anúncio já tem uma promoção nesse período. Escolha datas que não coincidam.',
+      );
     if (error.message === 'PROMOTION_PRICE_CONFLICT')
-      throw Error('O preço informado entra em conflito com uma promoção vigente ou agendada.');
+      throw Error(
+        'Este anúncio tem uma promoção ativa ou agendada. Revise ou encerre a promoção antes de alterar o preço.',
+      );
     if (error.message === 'INVALID_STATE_TRANSITION')
       throw Error('Esta ação não está disponível na situação atual do conteúdo.');
     if (error.message === 'PUBLICATION_REQUIREMENTS_NOT_MET')

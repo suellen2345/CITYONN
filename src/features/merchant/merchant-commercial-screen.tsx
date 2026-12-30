@@ -50,12 +50,14 @@ export function Choice<T extends string>({
   value,
   onChange,
   disabled,
+  error,
 }: {
   label: string;
   items: Option<T>[];
   value: T | '';
   onChange: (value: T) => void;
   disabled: boolean;
+  error?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -75,6 +77,11 @@ export function Choice<T extends string>({
           setOpen(!open);
         }}
       />
+      {!!error && (
+        <Text accessibilityLiveRegion="polite" style={{ color: tokens.colors.error }}>
+          {error}
+        </Text>
+      )}
       {open && (
         <>
           {items.length > 8 && (

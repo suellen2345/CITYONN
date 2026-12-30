@@ -186,7 +186,10 @@ export async function searchCommercialCatalog(advertiser: string, query: string,
 }
 
 export function parsePrice(input: string) {
-  const value = input.trim();
+  const entered = input.trim();
+  const value = /^\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(entered)
+    ? entered.replaceAll('.', '')
+    : entered;
   if (!/^\d+(?:[,.]\d{1,2})?$/.test(value)) throw Error('Informe um preço válido em reais.');
   const [whole, decimal = ''] = value.split(/[,.]/);
   const cents = Number(whole) * 100 + Number(decimal.padEnd(2, '0'));

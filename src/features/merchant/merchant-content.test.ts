@@ -3,6 +3,7 @@ import { formatEditablePrice, parseContentPage, parsePrice } from './merchant-co
 test('preço comercial converte reais em centavos sem arredondar casas excedentes', () => {
   expect(parsePrice('12,09')).toBe(1209);
   expect(parsePrice('7.5')).toBe(750);
+  expect(parsePrice('1.234,56')).toBe(123456);
   expect(formatEditablePrice(750)).toBe('7,50');
   for (const input of ['0', '-4', '1,234', '1e3', '9007199254740992']) {
     expect(() => parsePrice(input)).toThrow();

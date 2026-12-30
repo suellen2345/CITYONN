@@ -1,7 +1,7 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty } from '@/components/catalog-screen';
@@ -9,6 +9,13 @@ import { SectionTitle } from '@/components/section-title';
 import { tokens } from '@/theme';
 
 import type { Merchant } from './merchant-authority';
+import { loadCampaign } from './merchant-campaign';
+import {
+  PublicationChips,
+  PublicationOption,
+  PublicationPhoto,
+  publicationPrice,
+} from './merchant-publication-ui';
 import { Choice } from './merchant-commercial-screen';
 import {
   changeContentState,
@@ -16,6 +23,7 @@ import {
   contentSections,
   isSituation,
   loadContentPage,
+  loadListing,
   situationLabels,
   type ContentAction,
   type ContentKind,
@@ -35,17 +43,36 @@ const kindOptions = [
 ] satisfies { id: ContentKind | 'all'; name: string }[];
 
 const situationOptions = [
-  { id: 'all', name: 'Todas as situações' },
+  { id: 'all', name: 'Todas' },
   ...Object.entries(situationLabels).map(([id, name]) => ({ id, name })),
 ];
 
 const actionLabels: Record<ContentAction, string> = {
-  publish: 'Publicar',
+  publish: 'Revisar e publicar',
   pause: 'Pausar',
   reactivate: 'Reativar',
   archive: 'Arquivar',
-  end: 'Encerrar campanha',
+  end: 'Encerrar publicação',
   confirm: 'Confirmar preço',
+};
+const actionConsequences: Record<ContentAction, string> = {
+  publish: 'A publicação ficará visível no CITYONN conforme as regras de exibição.',
+  pause: 'A publicação ficará fora do CITYONN até você reativá-la.',
+  reactivate: 'A publicação voltará a aparecer no CITYONN se estiver dentro da validade.',
+  end: 'A divulgação será encerrada agora. Em uma promoção, o preço normal volta a valer.',
+  archive: 'A publicação sairá de circulação. O histórico fica disponível para consulta.',
+  confirm: 'O valor salvo continua igual. A confirmação atualiza a data usada na comparação.',
+};
+const statusColors: Record<Situation, string> = {
+  published: tokens.colors.success,
+  draft: tokens.colors.textSecondary,
+  paused: tokens.colors.attention,
+  expired: tokens.colors.advertiseHighlight,
+  archived: tokens.colors.textMuted,
+  moderated: tokens.colors.error,
+  scheduled: tokens.colors.info,
+  ended: tokens.colors.textMuted,
+  attention: tokens.colors.attention,
 };
 const attentionLabels = {
   moderation: 'Requer atenção da moderação',
@@ -71,24 +98,15 @@ export function useContentCache(merchant: Merchant) {
 
 export function MerchantCreate() {
   const router = useRouter();
-  const icons = {
-    product_listing: 'basket',
-    service_listing: 'briefcase',
-    promotion: 'percent',
-    coupon: 'ticket',
-    event: 'calendar',
-  } as const;
   return (
     <>
       <SectionTitle compact title="O que você quer anunciar?" />
       {kindOptions.map(
         ({ id }) =>
           id !== 'all' && (
-            <CatalogAction
+            <PublicationOption
               key={id}
-              label={kindLabels[id]}
-              icon={icons[id]}
-              tone="row"
+              kind={id}
               onPress={() =>
                 router.push({
                   pathname: '/anunciante/[secao]',
@@ -129,6 +147,8 @@ export function MerchantContentCenter({
   const [cursors, setCursors] = useState<Pick<ContentRow, 'id' | 'kind'>[]>([]);
   const [confirmation, setConfirmation] = useState<{ row: ContentRow; action: ContentAction }>();
   const [busy, setBusy] = useState(false);
+  const running = useRef(false);
+  const [expanded, setExpanded] = useState<string>();
   const [feedback, setFeedback] = useState('');
   const cursor = cursors.at(-1);
   const page = useQuery({
@@ -145,12 +165,33 @@ export function MerchantContentCenter({
       ),
   });
 
+  const details = useQueries({
+    queries: (page.data?.items ?? []).map((row) => ({
+      queryKey: [...key, 'card', row.kind, row.id, row.updatedAt],
+      queryFn: async () => {
+        if (row.kind === 'product_listing' || row.kind === 'service_listing') {
+          const listing = await loadListing(merchant.id, row.kind, row.id);
+          return { media: listing.media, price: listing.price, pricing: listing.pricing };
+        }
+        const campaign = await loadCampaign(merchant.id, row.kind, row.id);
+        return {
+          media: campaign.media,
+          price: campaign.promotion?.price ?? campaign.event?.price,
+          pricing: undefined,
+        };
+      },
+      staleTime: 60_000,
+      retry: false,
+    })),
+  });
+
   function openListing(section: (typeof contentSections)[ContentKind], content?: string) {
     router.push({ pathname: '/anunciante/[secao]', params: { secao: section, id: content } });
   }
 
   async function run(row: ContentRow, action: ContentAction) {
-    if (busy) return;
+    if (running.current) return;
+    running.current = true;
     setBusy(true);
     setConfirmation(undefined);
     setFeedback('');
@@ -163,11 +204,18 @@ export function MerchantContentCenter({
     } catch (error) {
       setFeedback(error instanceof Error ? error.message : 'Não foi possível concluir a operação.');
     } finally {
+      running.current = false;
       setBusy(false);
     }
   }
 
+  function search() {
+    setTerm(input.trim());
+    resetPage();
+  }
+
   function resetPage() {
+    setExpanded(undefined);
     setCursors([]);
     setConfirmation(undefined);
     setFeedback('');
@@ -185,27 +233,37 @@ export function MerchantContentCenter({
           }
         />
       )}
-      <MerchantField
-        label="Buscar nos seus conteúdos"
-        value={input}
-        onChangeText={setInput}
-        editable={!busy}
-        maxLength={120}
-        returnKeyType="search"
-        onSubmitEditing={() => {
-          setTerm(input.trim());
-          resetPage();
-        }}
-      />
-      <CatalogAction
-        label="Buscar"
-        tone="secondary"
-        disabled={busy}
-        onPress={() => {
-          setTerm(input.trim());
-          resetPage();
-        }}
-      />
+      <View style={styles.search}>
+        <Text style={styles.label}>Buscar por nome</Text>
+        <View style={styles.summary}>
+          <View style={styles.details}>
+            <MerchantField
+              label="Buscar por nome"
+              hideLabel
+              placeholder="Ex.: café, manicure, feira"
+              value={input}
+              onChangeText={setInput}
+              editable={!busy}
+              maxLength={120}
+              returnKeyType="search"
+              onSubmitEditing={search}
+            />
+          </View>
+          <CatalogAction label="Buscar" tone="neutral" disabled={busy} onPress={search} />
+        </View>
+      </View>
+      <Text style={styles.label}>Situação</Text>
+      <ScrollView horizontal keyboardShouldPersistTaps="handled">
+        <PublicationChips
+          items={situationOptions}
+          value={situation}
+          disabled={busy}
+          onChange={(next) => {
+            setSituation(next);
+            resetPage();
+          }}
+        />
+      </ScrollView>
       <Choice
         label="Tipo"
         items={kindOptions}
@@ -216,23 +274,16 @@ export function MerchantContentCenter({
           resetPage();
         }}
       />
-      <Choice
-        label="Situação"
-        items={situationOptions}
-        value={situation}
-        disabled={busy}
-        onChange={(next) => {
-          setSituation(next);
-          resetPage();
-        }}
-      />
       {feedback !== '' && <CatalogEmpty message={feedback} />}
-      {page.isPending && <CatalogEmpty message="Carregando conteúdos…" />}
+      {page.isPending && <CatalogEmpty message="Carregando publicações…" />}
       {page.isError && <QueryError retry={() => void page.refetch()} />}
       {page.data?.items.length === 0 && (
-        <CatalogEmpty message="Nenhum conteúdo para estes filtros." />
+        <CatalogEmpty message="Nenhuma publicação para estes filtros." />
       )}
-      {page.data?.items.map((row) => {
+      {page.data?.items.map((row, index) => {
+        const detail = details[index]?.data;
+        const rowKey = row.kind + row.id;
+        const actions = merchant.status === 'approved' ? availableActions(row) : [];
         const editable =
           row.situation !== 'ended' &&
           row.situation !== 'expired' &&
@@ -245,58 +296,85 @@ export function MerchantContentCenter({
             ? confirmation.action
             : undefined;
         return (
-          <View key={row.kind + row.id} style={styles.card}>
-            <SectionTitle title={row.title} compact />
-            <Text style={styles.text}>
-              {kindLabels[row.kind]} ·{' '}
+          <View key={rowKey} style={styles.card}>
+            <View style={styles.summary}>
+              <PublicationPhoto kind={row.kind} media={detail?.media} />
+              <View style={styles.details}>
+                <Text style={styles.text}>{kindLabels[row.kind]}</Text>
+                <Text style={styles.label}>{row.title}</Text>
+                {detail?.pricing === 'quote' && <Text style={styles.text}>Sob consulta</Text>}
+                {detail?.price != null && (
+                  <Text style={styles.price}>
+                    {detail.pricing === 'from' ? 'A partir de ' : ''}
+                    {publicationPrice(detail.price)}
+                  </Text>
+                )}
+              </View>
+            </View>
+            <Text
+              style={[
+                styles.status,
+                {
+                  color:
+                    row.moderation === 'in_review'
+                      ? tokens.colors.info
+                      : statusColors[row.situation],
+                },
+              ]}
+            >
               {row.situation === 'moderated' && row.moderation === 'in_review'
-                ? 'Correção em revisão'
+                ? 'Correção em análise'
                 : situationLabels[row.situation]}
-            </Text>
-            <Text style={styles.text}>
-              {(row.endsAt ? 'Vigência até ' : 'Atualizado em ') +
-                new Date(row.endsAt ?? row.updatedAt).toLocaleDateString('pt-BR')}
             </Text>
             {row.attention.map((reason) => (
               <Text key={reason} style={styles.text}>
                 {attentionLabels[reason]}
               </Text>
             ))}
-            <CatalogAction
-              label={
-                row.moderation !== 'clear'
-                  ? 'Ver moderação e correções'
-                  : editable
-                    ? 'Editar'
-                    : 'Ver detalhes'
-              }
-              tone="secondary"
-              disabled={busy}
-              onPress={() => openListing(contentSections[row.kind], row.id)}
-            />
-            {merchant.status === 'approved' &&
-              availableActions(row).map((action) => (
+            <View style={styles.cardActions}>
+              <CatalogAction
+                label={
+                  row.moderation !== 'clear'
+                    ? 'Ver moderação e correções'
+                    : editable
+                      ? 'Editar'
+                      : 'Ver detalhes'
+                }
+                style={styles.details}
+                tone="secondary"
+                disabled={busy}
+                onPress={() => openListing(contentSections[row.kind], row.id)}
+              />
+              {actions.length > 0 && (
+                <CatalogAction
+                  label={expanded === rowKey ? 'Fechar ações' : 'Mais ações'}
+                  tone="text"
+                  disabled={busy}
+                  accessibilityState={{ expanded: expanded === rowKey }}
+                  onPress={() => {
+                    setExpanded(expanded === rowKey ? undefined : rowKey);
+                    setConfirmation(undefined);
+                  }}
+                />
+              )}
+            </View>
+            {expanded === rowKey &&
+              actions.map((action) => (
                 <CatalogAction
                   key={action}
                   label={actionLabels[action]}
-                  tone="text"
+                  tone="row"
                   disabled={busy || !!pending}
                   onPress={() =>
-                    action === 'archive' || action === 'end' || action === 'pause'
-                      ? setConfirmation({ row, action })
-                      : void run(row, action)
+                    action === 'publish'
+                      ? openListing(contentSections[row.kind], row.id)
+                      : setConfirmation({ row, action })
                   }
                 />
               ))}
             {pending && (
               <>
-                <Text style={styles.text}>
-                  {pending === 'pause'
-                    ? 'Retirar este conteúdo temporariamente da exibição pública?'
-                    : pending === 'end'
-                      ? 'Encerrar a campanha agora? Esta ação é definitiva.'
-                      : 'Arquivar este conteúdo? Esta ação é definitiva.'}
-                </Text>
+                <Text style={styles.text}>{actionConsequences[pending]}</Text>
                 <CatalogAction
                   label={'Confirmar · ' + actionLabels[pending]}
                   onPress={() => void run(row, pending)}
@@ -364,5 +442,19 @@ const styles = StyleSheet.create({
     padding: tokens.spacing.md,
     gap: tokens.spacing.sm,
   },
-  text: { ...tokens.typography.body, color: tokens.colors.textSecondary },
+  search: { gap: tokens.spacing.sm },
+  cardActions: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.xs },
+  summary: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
+  details: { flex: 1, gap: tokens.spacing.xs },
+  label: { ...tokens.typography.emphasis, color: tokens.colors.textPrimary },
+  text: { ...tokens.typography.secondary, color: tokens.colors.textSecondary },
+  price: { ...tokens.typography.price, color: tokens.colors.textPrimary },
+  status: {
+    ...tokens.typography.caption,
+    alignSelf: 'flex-start',
+    backgroundColor: tokens.colors.elevated,
+    paddingHorizontal: tokens.spacing.sm,
+    paddingVertical: tokens.spacing.xs,
+    borderRadius: tokens.radii.pill,
+  },
 });

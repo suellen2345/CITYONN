@@ -31,7 +31,15 @@ import {
   type ListingKind,
 } from './merchant-content';
 import { QueryError, useContentCache } from './merchant-content-screen';
-import { MerchantField } from './merchant-fields';
+import {
+  PublicationDialog,
+  PublicationPreview,
+  PublicationSection,
+  PublicationsBack,
+  usePublicationChanges,
+} from './merchant-publication-form';
+import { PublicationChips, publicationPrice } from './merchant-publication-ui';
+import { MerchantField, MerchantMoneyField } from './merchant-fields';
 import { submitCorrection } from './merchant-moderation';
 import { PublicationHistory } from './merchant-moderation-screen';
 import { useMerchantSession } from './merchant-session';
@@ -63,6 +71,7 @@ export function MerchantListingScreen({
   const listing = useQuery({
     queryKey: [...key, 'listing', kind, content],
     queryFn: () => (content ? loadListing(merchant.id, kind, content) : Promise.resolve(null)),
+    refetchOnWindowFocus: false,
   });
   const options = useQuery({
     queryKey: [...key, 'listing-options'],
@@ -142,6 +151,13 @@ function ListingForm({
   const [pricing, setPricing] = useState<Listing['pricing']>(listing?.pricing ?? 'fixed');
   const [price, setPrice] = useState(formatEditablePrice(listing?.price));
   const [busy, setBusy] = useState(false);
+  const [confirmPrice, setConfirmPrice] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const changes = usePublicationChanges(
+    [title, description, city, location, category, subcategory, pricing, price],
+    busy,
+  );
   const [correcting, setCorrecting] = useState(false);
   const [removeImage, setRemoveImage] = useState(false);
   const running = useRef(false);
@@ -171,6 +187,16 @@ function ListingForm({
     (unit) => unit.city_id === city && (unit.is_active || unit.id === location),
   );
   const actionsEnabled = !readOnly && approved && !!listing;
+  const media = listing?.media;
+  let priceLabel: string | undefined;
+  if (!product && pricing === 'quote') priceLabel = 'Sob consulta';
+  else {
+    try {
+      priceLabel = (pricing === 'from' ? 'A partir de ' : '') + publicationPrice(parsePrice(price));
+    } catch {
+      priceLabel = undefined;
+    }
+  }
 
   async function run(action: () => Promise<void | false>, success: string) {
     if (running.current) return;
@@ -190,63 +216,75 @@ function ListingForm({
   }
 
   function save() {
-    void run(async () => {
-      if (!city || !title.trim()) throw Error('Informe o título e a cidade.');
-      if (canChangeScope && (!category || (!categoryWide && !subcategory)))
-        throw Error('Selecione uma classificação da sua atuação.');
-      const cents = canPrice
-        ? !product && pricing === 'quote'
-          ? null
-          : parsePrice(price)
-        : listing?.price;
-      const fields = {
-        title: title.trim(),
-        description: description.trim(),
-        ...(canChangeScope ? { location_id: location || null } : {}),
-      };
-      const scope = { advertiser_id: merchant.id, kind, city_id: city };
-      const original = listing?.classifications[0];
-      const classification =
-        canChangeScope &&
-        (!original ||
-          original.category !== category ||
-          original.subcategory !== (subcategory || null))
-          ? { category_id: category, subcategory_id: subcategory || null }
-          : {};
-      if (listing) {
-        await commercialRpc('advertiser_edit_listing_v1', {
-          ...scope,
-          ...classification,
-          fields,
-          content_id: listing.id,
-          expected_updated_at: listing.updatedAt,
-          price_cents: cents,
-          pricing_type: product ? null : pricing,
-        });
-      } else {
-        const result = id(
-          await commercialRpc('advertiser_save_content_v1', {
+    const validation: Record<string, string> = {};
+    if (!title.trim()) validation.title = 'Informe o nome da publicação.';
+    if (!city) validation.city = 'Escolha a cidade onde deseja anunciar.';
+    if (canChangeScope && !category) validation.category = 'Escolha uma categoria.';
+    else if (canChangeScope && !categoryWide && !subcategory)
+      validation.subcategory = 'Escolha uma subcategoria.';
+    let cents = listing?.price;
+    if (canPrice) {
+      if (!product && pricing === 'quote') cents = null;
+      else {
+        try {
+          cents = parsePrice(price);
+        } catch {
+          validation.price = 'Informe um preço maior que zero. Ex.: 29,90.';
+        }
+      }
+    }
+    setErrors(validation);
+    if (Object.keys(validation).length) {
+      setMessage('Confira os campos indicados antes de salvar.');
+      return;
+    }
+    void run(
+      async () => {
+        const fields = {
+          title: title.trim(),
+          description: description.trim(),
+          ...(canChangeScope ? { location_id: location || null } : {}),
+        };
+        const scope = { advertiser_id: merchant.id, kind, city_id: city };
+        const original = listing?.classifications[0];
+        const classification =
+          canChangeScope &&
+          (!original ||
+            original.category !== category ||
+            original.subcategory !== (subcategory || null))
+            ? { category_id: category, subcategory_id: subcategory || null }
+            : {};
+        if (listing) {
+          await commercialRpc('advertiser_edit_listing_v1', {
             ...scope,
             ...classification,
-            fields: {
-              ...fields,
-              price_cents: cents,
-              ...(!product ? { pricing_type: pricing } : {}),
-            },
-          }),
-        );
-        await refresh();
-        router.replace({
-          pathname: '/anunciante/[secao]',
-          params: {
-            secao: product ? 'produto' : 'servico',
-            id: result,
-            salvo: '1',
-          },
-        });
-        return false;
-      }
-    }, 'Alterações salvas.');
+            fields,
+            content_id: listing.id,
+            expected_updated_at: listing.updatedAt,
+            price_cents: cents,
+            pricing_type: product ? null : pricing,
+          });
+        } else {
+          const result = id(
+            await commercialRpc('advertiser_save_content_v1', {
+              ...scope,
+              ...classification,
+              fields: {
+                ...fields,
+                price_cents: cents,
+                ...(!product ? { pricing_type: pricing } : {}),
+              },
+            }),
+          );
+          changes.markSaved();
+          router.setParams({ id: result, salvo: '1' });
+          await refresh();
+          return false;
+        }
+        changes.markSaved();
+      },
+      draft ? 'Rascunho salvo.' : 'Alterações salvas.',
+    );
   }
 
   function uploadImage() {
@@ -264,6 +302,7 @@ function ListingForm({
 
   return (
     <>
+      {changes.warning}
       {listing && (
         <SectionTitle
           title={
@@ -279,12 +318,11 @@ function ListingForm({
       {readOnly && !correctionMode && (
         <CatalogEmpty message="Este conteúdo está disponível para consulta." />
       )}
-      {message !== '' && <CatalogEmpty message={message} />}
       {message.includes('Recarregue') && (
         <CatalogAction label="Recarregar dados do formulário" tone="secondary" onPress={reload} />
       )}
 
-      {listing && (
+      {listing && listing.moderation !== 'clear' && (
         <PublicationHistory
           merchant={merchant}
           kind={kind}
@@ -305,22 +343,31 @@ function ListingForm({
       {correctionMode && (
         <CatalogEmpty message="Edite o título e o texto principal da versão corrigida." />
       )}
-      <MerchantField
-        label="Título"
-        value={title}
-        onChangeText={setTitle}
-        maxLength={160}
-        editable={(!readOnly || correctionMode) && !busy}
-      />
-      <MerchantField
-        label="Descrição"
-        value={description}
-        onChangeText={setDescription}
-        multiline
-        maxLength={4000}
-        editable={(!readOnly || correctionMode) && !busy}
-      />
-
+      <PublicationSection title={correctionMode ? 'O que será corrigido' : 'Sobre a publicação'}>
+        <MerchantField
+          label={product ? 'Nome do produto' : 'Nome do serviço'}
+          required
+          error={errors.title}
+          placeholder={product ? 'Ex.: Café moído 500 g' : 'Ex.: Instalação de ar-condicionado'}
+          value={title}
+          onChangeText={setTitle}
+          maxLength={160}
+          editable={(!readOnly || correctionMode) && !busy}
+        />
+        <MerchantField
+          label="Descrição"
+          placeholder={
+            product
+              ? 'Ex.: Café de torra média, embalagem de 500 g'
+              : 'Ex.: Instalação residencial com visita técnica'
+          }
+          value={description}
+          onChangeText={setDescription}
+          multiline
+          maxLength={4000}
+          editable={(!readOnly || correctionMode) && !busy}
+        />
+      </PublicationSection>
       {correctionMode && listing && (
         <CatalogAction
           label="Enviar correção para revisão"
@@ -328,69 +375,76 @@ function ListingForm({
           onPress={() =>
             void run(async () => {
               await submitCorrection(merchant.id, kind, listing.id, title, description);
+              changes.markSaved();
               setCorrecting(false);
             }, 'Correção enviada para revisão.')
           }
         />
       )}
-      <Choice
-        label="Cidade"
-        items={cities}
-        value={city}
-        disabled={!!listing || busy || readOnly}
-        onChange={(next) => {
-          setCity(next);
-          setLocation('');
-        }}
-      />
-      <Choice
-        label="Unidade comercial"
-        items={[
-          { id: '', name: 'Sem unidade vinculada' },
-          ...units.map((unit) => ({ id: unit.id, name: unit.display_name })),
-        ]}
-        value={location}
-        disabled={!canChangeScope || busy}
-        onChange={setLocation}
-      />
-      <Choice
-        label="Classificação"
-        items={allowedCategories}
-        value={category}
-        disabled={!canChangeScope || busy}
-        onChange={(next) => {
-          setCategory(next);
-          setSubcategory('');
-        }}
-      />
-      {subs.length > 0 && (
+      <PublicationSection title="Onde anunciar">
         <Choice
-          label="Subcategoria"
-          items={categoryWide ? [{ id: '', name: 'Sem subcategoria' }, ...subs] : subs}
-          value={subcategory}
+          label="Cidade *"
+          error={errors.city}
+          items={cities}
+          value={city}
+          disabled={!!listing || busy || readOnly}
+          onChange={(next) => {
+            setCity(next);
+            setLocation('');
+          }}
+        />
+        <Choice
+          label="Unidade comercial"
+          items={[
+            { id: '', name: 'Sem unidade vinculada' },
+            ...units.map((unit) => ({ id: unit.id, name: unit.display_name })),
+          ]}
+          value={location}
           disabled={!canChangeScope || busy}
-          onChange={setSubcategory}
+          onChange={setLocation}
         />
-      )}
-      {!product && (
+      </PublicationSection>
+      <PublicationSection title="Categoria e preço">
         <Choice
-          label="Modalidade de preço"
-          items={pricingOptions}
-          value={pricing}
-          disabled={!canPrice || busy}
-          onChange={setPricing}
+          label="Categoria *"
+          error={errors.category}
+          items={allowedCategories}
+          value={category}
+          disabled={!canChangeScope || busy}
+          onChange={(next) => {
+            setCategory(next);
+            setSubcategory('');
+          }}
         />
-      )}
-      {(product || pricing !== 'quote') && (
-        <MerchantField
-          label="Preço em reais"
-          value={price}
-          onChangeText={setPrice}
-          editable={canPrice && !busy}
-          keyboardType="decimal-pad"
-          maxLength={20}
-        />
-      )}
+        {subs.length > 0 && (
+          <Choice
+            label={categoryWide ? 'Subcategoria' : 'Subcategoria *'}
+            error={errors.subcategory}
+            items={categoryWide ? [{ id: '', name: 'Sem subcategoria' }, ...subs] : subs}
+            value={subcategory}
+            disabled={!canChangeScope || busy}
+            onChange={setSubcategory}
+          />
+        )}
+        {!product && (
+          <PublicationChips
+            items={pricingOptions}
+            value={pricing}
+            disabled={!canPrice || busy}
+            onChange={setPricing}
+          />
+        )}
+        {(product || pricing !== 'quote') && (
+          <MerchantMoneyField
+            label="Preço em reais"
+            required
+            error={errors.price}
+            value={price}
+            onChangeText={setPrice}
+            editable={canPrice && !busy}
+          />
+        )}
+      </PublicationSection>
       {!readOnly && (
         <CatalogAction
           label={draft ? 'Salvar rascunho' : 'Salvar alterações'}
@@ -400,17 +454,6 @@ function ListingForm({
       )}
       {listing && (
         <>
-          {actionsEnabled && draft && (
-            <CatalogAction
-              label="Publicar versão salva"
-              disabled={busy}
-              onPress={() =>
-                void run(async () => {
-                  await changeContentState(merchant.id, kind, listing.id, 'publish');
-                }, 'Conteúdo publicado.')
-              }
-            />
-          )}
           {product && (
             <CatalogEmpty
               message={
@@ -421,61 +464,115 @@ function ListingForm({
               }
             />
           )}
-          {product && actionsEnabled && (
+          {product && actionsEnabled && !changes.dirty && (
             <CatalogAction
               label="Confirmar preço salvo"
               tone="secondary"
               disabled={busy}
-              onPress={() =>
-                void run(async () => {
-                  await changeContentState(merchant.id, kind, listing.id, 'confirm');
-                }, 'Preço confirmado sem alteração do valor.')
-              }
+              onPress={() => setConfirmPrice(true)}
             />
           )}
-          <ImageActions
-            key={listing.media ?? 'empty'}
-            title="Imagem da publicação"
-            media={listing.media}
-            uri={
-              listing.media && catalogEnv.url
-                ? catalogEnv.url + '/functions/v1/commercial-images-v1/private/' + listing.media
-                : undefined
-            }
-            token={session?.access_token}
-            busy={busy}
-            readOnly={readOnly}
-            upload={uploadImage}
-            remove={listing.media ? () => setRemoveImage(true) : undefined}
-          />
-          {removeImage && listing.media && (
-            <>
-              <CatalogEmpty message="Remover a imagem desta publicação?" />
+          {confirmPrice && (
+            <PublicationDialog
+              title="Confirmar o preço atual?"
+              close={() => setConfirmPrice(false)}
+            >
+              <CatalogEmpty message="O valor salvo continua igual. A confirmação atualiza a data usada na comparação." />
               <CatalogAction
-                label="Confirmar remoção"
-                disabled={busy}
+                label="Confirmar preço"
                 onPress={() => {
-                  setRemoveImage(false);
-                  void run(
-                    () => changeImage(merchant.id, kind, listing.media, undefined, listing.id),
-                    'Imagem removida.',
-                  );
+                  setConfirmPrice(false);
+                  void run(async () => {
+                    await changeContentState(merchant.id, kind, listing.id, 'confirm');
+                  }, 'Preço confirmado sem alteração do valor.');
                 }}
               />
-              <CatalogAction
-                label="Cancelar"
-                tone="secondary"
-                disabled={busy}
-                onPress={() => setRemoveImage(false)}
-              />
-            </>
+              <CatalogAction label="Cancelar" tone="text" onPress={() => setConfirmPrice(false)} />
+            </PublicationDialog>
           )}
+          <PublicationSection title="Foto">
+            <ImageActions
+              key={listing.media ?? 'empty'}
+              title="Foto da publicação"
+              media={listing.media}
+              uri={
+                listing.media && catalogEnv.url
+                  ? catalogEnv.url + '/functions/v1/commercial-images-v1/private/' + listing.media
+                  : undefined
+              }
+              token={session?.access_token}
+              busy={busy}
+              readOnly={readOnly || changes.dirty}
+              upload={uploadImage}
+              remove={listing.media ? () => setRemoveImage(true) : undefined}
+            />
+            {removeImage && listing.media && (
+              <>
+                <CatalogEmpty message="Remover a imagem desta publicação?" />
+                <CatalogAction
+                  label="Confirmar remoção"
+                  disabled={busy}
+                  onPress={() => {
+                    setRemoveImage(false);
+                    void run(
+                      () => changeImage(merchant.id, kind, listing.media, undefined, listing.id),
+                      'Imagem removida.',
+                    );
+                  }}
+                />
+                <CatalogAction
+                  label="Cancelar"
+                  tone="secondary"
+                  disabled={busy}
+                  onPress={() => setRemoveImage(false)}
+                />
+              </>
+            )}
+          </PublicationSection>
           {listing.catalogStatus && <CatalogEmpty message={catalogLabels[listing.catalogStatus]} />}
-          {product && actionsEnabled && listing.catalogStatus !== 'confirmed' && (
+          {product && actionsEnabled && !changes.dirty && listing.catalogStatus !== 'confirmed' && (
             <CatalogLookup merchant={merchant} content={listing.id} busy={busy} run={run} />
           )}
         </>
       )}
+      {!listing && (
+        <CatalogEmpty message="Depois de salvar o rascunho, você pode adicionar uma foto." />
+      )}
+      {!correctionMode && (
+        <CatalogAction
+          label="Ver prévia"
+          tone="secondary"
+          disabled={busy}
+          onPress={() => setPreview(true)}
+        />
+      )}
+      {preview && (
+        <PublicationPreview
+          kind={kind}
+          title={title}
+          text={description}
+          price={priceLabel}
+          media={media}
+          close={() => setPreview(false)}
+          needsSave={draft && approved && (!listing || changes.dirty)}
+          publish={
+            actionsEnabled && draft && !changes.dirty && listing
+              ? () => {
+                  setPreview(false);
+                  void run(async () => {
+                    await changeContentState(merchant.id, kind, listing.id, 'publish');
+                    router.setParams({ salvo: '0' });
+                  }, 'Publicação enviada ao CITYONN.');
+                }
+              : undefined
+          }
+        />
+      )}
+      {listing?.moderation === 'clear' && !changes.dirty && (
+        <PublicationHistory merchant={merchant} kind={kind} content={listing.id} />
+      )}
+      {!!message && <CatalogEmpty message={message} />}
+      <PublicationsBack />
     </>
   );
 }
@@ -505,9 +602,10 @@ function CatalogLookup({
 
   return (
     <>
-      <SectionTitle title="Catálogo unificado" compact />
+      <SectionTitle title="Comparação de preços" compact />
+      <CatalogEmpty message="O vínculo é opcional. Escolha um produto idêntico no catálogo para solicitar a comparação de preços. Você pode publicar enquanto isso." />
       <MerchantField
-        label="Nome, marca ou GTIN"
+        label="Nome, marca ou código de barras"
         value={text}
         onChangeText={setText}
         maxLength={120}

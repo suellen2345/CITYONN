@@ -18,6 +18,7 @@ type CatalogScreenProps = {
   bottomSafeArea?: boolean;
   editorial?: boolean;
   fill?: boolean;
+  adjustKeyboardInsets?: boolean;
 };
 
 export function CatalogScreen({
@@ -29,6 +30,7 @@ export function CatalogScreen({
   bottomSafeArea = showBack,
   editorial = false,
   fill = false,
+  adjustKeyboardInsets = false,
 }: CatalogScreenProps) {
   const router = useRouter();
   const segments: readonly string[] = useSegments();
@@ -58,6 +60,7 @@ export function CatalogScreen({
           editorial && styles.editorialContent,
           fill && styles.fill,
         ]}
+        automaticallyAdjustKeyboardInsets={adjustKeyboardInsets}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={!editorial}
       >

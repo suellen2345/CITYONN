@@ -14,7 +14,6 @@ import type { Merchant } from './merchant-authority';
 import {
   admissionTypes,
   benefitTypes,
-  campaignSections,
   formatCampaignTime,
   loadCampaign,
   loadPromotionTargets,
@@ -32,7 +31,15 @@ import {
   situationLabels,
 } from './merchant-content';
 import { QueryError, useContentCache } from './merchant-content-screen';
-import { MerchantField } from './merchant-fields';
+import { MerchantField, MerchantMoneyField } from './merchant-fields';
+import { PublicationDateField } from './merchant-publication-date';
+import {
+  PublicationPreview,
+  PublicationSection,
+  PublicationsBack,
+  usePublicationChanges,
+} from './merchant-publication-form';
+import { PublicationChips, publicationPrice } from './merchant-publication-ui';
 import { submitCorrection } from './merchant-moderation';
 import { PublicationHistory } from './merchant-moderation-screen';
 import { useMerchantSession } from './merchant-session';
@@ -63,6 +70,7 @@ export function MerchantCampaignScreen({
   const campaign = useQuery({
     queryKey: [...key, 'campaign', kind, content],
     queryFn: () => (content ? loadCampaign(merchant.id, kind, content) : Promise.resolve(null)),
+    refetchOnWindowFocus: false,
   });
   const options = useQuery({
     queryKey: [...key, 'listing-options'],
@@ -96,7 +104,8 @@ export function MerchantCampaignScreen({
 type Options = Awaited<ReturnType<typeof loadOptions>>;
 type Target = Awaited<ReturnType<typeof loadPromotionTargets>>[number];
 
-const benefitNames = ['Percentual', 'Valor em reais', 'Descritivo'];
+const benefitNames = ['Desconto em %', 'Desconto em reais', 'Outro benefício'];
+const benefitIcons = ['percent', 'ticket', 'sparkles'] as const;
 const admissionNames = ['Gratuito', 'Pago', 'Não informado'];
 
 function CampaignForm({
@@ -151,6 +160,31 @@ function CampaignForm({
   const [venue, setVenue] = useState(campaign?.event?.venue ?? '');
   const [address, setAddress] = useState(campaign?.event?.address ?? '');
   const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const changes = usePublicationChanges(
+    [
+      city,
+      title,
+      starts,
+      ends,
+      conditions,
+      category,
+      subcategory,
+      target?.id,
+      target?.kind,
+      price,
+      benefit,
+      benefitValue,
+      description,
+      code,
+      venue,
+      address,
+      admission,
+      location,
+    ],
+    busy,
+  );
   const [correcting, setCorrecting] = useState(false);
   const [remove, setRemove] = useState(false);
   const [cursors, setCursors] = useState<string[]>([]);
@@ -208,12 +242,31 @@ function CampaignForm({
       contact.is_public &&
       (contact.location_id === null || contact.location_id === location),
   );
-  let discount: number | undefined;
-  if (basePrice && /^\d+(?:[,.]\d{1,2})?$/.test(price.trim())) {
-    const value = Math.round(Number(price.trim().replace(',', '.')) * 100);
-    if (Number.isSafeInteger(value) && value > 0 && value < basePrice)
-      discount = Number((BigInt(basePrice - value) * 100n) / BigInt(basePrice));
-  }
+  const valueInCents = (input: string) => {
+    try {
+      return parsePrice(input);
+    } catch {
+      return undefined;
+    }
+  };
+  const currentPrice = valueInCents(price);
+  const discount =
+    basePrice && currentPrice && currentPrice < basePrice
+      ? Number((BigInt(basePrice - currentPrice) * 100n) / BigInt(basePrice))
+      : undefined;
+  const benefitCents = benefit === 'fixed' ? valueInCents(benefitValue) : undefined;
+  const priceLabel =
+    kind === 'coupon'
+      ? benefitCents
+        ? publicationPrice(benefitCents) + ' de desconto'
+        : benefit === 'percentage' && benefitValue
+          ? benefitValue + '% de desconto'
+          : undefined
+      : kind === 'event' && admission === 'free'
+        ? 'Entrada gratuita'
+        : currentPrice && (kind === 'promotion' || admission === 'paid')
+          ? publicationPrice(currentPrice)
+          : undefined;
 
   async function run(action: () => Promise<void | false>, success: string) {
     if (running.current) return;
@@ -233,12 +286,54 @@ function CampaignForm({
   }
 
   async function save() {
-    if (!timezone || !title.trim()) throw Error('Informe o título e a cidade.');
-    const startsAt = parseCampaignTime(starts, timezone, campaign?.starts);
-    const endsAt = parseCampaignTime(ends, timezone, campaign?.ends);
-    if (Date.parse(startsAt) >= Date.parse(endsAt))
-      throw Error('O término deve ser posterior ao início.');
-    if (!draft && Date.parse(endsAt) <= Date.now()) throw Error('Informe um término futuro.');
+    const validation: Record<string, string> = {};
+    if (!title.trim()) validation.title = 'Informe o nome da publicação.';
+    if (!timezone) validation.city = 'Escolha a cidade.';
+    const date = (key: 'starts' | 'ends', text: string, previous?: string) => {
+      if (!timezone) return undefined;
+      try {
+        return parseCampaignTime(text, timezone, previous);
+      } catch (error) {
+        validation[key] = error instanceof Error ? error.message : 'Confira a data e o horário.';
+        return undefined;
+      }
+    };
+    const startsAt = date('starts', starts, campaign?.starts);
+    const endsAt = date('ends', ends, campaign?.ends);
+    if (startsAt && endsAt && Date.parse(startsAt) >= Date.parse(endsAt))
+      validation.ends = 'Escolha um término depois do início.';
+    else if (!draft && endsAt && Date.parse(endsAt) <= Date.now())
+      validation.ends = 'Escolha um término futuro.';
+    if (promotion) {
+      if (!target || !basePrice)
+        validation.target = 'Escolha um produto ou serviço com preço normal.';
+      if (!currentPrice) validation.price = 'Informe um preço promocional maior que zero.';
+      else if (basePrice && currentPrice >= basePrice)
+        validation.price = 'O preço da promoção precisa ser menor que o preço normal.';
+    } else {
+      if (draft && !category) validation.category = 'Escolha uma categoria.';
+      else if (draft && !categoryWide && !subcategory)
+        validation.subcategory = 'Escolha uma subcategoria.';
+      if (!description.trim())
+        validation.description =
+          kind === 'coupon' ? 'Descreva o benefício do cupom.' : 'Descreva o evento.';
+      if (kind === 'coupon') {
+        if (benefit === 'fixed' && (!benefitCents || benefitCents > 2147483647))
+          validation.benefit = 'Informe um valor de desconto válido em reais.';
+        if (
+          benefit === 'percentage' &&
+          (!/^\d{1,3}$/.test(benefitValue.trim()) ||
+            Number(benefitValue) < 1 ||
+            Number(benefitValue) > 100)
+        )
+          validation.benefit = 'Informe um percentual inteiro de 1 a 100.';
+      } else if (admission === 'paid' && !currentPrice) {
+        validation.price = 'Informe um preço de ingresso maior que zero.';
+      }
+    }
+    setErrors(validation);
+    if (Object.keys(validation).length || !startsAt || !endsAt)
+      throw Error('Confira os campos indicados antes de salvar.');
     const fields: Record<string, string | number | null> = {
       title: title.trim(),
       starts_at: startsAt,
@@ -246,11 +341,11 @@ function CampaignForm({
     };
     let classification = { category, subcategory: subcategory || null };
     if (promotion) {
-      if (!target || !basePrice)
-        throw Error('Selecione um produto ou serviço elegível com preço normal.');
-      const value = parsePrice(price);
-      if (value >= basePrice) throw Error('O preço promocional deve ser menor que o preço normal.');
-      Object.assign(fields, { promotional_price_cents: value, conditions: conditions.trim() });
+      if (!target || !currentPrice) throw Error('Confira o anúncio e o preço da promoção.');
+      Object.assign(fields, {
+        promotional_price_cents: currentPrice,
+        conditions: conditions.trim(),
+      });
       if (draft) {
         const inherited = listing.data?.classifications.find((item) =>
           account.classifications.some(
@@ -266,24 +361,13 @@ function CampaignForm({
         fields.service_listing_id = target.kind === 'service_listing' ? target.id : null;
       }
     } else {
-      if (draft && (!category || (!categoryWide && !subcategory)))
-        throw Error('Selecione uma classificação da sua atuação.');
-      if (!description.trim())
-        throw Error(kind === 'coupon' ? 'Descreva o benefício do cupom.' : 'Descreva o evento.');
       if (kind === 'coupon') {
         const value =
           benefit === 'fixed'
-            ? parsePrice(benefitValue)
+            ? (benefitCents ?? null)
             : benefit === 'percentage'
               ? Number(benefitValue)
               : null;
-        if (
-          benefit === 'percentage' &&
-          (!/^\d{1,3}$/.test(benefitValue.trim()) || value === null || value < 1 || value > 100)
-        )
-          throw Error('Informe um percentual inteiro entre 1 e 100.');
-        if (value !== null && value > 2147483647)
-          throw Error('Informe um benefício dentro do limite permitido.');
         Object.assign(fields, {
           benefit_type: benefit,
           benefit_value: value,
@@ -297,7 +381,7 @@ function CampaignForm({
           venue_name: venue.trim() || null,
           venue_address: address.trim() || null,
           admission_type: admission,
-          admission_price_cents: admission === 'paid' ? parsePrice(price) : null,
+          admission_price_cents: admission === 'paid' ? (currentPrice ?? null) : null,
           admission_conditions: conditions.trim() || null,
           ...(draft ? { location_id: location || null } : {}),
         });
@@ -320,12 +404,10 @@ function CampaignForm({
           : {}),
       }),
     );
+    changes.markSaved();
     if (!campaign) {
+      router.setParams({ id: saved, salvo: '1' });
       await refresh();
-      router.replace({
-        pathname: '/anunciante/[secao]',
-        params: { secao: campaignSections[kind], id: saved, salvo: '1' },
-      });
       return false as const;
     }
   }
@@ -346,6 +428,13 @@ function CampaignForm({
   const descriptionField = (
     <MerchantField
       label={kind === 'coupon' ? 'Descrição do benefício' : 'Descrição'}
+      required
+      error={errors.description}
+      placeholder={
+        kind === 'coupon'
+          ? 'Ex.: Brinde na primeira visita'
+          : 'Ex.: Feira com artesanato e música ao vivo'
+      }
       value={description}
       onChangeText={setDescription}
       editable={editable || (correctionMode && !busy)}
@@ -366,6 +455,7 @@ function CampaignForm({
 
   return (
     <>
+      {changes.warning}
       {campaign && (
         <SectionTitle
           compact
@@ -392,9 +482,8 @@ function CampaignForm({
       {readOnly && !correctionMode && (
         <CatalogEmpty message="Este conteúdo está disponível para consulta." />
       )}
-      {!!message && <CatalogEmpty message={message} />}
 
-      {campaign && (
+      {campaign && campaign.moderation !== 'clear' && (
         <PublicationHistory
           merchant={merchant}
           kind={kind}
@@ -416,14 +505,35 @@ function CampaignForm({
       {correctionMode && (
         <CatalogEmpty message="Edite o título e o texto principal da versão corrigida." />
       )}
-      <MerchantField
-        label={kind === 'event' ? 'Nome do evento' : 'Título'}
-        value={title}
-        onChangeText={setTitle}
-        maxLength={160}
-        editable={editable || (correctionMode && !busy)}
-      />
-      {correctionMode && (promotion ? conditionsField : descriptionField)}
+      <PublicationSection title={correctionMode ? 'O que será corrigido' : 'Sobre a publicação'}>
+        <MerchantField
+          label={
+            kind === 'event'
+              ? 'Nome do evento'
+              : kind === 'coupon'
+                ? 'Nome do cupom'
+                : 'Nome da promoção'
+          }
+          required
+          error={errors.title}
+          placeholder={
+            kind === 'event'
+              ? 'Ex.: Feira de artesanato'
+              : kind === 'coupon'
+                ? 'Ex.: Desconto de boas-vindas'
+                : 'Ex.: Oferta de sábado'
+          }
+          value={title}
+          onChangeText={setTitle}
+          maxLength={160}
+          editable={editable || (correctionMode && !busy)}
+        />
+        {correctionMode
+          ? promotion
+            ? conditionsField
+            : descriptionField
+          : !promotion && descriptionField}
+      </PublicationSection>
       {correctionMode && campaign && (
         <CatalogAction
           label="Enviar correção para revisão"
@@ -437,115 +547,135 @@ function CampaignForm({
                 title,
                 kind === 'promotion' ? conditions : description,
               );
+              changes.markSaved();
               setCorrecting(false);
             }, 'Correção enviada para revisão.')
           }
         />
       )}
-      <Choice
-        label="Cidade"
-        items={cities}
-        value={city}
-        disabled={!changeScope || !!campaign}
-        onChange={(value) => {
-          setCity(value);
-          setLocation('');
-          setTarget(null);
-          setCursors([]);
-        }}
-      />
-      {promotion ? (
-        <>
-          {changeScope && !!city && (
-            <>
-              {targets.isPending && <CatalogEmpty message="Carregando anúncios elegíveis…" />}
-              {targets.isError && <QueryError retry={() => void targets.refetch()} />}
-              {targets.data?.length === 0 && (
-                <CatalogEmpty message="Nenhum anúncio elegível nesta página." />
-              )}
-              <Choice
-                label="Produto ou serviço"
-                disabled={busy}
-                value={target?.id ?? ''}
-                items={(targets.data ?? []).map((item) => ({
-                  id: item.id,
-                  name:
-                    item.title + (item.kind === 'product_listing' ? ' · Produto' : ' · Serviço'),
-                }))}
-                onChange={(value) => {
-                  const selected = targets.data?.find((item) => item.id === value);
-                  if (selected) {
-                    setTarget(selected);
-                    if (!campaign) setTitle(selected.title);
-                  }
-                }}
-              />
-              {!!cursors.length && (
-                <CatalogAction
-                  label="Anúncios anteriores"
-                  tone="text"
-                  onPress={() => setCursors(cursors.slice(0, -1))}
-                />
-              )}
-              {targets.data?.length === 15 && (
-                <CatalogAction
-                  label="Mais anúncios"
-                  tone="text"
-                  onPress={() => {
-                    const last = targets.data?.at(-1);
-                    if (last) setCursors([...cursors, last.id]);
+      <PublicationSection title={promotion ? 'Anúncio e preço' : 'Onde anunciar'}>
+        <Choice
+          label="Cidade *"
+          error={errors.city}
+          items={cities}
+          value={city}
+          disabled={!changeScope || !!campaign}
+          onChange={(value) => {
+            setCity(value);
+            setLocation('');
+            setTarget(null);
+            setCursors([]);
+          }}
+        />
+        {promotion ? (
+          <>
+            {changeScope && !!city && (
+              <>
+                {targets.isPending && <CatalogEmpty message="Carregando anúncios elegíveis…" />}
+                {targets.isError && <QueryError retry={() => void targets.refetch()} />}
+                {targets.data?.length === 0 && (
+                  <CatalogEmpty message="Nenhum anúncio elegível nesta página." />
+                )}
+                <Choice
+                  label="Produto ou serviço *"
+                  error={errors.target}
+                  disabled={busy}
+                  value={target?.id ?? ''}
+                  items={(targets.data ?? []).map((item) => ({
+                    id: item.id,
+                    name: [
+                      item.title,
+                      item.kind === 'product_listing' ? 'Produto' : 'Serviço',
+                      item.price == null ? undefined : publicationPrice(item.price),
+                    ]
+                      .filter(Boolean)
+                      .join(' · '),
+                    icon: item.kind === 'product_listing' ? 'basket' : 'briefcase',
+                  }))}
+                  onChange={(value) => {
+                    const selected = targets.data?.find((item) => item.id === value);
+                    if (selected) {
+                      setTarget(selected);
+                      if (!campaign) setTitle(selected.title);
+                    }
                   }}
                 />
-              )}
-            </>
-          )}
-          {listing.isError && <QueryError retry={() => void listing.refetch()} />}
-          {listing.data && (
-            <CatalogEmpty
-              message={
-                listing.data.title +
-                ' · Preço normal: ' +
-                (basePrice == null ? 'indisponível' : 'R$ ' + formatEditablePrice(basePrice))
-              }
+                {!!cursors.length && (
+                  <CatalogAction
+                    label="Anúncios anteriores"
+                    tone="text"
+                    onPress={() => setCursors(cursors.slice(0, -1))}
+                  />
+                )}
+                {targets.data?.length === 15 && (
+                  <CatalogAction
+                    label="Mais anúncios"
+                    tone="text"
+                    onPress={() => {
+                      const last = targets.data?.at(-1);
+                      if (last) setCursors([...cursors, last.id]);
+                    }}
+                  />
+                )}
+              </>
+            )}
+            {listing.isError && <QueryError retry={() => void listing.refetch()} />}
+            {listing.data && (
+              <CatalogEmpty
+                message={
+                  listing.data.title +
+                  ' · Preço normal: ' +
+                  (basePrice == null ? 'indisponível' : publicationPrice(basePrice))
+                }
+              />
+            )}
+            <MerchantMoneyField
+              label="Preço promocional em reais"
+              required
+              error={errors.price}
+              value={price}
+              onChangeText={setPrice}
+              editable={editable}
+              maxLength={20}
             />
-          )}
-          <MerchantField
-            label="Preço promocional em reais"
-            value={price}
-            onChangeText={setPrice}
-            keyboardType="decimal-pad"
-            editable={editable}
-            maxLength={20}
-          />
-          {discount !== undefined && <CatalogEmpty message={'Desconto de ' + discount + '%'} />}
-        </>
-      ) : (
-        <>
-          {!correctionMode && descriptionField}
-          <Choice
-            label="Classificação"
-            items={eligibleCategories}
-            value={category}
-            disabled={!changeScope}
-            onChange={(value) => {
-              setCategory(value);
-              setSubcategory('');
-            }}
-          />
-          {!!subs.length && (
+            {discount !== undefined && <CatalogEmpty message={'Desconto de ' + discount + '%'} />}
+          </>
+        ) : (
+          <>
             <Choice
-              label="Subcategoria"
-              items={categoryWide ? [{ id: '', name: 'Sem subcategoria' }, ...subs] : subs}
-              value={subcategory}
+              label="Categoria *"
+              error={errors.category}
+              items={eligibleCategories}
+              value={category}
               disabled={!changeScope}
-              onChange={setSubcategory}
+              onChange={(value) => {
+                setCategory(value);
+                setSubcategory('');
+              }}
             />
-          )}
+            {!!subs.length && (
+              <Choice
+                label={categoryWide ? 'Subcategoria' : 'Subcategoria *'}
+                error={errors.subcategory}
+                items={categoryWide ? [{ id: '', name: 'Sem subcategoria' }, ...subs] : subs}
+                value={subcategory}
+                disabled={!changeScope}
+                onChange={setSubcategory}
+              />
+            )}
+          </>
+        )}
+      </PublicationSection>
+      {!promotion && (
+        <PublicationSection title={kind === 'coupon' ? 'Benefício' : 'Local e ingresso'}>
           {kind === 'coupon' ? (
             <>
-              <Choice
-                label="Benefício"
-                items={benefitTypes.map((id, index) => ({ id, name: benefitNames[index] }))}
+              <PublicationChips
+                items={benefitTypes.map((id, index) => ({
+                  id,
+                  name: benefitNames[index],
+                  icon: benefitIcons[index],
+                }))}
                 value={benefit}
                 onChange={(value) => {
                   setBenefit(value);
@@ -553,20 +683,32 @@ function CampaignForm({
                 }}
                 disabled={!editable}
               />
-              {benefit !== 'descriptive' && (
-                <MerchantField
-                  label={
-                    benefit === 'fixed' ? 'Valor do benefício em reais' : 'Percentual de desconto'
-                  }
+              {benefit === 'fixed' && (
+                <MerchantMoneyField
+                  label="Valor do desconto"
+                  required
                   value={benefitValue}
                   onChangeText={setBenefitValue}
-                  keyboardType="decimal-pad"
                   editable={editable}
-                  maxLength={20}
+                  error={errors.benefit}
+                />
+              )}
+              {benefit === 'percentage' && (
+                <MerchantField
+                  label="Percentual de desconto"
+                  required
+                  value={benefitValue}
+                  onChangeText={setBenefitValue}
+                  editable={editable}
+                  error={errors.benefit}
+                  placeholder="Ex.: 10"
+                  keyboardType="number-pad"
+                  maxLength={3}
                 />
               )}
               <MerchantField
                 label="Código (opcional)"
+                placeholder="Ex.: PRIMEIRAVISITA"
                 value={code}
                 onChangeText={setCode}
                 editable={editable}
@@ -590,6 +732,7 @@ function CampaignForm({
               />
               <MerchantField
                 label="Nome do local"
+                placeholder="Ex.: Praça da Matriz"
                 value={venue}
                 onChangeText={setVenue}
                 editable={editable}
@@ -597,6 +740,7 @@ function CampaignForm({
               />
               <MerchantField
                 label="Endereço do evento"
+                placeholder="Ex.: Rua das Flores, 120"
                 value={address}
                 onChangeText={setAddress}
                 editable={editable}
@@ -610,11 +754,12 @@ function CampaignForm({
                 disabled={!editable}
               />
               {admission === 'paid' && (
-                <MerchantField
+                <MerchantMoneyField
                   label="Preço do ingresso em reais"
+                  required
+                  error={errors.price}
                   value={price}
                   onChangeText={setPrice}
-                  keyboardType="decimal-pad"
                   editable={editable}
                   maxLength={20}
                 />
@@ -629,84 +774,123 @@ function CampaignForm({
               />
             </>
           )}
-        </>
+        </PublicationSection>
       )}
-      {!!timezone && <CatalogEmpty message={'Horários da cidade · ' + timezone} />}
-      <MerchantField
-        label="Início (DD/MM/AAAA HH:MM)"
-        value={starts}
-        onChangeText={setStarts}
-        editable={editable}
-        maxLength={16}
-      />
-      <MerchantField
-        label="Término (DD/MM/AAAA HH:MM)"
-        value={ends}
-        onChangeText={setEnds}
-        editable={editable}
-        maxLength={16}
-      />
-      {(!correctionMode || !promotion) && conditionsField}
+      <PublicationSection title={kind === 'event' ? 'Data e horário' : 'Validade'}>
+        {timezone && (
+          <CatalogEmpty message={'Horário de ' + cities.find((item) => item.id === city)?.name} />
+        )}
+        <PublicationDateField
+          label="Início"
+          value={starts}
+          onChange={setStarts}
+          editable={editable}
+          timezone={timezone}
+          error={errors.starts}
+        />
+        <PublicationDateField
+          label="Término"
+          value={ends}
+          onChange={setEnds}
+          editable={editable}
+          timezone={timezone}
+          error={errors.ends}
+        />
+        {(!correctionMode || !promotion) && conditionsField}
+      </PublicationSection>
 
       {!readOnly && (
         <CatalogAction
           label={draft ? 'Salvar rascunho' : 'Salvar alterações'}
           loading={busy}
-          onPress={() => void run(save, 'Alterações salvas.')}
+          onPress={() => void run(save, draft ? 'Rascunho salvo.' : 'Alterações salvas.')}
         />
       )}
       {campaign && (
         <>
-          <ImageActions
-            key={campaign.media ?? 'empty'}
-            title="Imagem da publicação"
-            media={campaign.media}
-            uri={
-              campaign.media && catalogEnv.url
-                ? catalogEnv.url + '/functions/v1/commercial-images-v1/private/' + campaign.media
-                : undefined
-            }
-            token={session?.access_token}
-            busy={busy}
-            readOnly={readOnly}
-            upload={upload}
-            remove={campaign.media ? () => setRemove(true) : undefined}
-          />
-          {remove && (
-            <>
-              <CatalogEmpty message="Remover a imagem desta publicação?" />
-              <CatalogAction
-                label="Confirmar remoção"
-                disabled={busy}
-                onPress={() => {
-                  setRemove(false);
-                  void run(
-                    () => changeImage(merchant.id, kind, campaign.media, undefined, campaign.id),
-                    'Imagem removida.',
-                  );
-                }}
-              />
-              <CatalogAction
-                label="Cancelar"
-                disabled={busy}
-                tone="secondary"
-                onPress={() => setRemove(false)}
-              />
-            </>
-          )}
-          {!readOnly && draft && merchant.status === 'approved' && (
-            <CatalogAction
-              label="Publicar versão salva"
-              disabled={busy}
-              onPress={() =>
-                void run(async () => {
-                  await changeContentState(merchant.id, kind, campaign.id, 'publish');
-                }, 'Conteúdo publicado.')
+          <PublicationSection title="Foto">
+            <ImageActions
+              key={campaign.media ?? 'empty'}
+              title="Foto da publicação"
+              media={campaign.media}
+              uri={
+                campaign.media && catalogEnv.url
+                  ? catalogEnv.url + '/functions/v1/commercial-images-v1/private/' + campaign.media
+                  : undefined
               }
+              token={session?.access_token}
+              busy={busy}
+              readOnly={readOnly || changes.dirty}
+              upload={upload}
+              remove={campaign.media ? () => setRemove(true) : undefined}
             />
-          )}
+            {remove && (
+              <>
+                <CatalogEmpty message="Remover a imagem desta publicação?" />
+                <CatalogAction
+                  label="Confirmar remoção"
+                  disabled={busy}
+                  onPress={() => {
+                    setRemove(false);
+                    void run(
+                      () => changeImage(merchant.id, kind, campaign.media, undefined, campaign.id),
+                      'Imagem removida.',
+                    );
+                  }}
+                />
+                <CatalogAction
+                  label="Cancelar"
+                  disabled={busy}
+                  tone="secondary"
+                  onPress={() => setRemove(false)}
+                />
+              </>
+            )}
+          </PublicationSection>
         </>
       )}
+      {!campaign && (
+        <CatalogEmpty message="Depois de salvar o rascunho, você pode adicionar uma foto." />
+      )}
+      {!correctionMode && (
+        <CatalogAction
+          label="Ver prévia"
+          tone="secondary"
+          disabled={busy}
+          onPress={() => setPreview(true)}
+        />
+      )}
+      {preview && (
+        <PublicationPreview
+          kind={kind}
+          title={title}
+          text={promotion ? '' : description}
+          price={priceLabel}
+          media={campaign?.media}
+          close={() => setPreview(false)}
+          period={[starts, ends].filter(Boolean).join(' — ')}
+          location={kind === 'event' ? [venue, address].filter(Boolean).join(' · ') : undefined}
+          conditions={conditions}
+          code={kind === 'coupon' ? code : undefined}
+          needsSave={draft && merchant.status === 'approved' && (!campaign || changes.dirty)}
+          publish={
+            !readOnly && draft && merchant.status === 'approved' && !changes.dirty && campaign
+              ? () => {
+                  setPreview(false);
+                  void run(async () => {
+                    await changeContentState(merchant.id, kind, campaign.id, 'publish');
+                    router.setParams({ salvo: '0' });
+                  }, 'Publicação enviada ao CITYONN.');
+                }
+              : undefined
+          }
+        />
+      )}
+      {campaign?.moderation === 'clear' && !changes.dirty && (
+        <PublicationHistory merchant={merchant} kind={kind} content={campaign.id} />
+      )}
+      {!!message && <CatalogEmpty message={message} />}
+      <PublicationsBack />
     </>
   );
 }

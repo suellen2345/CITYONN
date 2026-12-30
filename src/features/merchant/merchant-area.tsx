@@ -1,5 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Redirect, Slot, useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
+import { Stack } from 'expo-router/stack';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { AppState, Pressable, StyleSheet } from 'react-native';
 
@@ -83,7 +84,8 @@ function MerchantGate({ userId, token }: { userId: string; token: string }) {
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
-  const requestKey = JSON.stringify([token, version, selected]);
+  const authorityScope = JSON.stringify([token, selected]);
+  const requestKey = JSON.stringify([authorityScope, version]);
 
   useEffect(() => {
     const listener = AppState.addEventListener('change', (state) => {
@@ -106,7 +108,7 @@ function MerchantGate({ userId, token }: { userId: string; token: string }) {
       const merchant =
         merchants.length === 1 ? merchants[0] : merchants.find((item) => item.id === selected);
       const reason = merchant ? await loadMerchantReason(merchant) : undefined;
-      if (active) setSnapshot({ key: requestKey, authority, merchants, reason });
+      if (active) setSnapshot({ key: authorityScope, authority, merchants, reason });
     }
     void read().catch(() => {
       if (active) setFailed(requestKey);
@@ -114,7 +116,7 @@ function MerchantGate({ userId, token }: { userId: string; token: string }) {
     return () => {
       active = false;
     };
-  }, [requestKey, userId, leaving, selected]);
+  }, [authorityScope, requestKey, userId, leaving, selected]);
 
   function reload() {
     setSnapshot(undefined);
@@ -186,7 +188,7 @@ function MerchantGate({ userId, token }: { userId: string; token: string }) {
       </AreaMessage>
     );
   }
-  if (snapshot?.key !== requestKey) return <AreaMessage message="Verificando acesso…" />;
+  if (snapshot?.key !== authorityScope) return <AreaMessage message="Verificando acesso…" />;
   const { authority, merchants } = snapshot;
   if (authority.administrative) {
     return (
@@ -245,7 +247,7 @@ function MerchantGate({ userId, token }: { userId: string; token: string }) {
         logout: logoutAction,
       }}
     >
-      <Slot />
+      <Stack screenOptions={{ headerShown: false }} />
     </Area.Provider>
   );
 }
@@ -254,7 +256,7 @@ const sections = {
   cadastro: 'Cadastro comercial',
   dashboard: 'Meu negócio',
   perfil: 'Meu perfil',
-  conteudos: 'Publicações',
+  conteudos: 'Minhas publicações',
   criar: 'Criar publicação',
   configuracoes: 'Configurações',
   promocao: 'Promoção',
@@ -318,6 +320,7 @@ export function MerchantAreaScreen({
         showBack={!tabbed}
         bottomSafeArea={!tabbed}
         editorial={!home}
+        adjustKeyboardInsets={listing || !!campaign}
         accessory={
           home && (
             <Pressable
