@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 import { useEffect, useRef, useState } from 'react';
-import { Image, Platform, StyleSheet, Text } from 'react-native';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 
+import { AppIcon, categoryIconName, type AppIconName } from '@/components/app-icon';
 import { CatalogAction } from '@/components/catalog-action';
 import { CatalogEmpty } from '@/components/catalog-screen';
 import { SectionTitle } from '@/components/section-title';
@@ -36,8 +37,8 @@ import {
 import { MerchantField } from './merchant-fields';
 import { useMerchantSession } from './merchant-session';
 
-type Option<T extends string = string> = { id: T; name: string };
-type Run = (action: () => Promise<void | false>, success?: string) => void;
+type Option<T extends string = string> = { id: T; name: string; icon?: AppIconName };
+type Run = (action: () => Promise<void | false>, success?: string, afterSave?: () => void) => void;
 
 function options<T extends string>(labels: Record<T, string>): Option<T>[] {
   return (Object.keys(labels) as T[]).map((id) => ({ id, name: labels[id] }));
@@ -87,6 +88,7 @@ export function Choice<T extends string>({
             <CatalogAction
               key={item.id}
               label={item.name}
+              icon={item.icon}
               tone={item.id === value ? 'selected' : 'text'}
               disabled={disabled}
               onPress={() => {
@@ -102,6 +104,35 @@ export function Choice<T extends string>({
     </>
   );
 }
+
+const stepContent = {
+  Identificação: [
+    'Seu negócio',
+    'Escolha como seu negócio aparece e preencha os dados privados de verificação.',
+    'store',
+  ],
+  Atuação: [
+    'Onde você atua',
+    'Escolha a cidade e a categoria em que clientes podem encontrar seu negócio.',
+    'search',
+  ],
+  Unidades: [
+    'Onde você atende',
+    'Cadastre seus locais de atendimento ou trabalhe sem endereço público.',
+    'home',
+  ],
+  Contatos: [
+    'Como falar com você',
+    'Escolha pelo menos um canal público ou confirme um endereço de atendimento. WhatsApp é opcional.',
+    'user',
+  ],
+  Imagens: [
+    'Logo e foto de capa',
+    'Adicione imagens para ajudar clientes a reconhecer seu negócio.',
+    'monitor',
+  ],
+  Revisão: ['Revisar e enviar', 'Confira os dados salvos antes de enviar para aprovação.', 'info'],
+} satisfies Record<RegistrationStep, [string, string, AppIconName]>;
 
 function Note({ children }: { children: string }) {
   return <Text style={styles.note}>{children}</Text>;
@@ -165,7 +196,9 @@ export function CreateCommercialDraft({ onCreate }: { onCreate: (id: string) => 
 
   return (
     <>
-      <Note>Escolha a natureza do anunciante e salve o rascunho para continuar.</Note>
+      <Note>Etapa 1 de 6</Note>
+      <SectionTitle title="Seu negócio" />
+      <Note>Informe o nome que clientes conhecem e escolha o tipo do seu negócio.</Note>
       <Choice
         label="Tipo de anunciante"
         items={options(merchantTypes)}
@@ -175,13 +208,14 @@ export function CreateCommercialDraft({ onCreate }: { onCreate: (id: string) => 
       />
       <MerchantField
         label="Nome comercial"
+        placeholder="Ex. Padaria Bela Vista"
         value={name}
         onChangeText={setName}
         maxLength={120}
         editable={!busy}
       />
       {message !== '' && <CatalogEmpty message={message} />}
-      <CatalogAction label="Criar rascunho" loading={busy} onPress={() => void start()} />
+      <CatalogAction label="Salvar e continuar" loading={busy} onPress={() => void start()} />
     </>
   );
 }
@@ -189,22 +223,26 @@ export function CreateCommercialDraft({ onCreate }: { onCreate: (id: string) => 
 export function CommercialProfile({
   advertiser,
   onSubmitted,
-  initialStep = 'Identificação',
+  initialStep,
+  management = false,
 }: {
   advertiser: string;
   onSubmitted: () => void;
   initialStep?: RegistrationStep;
+  management?: boolean;
 }) {
   const session = useMerchantSession();
   const token = session?.access_token;
   const queryClient = useQueryClient();
   const [dashboard, setDashboard] = useState<Dashboard>();
-  const [step, setStep] = useState<RegistrationStep>(initialStep);
+  const [step, setStep] = useState<RegistrationStep | null>(
+    initialStep ?? (management ? null : 'Identificação'),
+  );
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [cities, setCities] = useState<Option[]>([]);
   const [categories, setCategories] = useState<PublicCategoryV1[]>([]);
-  const [catalogFailed, setCatalogFailed] = useState(false);
+  const [catalogState, setCatalogState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [changes, setChanges] = useState<Awaited<ReturnType<typeof loadProfileChanges>>>([]);
   const running = useRef(false);
 
@@ -235,15 +273,16 @@ export function CommercialProfile({
         if (!controller.signal.aborted) {
           setCities(items.map((city) => ({ id: city.id, name: city.name + ' · ' + city.state })));
           setCategories(taxonomy?.items ?? []);
+          setCatalogState('ready');
         }
       })
       .catch(() => {
-        if (!controller.signal.aborted) setCatalogFailed(true);
+        if (!controller.signal.aborted) setCatalogState('failed');
       });
     return () => controller.abort();
   }, []);
 
-  const run: Run = (action, success = 'Dados salvos.') => {
+  const run: Run = (action, success = 'Dados salvos.', afterSave) => {
     if (running.current) return;
     running.current = true;
     setBusy(true);
@@ -262,6 +301,7 @@ export function CommercialProfile({
         setDashboard(data);
         setChanges(requests);
         setMessage(success);
+        afterSave?.();
       } catch (error) {
         setMessage(
           error instanceof Error ? error.message : 'Não foi possível concluir a operação.',
@@ -289,7 +329,7 @@ export function CommercialProfile({
   }
 
   const { profile } = dashboard;
-  const readOnly = profile.status === 'suspended';
+  const readOnly = profile.status === 'suspended' || profile.status === 'in_review';
   const approved = profile.status === 'approved';
   const scopedCities = cities.filter(({ id }) => dashboard.cities.includes(id));
   const scope = { advertiser_id: advertiser };
@@ -304,29 +344,151 @@ export function CommercialProfile({
     );
   });
   const canSubmit = !approved && !readOnly;
-  const reviewProblems = registrationRequirements({
-    ...dashboard,
-    cities: scopedCities.map(({ id }) => id),
-  })
-    .filter((item) => !item.complete)
-    .map((item) => item.message);
+  const requirements = registrationRequirements(dashboard);
+  const reviewProblems = (
+    catalogState === 'ready'
+      ? registrationRequirements({ ...dashboard, cities: scopedCities.map(({ id }) => id) })
+      : requirements
+  ).filter((item) => !item.complete);
+  const progress = requirements.filter((item) => item.complete).length;
+  const selectStep = (next: RegistrationStep | null) => {
+    setStep(next);
+    setMessage('');
+  };
+  const continueStep = () => {
+    if (step && step !== 'Revisão') setStep(steps[steps.indexOf(step) + 1]);
+  };
+  const saveStep: Run = (action, success) =>
+    run(action, success, management ? undefined : continueStep);
+  const summaries: Record<RegistrationStep, string[]> = {
+    Identificação: [
+      profile.display_name + ' · ' + merchantTypes[profile.type],
+      profile.description || 'Descrição opcional',
+      'Documento privado: ' + (profile.document_masked ?? 'pendente'),
+    ],
+    Atuação: [
+      dashboard.cities.map(cityName).join(' · ') || 'Nenhuma cidade selecionada.',
+      classifications.join(' · ') || 'Nenhuma categoria selecionada.',
+    ],
+    Unidades: dashboard.locations
+      .filter((row) => row.is_active)
+      .map(
+        (row) =>
+          row.display_name +
+          (row.is_address_public && row.street ? ' · ' + row.street : ' · Sem endereço público'),
+      ),
+    Contatos: dashboard.contacts
+      .filter((row) => row.is_public && row.is_active)
+      .map((row) => contactTypes[row.contact_type] + ' · ' + row.contact_value),
+    Imagens: [
+      profile.logo_media_id ? 'Logo salva' : 'Sem logo',
+      profile.cover_media_id ? 'Capa salva' : 'Sem capa',
+    ],
+    Revisão: [],
+  };
 
   return (
     <>
-      <SectionTitle compact title={commercialStatuses[profile.status]} />
-      {catalogFailed && (
-        <CatalogEmpty message="Não foi possível carregar as cidades e categorias. Reabra o cadastro para tentar novamente." />
+      {management ? (
+        <>
+          <View style={styles.panel}>
+            <AppIcon name="store" color={tokens.colors.accentText} />
+            <SectionTitle compact title={profile.display_name} />
+            <Note>{merchantTypes[profile.type] + ' · ' + commercialStatuses[profile.status]}</Note>
+            {readOnly && (
+              <Note>Consulta disponível. As alterações estão bloqueadas nesta situação.</Note>
+            )}
+            {approved && <Note>Você está vendo a versão aprovada do negócio.</Note>}
+            {approved && !step && (
+              <Note>
+                Descrição, contatos, unidades e imagens são atualizados ao salvar. Mudanças de nome
+                ou documento passam por análise.
+              </Note>
+            )}
+          </View>
+          {step && (
+            <CatalogAction
+              label="Visão geral do perfil"
+              tone="text"
+              onPress={() => selectStep(null)}
+              disabled={busy}
+            />
+          )}
+        </>
+      ) : (
+        <>
+          <Note>
+            {'Etapa ' +
+              (steps.indexOf(step ?? 'Identificação') + 1) +
+              ' de ' +
+              steps.length +
+              ' · ' +
+              commercialStatuses[profile.status]}
+          </Note>
+          <View
+            style={styles.progress}
+            accessibilityRole="progressbar"
+            accessibilityValue={{ min: 0, max: requirements.length, now: progress }}
+          >
+            {requirements.map((item) => (
+              <View
+                key={item.label}
+                style={[styles.segment, item.complete && styles.segmentComplete]}
+              />
+            ))}
+          </View>
+          <Note>
+            {progress + ' de ' + requirements.length + ' requisitos preenchidos e salvos'}
+          </Note>
+          <Choice
+            label="Ir para etapa"
+            items={steps.map((item) => ({
+              id: item,
+              name: stepContent[item][0],
+              icon: stepContent[item][2],
+            }))}
+            value={step ?? ''}
+            onChange={selectStep}
+            disabled={busy}
+          />
+        </>
       )}
-      <Choice
-        label="Etapa"
-        items={steps.map((item) => ({ id: item, name: item }))}
-        value={step}
-        onChange={(next) => {
-          setStep(next);
-          setMessage('');
-        }}
-        disabled={busy}
-      />
+      {step && (
+        <View style={styles.heading}>
+          <SectionTitle title={stepContent[step][0]} />
+          <Note>{stepContent[step][1]}</Note>
+        </View>
+      )}
+      {catalogState === 'failed' && (
+        <CatalogEmpty message="Não foi possível carregar as opções de cidade e categoria. Reabra esta tela para tentar novamente." />
+      )}
+      {management && !step && (
+        <>
+          {(profile.logo_media_id || profile.cover_media_id) && (
+            <ProfileImages profile={profile} busy={busy} readOnly run={run} overview />
+          )}
+          {steps
+            .filter((item) => item !== 'Revisão')
+            .map((item) => (
+              <CatalogAction
+                key={item}
+                label={
+                  {
+                    Identificação: 'Informações e documentos',
+                    Atuação: 'Atuação',
+                    Unidades: 'Unidades',
+                    Contatos: 'Contatos',
+                    Imagens: 'Imagens',
+                  }[item]
+                }
+                icon={stepContent[item][2]}
+                tone="row"
+                onPress={() => selectStep(item)}
+                disabled={busy}
+              />
+            ))}
+        </>
+      )}
       {message !== '' && (
         <Text accessibilityLiveRegion="polite" style={styles.note}>
           {message}
@@ -340,6 +502,8 @@ export function CommercialProfile({
           busy={busy}
           readOnly={readOnly}
           run={run}
+          saveStep={saveStep}
+          guided={!management}
         />
       )}
       {step === 'Atuação' && (
@@ -354,7 +518,8 @@ export function CommercialProfile({
               categories={categories}
               advertiser={advertiser}
               busy={busy}
-              run={run}
+              run={saveStep}
+              guided={!management}
             />
           )}
         </>
@@ -401,42 +566,63 @@ export function CommercialProfile({
           cities={cities}
           busy={busy}
           readOnly={readOnly}
-          run={run}
+          run={saveStep}
+          guided={!management}
         />
       )}
       {step === 'Contatos' && (
-        <Contacts dashboard={dashboard} busy={busy} readOnly={readOnly} run={run} />
+        <Contacts
+          dashboard={dashboard}
+          busy={busy}
+          readOnly={readOnly}
+          run={saveStep}
+          guided={!management}
+        />
       )}
       {step === 'Imagens' && (
         <ProfileImages profile={profile} busy={busy} readOnly={readOnly} run={run} />
       )}
       {step === 'Revisão' && (
         <>
-          <Note>{profile.display_name + ' · ' + merchantTypes[profile.type]}</Note>
-          {profile.description !== '' && <Note>{profile.description}</Note>}
-          <Note>{dashboard.cities.map(cityName).join(' · ') || 'Nenhuma cidade selecionada.'}</Note>
-          <Note>{classifications.join(' · ') || 'Nenhuma classificação selecionada.'}</Note>
-          <Note>{'Documento ' + (profile.document_masked ?? 'a enviar')}</Note>
-          <Note>
-            {dashboard.locations.filter((item) => item.is_active).length + ' unidade(s) ativa(s)'}
-          </Note>
-          {dashboard.contacts
-            .filter((item) => item.is_public && item.is_active)
+          {steps
+            .filter((item) => item !== 'Revisão')
             .map((item) => (
-              <Note key={item.id}>
-                {contactTypes[item.contact_type] + ' · ' + item.contact_value}
-              </Note>
+              <View key={item} style={styles.panel}>
+                <SectionTitle compact title={stepContent[item][0]} />
+                {(summaries[item].length ? summaries[item] : ['Nenhum item salvo.']).map(
+                  (line, index) => (
+                    <Note key={index}>{line}</Note>
+                  ),
+                )}
+                {reviewProblems
+                  .filter((problem) => problem.step === item)
+                  .map((problem) => (
+                    <CatalogEmpty key={problem.label} message={problem.message} />
+                  ))}
+                <CatalogAction
+                  label={(readOnly ? 'Ver · ' : 'Revisar · ') + stepContent[item][0]}
+                  tone="row"
+                  icon={stepContent[item][2]}
+                  disabled={busy}
+                  onPress={() => selectStep(item)}
+                />
+              </View>
             ))}
-          {canSubmit && reviewProblems.map((item) => <Note key={item}>{item}</Note>)}
+          {canSubmit && (
+            <Note>
+              O CITYONN analisa o cadastro antes de publicar seu perfil. Você pode acompanhar a
+              situação em Meu negócio.
+            </Note>
+          )}
           {canSubmit && (
             <CatalogAction
               label={
                 profile.status === 'draft'
-                  ? 'Enviar cadastro para análise'
+                  ? 'Enviar para aprovação'
                   : 'Reenviar cadastro para análise'
               }
               loading={busy}
-              disabled={reviewProblems.length > 0}
+              disabled={reviewProblems.length > 0 || catalogState !== 'ready'}
               onPress={() =>
                 run(async () => {
                   await commercialRpc('advertiser_submit_review_v1', scope);
@@ -451,6 +637,10 @@ export function CommercialProfile({
             loading={busy}
             onPress={() => run(async () => {})}
           />
+        </>
+      )}
+      {(step === 'Revisão' || (management && !step)) && (
+        <>
           {changes.length > 0 && <SectionTitle compact title="Alterações críticas" />}
           {changes.map((item) => (
             <Note key={item.id}>
@@ -466,9 +656,15 @@ export function CommercialProfile({
           ))}
         </>
       )}
-      {step !== 'Revisão' && (
+      {!management && step && step !== 'Revisão' && (
         <CatalogAction
-          label={'Ir para ' + steps[steps.indexOf(step) + 1].toLowerCase()}
+          label={
+            readOnly
+              ? 'Próxima etapa'
+              : step === 'Imagens'
+                ? 'Continuar para revisão'
+                : 'Continuar com dados salvos'
+          }
           tone="secondary"
           disabled={busy}
           onPress={() => {
@@ -487,7 +683,11 @@ function Identification({
   busy,
   readOnly,
   run,
+  saveStep,
+  guided,
 }: {
+  saveStep: Run;
+  guided: boolean;
   profile: Dashboard['profile'];
   token?: string;
   busy: boolean;
@@ -506,6 +706,7 @@ function Identification({
   const scope = { advertiser_id: profile.id };
   return (
     <>
+      <SectionTitle compact title="Informações públicas" />
       <Note>{merchantTypes[profile.type]}</Note>
       {readOnly ? (
         <Note>{profile.display_name}</Note>
@@ -545,6 +746,7 @@ function Identification({
         <>
           <MerchantField
             label="Descrição pública"
+            placeholder="Ex. Pães artesanais e bolos por encomenda."
             value={description}
             onChangeText={setDescription}
             multiline
@@ -552,7 +754,7 @@ function Identification({
             editable={!busy}
           />
           <CatalogAction
-            label={approved ? 'Salvar descrição pública' : 'Salvar identificação'}
+            label={approved ? 'Salvar descrição pública' : 'Salvar informações públicas'}
             loading={busy}
             onPress={() =>
               run(async () => {
@@ -567,7 +769,7 @@ function Identification({
           />
         </>
       )}
-      <SectionTitle compact title="Identificação documental" />
+      <SectionTitle compact title="Documentos privados" />
       {profile.document_masked && (
         <Note>
           {profile.document_masked +
@@ -582,7 +784,7 @@ function Identification({
       {!readOnly && (approved || profile.verification_status !== 'verified') && (
         <>
           <Note>
-            A conferência do número é estrutural. A titularidade passa pela análise cadastral.
+            O documento é usado na verificação do cadastro. Clientes não veem esse número.
           </Note>
           {approved ? (
             <Choice
@@ -623,28 +825,49 @@ function Identification({
             autoComplete="off"
             textContentType="none"
             secureTextEntry
+            keyboardType="number-pad"
             maxLength={18}
             editable={!busy}
             autoCapitalize="characters"
           />
           <CatalogAction
-            label={approved ? 'Solicitar alteração documental' : 'Salvar documento'}
+            label={
+              approved
+                ? 'Solicitar alteração documental'
+                : guided
+                  ? 'Salvar e continuar'
+                  : 'Salvar documento'
+            }
             loading={busy}
             disabled={!token || !document.trim() || (!approved && !legal.trim())}
             onPress={() =>
-              run(
+              saveStep(
                 async () => {
                   if (!token) return;
+                  if (!approved && !validName(name.trim()))
+                    throw Error('Confira o nome comercial.');
+                  const enteredDocument = document.trim();
+                  setDocument('');
                   await storeDocument(token, {
                     ...scope,
                     document_type: documentType,
-                    document: document.trim(),
+                    document: enteredDocument,
                     ...(approved
                       ? { proposed_type: proposedType === profile.type ? undefined : proposedType }
                       : { legal_name: legal.trim() }),
                   });
                   setDocument('');
                   setLegal('');
+                  if (
+                    !approved &&
+                    (name.trim() !== profile.display_name || description !== profile.description)
+                  ) {
+                    await commercialRpc('advertiser_update_profile_v1', {
+                      ...scope,
+                      display_name: name.trim(),
+                      description,
+                    });
+                  }
                 },
                 approved ? 'Solicitação documental enviada para análise.' : 'Documento salvo.',
               )
@@ -662,11 +885,13 @@ function Coverage({
   categories,
   busy,
   run,
+  guided,
 }: {
   advertiser: string;
   cities: Option[];
   categories: PublicCategoryV1[];
   busy: boolean;
+  guided: boolean;
   run: Run;
 }) {
   const [city, setCity] = useState('');
@@ -684,7 +909,7 @@ function Coverage({
       />
       <Choice
         label="Categoria"
-        items={categories}
+        items={categories.map((item) => ({ ...item, icon: categoryIconName(item.icon_key) }))}
         value={category}
         onChange={(value) => {
           setCategory(value);
@@ -702,7 +927,7 @@ function Coverage({
         />
       )}
       <CatalogAction
-        label="Adicionar atuação"
+        label={guided ? 'Salvar e continuar' : 'Adicionar atuação'}
         loading={busy}
         disabled={!city || !category}
         onPress={() =>
@@ -726,35 +951,51 @@ function Locations({
   busy,
   readOnly,
   run,
+  guided,
 }: {
   dashboard: Dashboard;
   cities: Option[];
   busy: boolean;
   readOnly: boolean;
+  guided: boolean;
   run: Run;
 }) {
   const [selected, setSelected] = useState('');
   const location = dashboard.locations.find(({ id }) => id === selected);
   return (
     <>
-      <Choice
-        label="Unidade"
-        items={[
-          { id: '', name: 'Nova unidade' },
-          ...dashboard.locations.map((row) => ({ id: row.id, name: row.display_name })),
-        ]}
-        value={selected}
-        onChange={setSelected}
-        disabled={busy}
-      />
-      {readOnly ? (
-        dashboard.locations.map((row) => (
-          <Note key={row.id}>{row.display_name + (row.street ? ' · ' + row.street : '')}</Note>
-        ))
-      ) : (
+      {!dashboard.locations.length && <Note>Nenhuma unidade cadastrada.</Note>}
+      {dashboard.locations.map((row) => (
+        <View key={row.id} style={styles.panel}>
+          <Note>
+            {row.display_name +
+              (row.is_address_public ? ' · Endereço público' : ' · Sem endereço público') +
+              (row.is_active ? '' : ' · Inativa')}
+          </Note>
+          {!readOnly && (
+            <CatalogAction
+              label={'Editar · ' + row.display_name}
+              tone="row"
+              disabled={busy}
+              onPress={() => setSelected(row.id)}
+            />
+          )}
+        </View>
+      ))}
+      {!readOnly && (
+        <CatalogAction
+          label="Adicionar unidade"
+          icon="map-pin"
+          tone="secondary"
+          disabled={busy}
+          onPress={() => setSelected('new')}
+        />
+      )}
+      {!readOnly && selected !== '' && (
         <LocationEditor
           key={location?.id ?? 'new'}
           row={location}
+          guided={guided}
           cities={cities}
           advertiser={dashboard.profile.id}
           busy={busy}
@@ -772,12 +1013,14 @@ function LocationEditor({
   advertiser,
   busy,
   run,
+  guided,
   select,
 }: {
   row?: Dashboard['locations'][number];
   cities: Option[];
   advertiser: string;
   busy: boolean;
+  guided: boolean;
   run: Run;
   select: (id: string) => void;
 }) {
@@ -809,15 +1052,17 @@ function LocationEditor({
         editable={!busy}
         maxLength={120}
       />
-      <Toggle label="Unidade ativa" value={active} change={setActive} disabled={busy} />
+      {row && <Toggle label="Unidade ativa" value={active} change={setActive} disabled={busy} />}
+      {row && !active && <Note>Salve para retirar esta unidade do atendimento.</Note>}
       <Toggle
-        label="Publicar endereço e localização"
+        label="Atendo neste endereço e quero exibi-lo"
         value={publicAddress}
         change={setPublicAddress}
         disabled={busy}
       />
       <Note>
-        Quem atende sem endereço público pode informar apenas a cidade e o nome da unidade.
+        Use um endereço público para receber clientes. Para atendimento remoto ou em domicílio,
+        informe apenas a cidade e o nome da unidade.
       </Note>
       {publicAddress && (
         <>
@@ -836,13 +1081,19 @@ function LocationEditor({
             editable={!busy}
           />
           <MerchantField label="CEP" value={postal} onChangeText={setPostal} editable={!busy} />
+          <Note>
+            O ponto no mapa ajuda clientes a chegar à unidade. Informe as coordenadas do endereço
+            comercial.
+          </Note>
           <MerchantField
+            inputMode="decimal"
             label="Latitude"
             value={latitude}
             onChangeText={setLatitude}
             editable={!busy}
           />
           <MerchantField
+            inputMode="decimal"
             label="Longitude"
             value={longitude}
             onChangeText={setLongitude}
@@ -851,7 +1102,7 @@ function LocationEditor({
         </>
       )}
       <CatalogAction
-        label="Salvar unidade"
+        label={guided ? 'Salvar e continuar' : 'Salvar unidade'}
         loading={busy}
         disabled={!city || !name.trim()}
         onPress={() =>
@@ -899,47 +1150,54 @@ function Contacts({
   busy,
   readOnly,
   run,
+  guided,
 }: {
   dashboard: Dashboard;
   busy: boolean;
   readOnly: boolean;
+  guided: boolean;
   run: Run;
 }) {
   const [selected, setSelected] = useState('');
   const row = dashboard.contacts.find(({ id }) => id === selected);
-  if (readOnly)
-    return (
-      <>
-        {dashboard.contacts.map((contact) => (
-          <Note key={contact.id}>
-            {contactTypes[contact.contact_type] + ' · ' + contact.contact_value}
-          </Note>
-        ))}
-      </>
-    );
   return (
     <>
-      <Choice
-        label="Contato"
-        items={[
-          { id: '', name: 'Novo contato' },
-          ...dashboard.contacts.map((item) => ({
-            id: item.id,
-            name: contactTypes[item.contact_type] + ' · ' + item.contact_value,
-          })),
-        ]}
-        value={selected}
-        onChange={setSelected}
-        disabled={busy}
-      />
-      <ContactEditor
-        key={row?.id ?? 'new'}
-        row={row}
-        dashboard={dashboard}
-        busy={busy}
-        run={run}
-        select={setSelected}
-      />
+      {!dashboard.contacts.length && <Note>Nenhum contato cadastrado.</Note>}
+      {dashboard.contacts.map((contact) => (
+        <View key={contact.id} style={styles.panel}>
+          <Note>{contactTypes[contact.contact_type] + ' · ' + contact.contact_value}</Note>
+          <Note>
+            {(contact.is_public ? 'Público' : 'Privado') + (contact.is_active ? '' : ' · Inativo')}
+          </Note>
+          {!readOnly && (
+            <CatalogAction
+              label={'Editar · ' + contactTypes[contact.contact_type]}
+              tone="row"
+              disabled={busy}
+              onPress={() => setSelected(contact.id)}
+            />
+          )}
+        </View>
+      ))}
+      {!readOnly && (
+        <CatalogAction
+          label="Adicionar contato"
+          tone="secondary"
+          disabled={busy}
+          onPress={() => setSelected('new')}
+        />
+      )}
+      {!readOnly && selected !== '' && (
+        <ContactEditor
+          key={row?.id ?? 'new'}
+          row={row}
+          dashboard={dashboard}
+          busy={busy}
+          run={run}
+          guided={guided}
+          select={setSelected}
+        />
+      )}
     </>
   );
 }
@@ -949,20 +1207,23 @@ function ContactEditor({
   dashboard,
   busy,
   run,
+  guided,
   select,
 }: {
   row?: Dashboard['contacts'][number];
   dashboard: Dashboard;
   busy: boolean;
+  guided: boolean;
   run: Run;
   select: (id: string) => void;
 }) {
-  const [type, setType] = useState(row?.contact_type ?? 'whatsapp');
+  const [type, setType] = useState(row?.contact_type ?? 'phone');
   const [value, setValue] = useState(row?.contact_value ?? '');
   const [label, setLabel] = useState(row?.label ?? '');
   const [location, setLocation] = useState(row?.location_id ?? '');
   const [active, setActive] = useState(row?.is_active ?? true);
   const [visible, setVisible] = useState(row?.is_public ?? true);
+  const [advanced, setAdvanced] = useState(false);
   return (
     <>
       <Choice
@@ -974,6 +1235,7 @@ function ContactEditor({
       />
       <MerchantField
         label={contactTypes[type]}
+        placeholder={type === 'phone' || type === 'whatsapp' ? '(35) 99999-0000' : undefined}
         value={value}
         onChangeText={setValue}
         editable={!busy}
@@ -981,33 +1243,45 @@ function ContactEditor({
           type === 'phone' || type === 'whatsapp' ? 'tel' : type === 'email' ? 'email' : 'url'
         }
       />
-      <MerchantField
-        label="Rótulo (opcional)"
-        value={label}
-        onChangeText={setLabel}
-        editable={!busy}
-      />
-      <Choice
-        label="Vínculo do contato"
-        items={[
-          { id: '', name: 'Perfil comercial' },
-          ...dashboard.locations
-            .filter((item) => item.is_active || item.id === location)
-            .map((item) => ({ id: item.id, name: item.display_name })),
-        ]}
-        value={location}
-        onChange={setLocation}
-        disabled={busy}
-      />
-      <Toggle label="Contato ativo" value={active} change={setActive} disabled={busy} />
-      <Toggle
-        label="Exibir contato no perfil público"
-        value={visible}
-        change={setVisible}
-        disabled={busy}
-      />
       <CatalogAction
-        label="Salvar contato"
+        label="Opções do contato"
+        tone="text"
+        accessibilityState={{ expanded: advanced }}
+        disabled={busy}
+        onPress={() => setAdvanced(!advanced)}
+      />
+      {advanced && (
+        <>
+          <MerchantField
+            label="Rótulo (opcional)"
+            value={label}
+            onChangeText={setLabel}
+            editable={!busy}
+          />
+          <Choice
+            label="Vínculo do contato"
+            items={[
+              { id: '', name: 'Perfil comercial' },
+              ...dashboard.locations
+                .filter((item) => item.is_active || item.id === location)
+                .map((item) => ({ id: item.id, name: item.display_name })),
+            ]}
+            value={location}
+            onChange={setLocation}
+            disabled={busy}
+          />
+          <Toggle label="Contato ativo" value={active} change={setActive} disabled={busy} />
+          <Toggle
+            label="Exibir contato no perfil público"
+            value={visible}
+            change={setVisible}
+            disabled={busy}
+          />
+        </>
+      )}
+      {row && !active && <Note>Salve para retirar este canal de atendimento.</Note>}
+      <CatalogAction
+        label={guided ? 'Salvar e continuar' : 'Salvar contato'}
         loading={busy}
         disabled={!value.trim()}
         onPress={() =>
@@ -1036,7 +1310,9 @@ function ProfileImages({
   busy,
   readOnly,
   run,
+  overview = false,
 }: {
+  overview?: boolean;
   profile: Dashboard['profile'];
   busy: boolean;
   readOnly: boolean;
@@ -1046,6 +1322,7 @@ function ProfileImages({
   return (['logo', 'cover'] as const).map((kind) => {
     const title = kind === 'logo' ? 'Logo' : 'Capa';
     const current = profile[kind === 'logo' ? 'logo_media_id' : 'cover_media_id'];
+    if (overview && !current) return null;
     const uri =
       current && catalogEnv.url
         ? catalogEnv.url + '/functions/v1/commercial-images-v1/private/' + current
@@ -1054,6 +1331,14 @@ function ProfileImages({
       <ImageActions
         key={kind + (current ?? '')}
         title={title}
+        profileMedia={kind}
+        hint={
+          !overview
+            ? kind === 'logo'
+              ? 'Identifica seu negócio no perfil e nas listas.'
+              : 'Aparece no topo do perfil público.'
+            : undefined
+        }
         uri={uri}
         media={current}
         token={session?.access_token}
@@ -1085,6 +1370,8 @@ function ProfileImages({
 
 export function ImageActions({
   title,
+  hint,
+  profileMedia,
   uri,
   media,
   token,
@@ -1094,6 +1381,8 @@ export function ImageActions({
   remove,
 }: {
   title: string;
+  hint?: string;
+  profileMedia?: 'logo' | 'cover';
   uri?: string;
   media: string | null;
   token?: string;
@@ -1128,6 +1417,7 @@ export function ImageActions({
   return (
     <>
       <SectionTitle compact title={title} />
+      {hint && <Note>{hint}</Note>}
       {preview && token && catalogEnv.key && !failed ? (
         <Image
           accessibilityLabel={title}
@@ -1135,17 +1425,32 @@ export function ImageActions({
             uri: preview,
             headers: { Authorization: 'Bearer ' + token, apikey: catalogEnv.key },
           }}
-          style={styles.image}
+          style={[styles.image, profileMedia === 'logo' && styles.logoImage]}
           resizeMode="contain"
           onError={() => setFailed(true)}
         />
+      ) : profileMedia ? (
+        <View style={styles.mediaPlaceholder}>
+          <AppIcon name="monitor" color={tokens.colors.textMuted} />
+          <Note>
+            {failed
+              ? 'Prévia indisponível.'
+              : media
+                ? 'Carregando imagem…'
+                : 'Nenhuma imagem salva.'}
+          </Note>
+        </View>
       ) : (
         <Note>
           {failed ? 'Prévia indisponível.' : media ? 'Carregando imagem…' : 'Nenhuma imagem salva.'}
         </Note>
       )}
       {!readOnly && (
-        <CatalogAction label={'Escolher imagem · ' + title} loading={busy} onPress={upload} />
+        <CatalogAction
+          label={(profileMedia && media ? 'Substituir imagem · ' : 'Escolher imagem · ') + title}
+          loading={busy}
+          onPress={upload}
+        />
       )}
       {!readOnly && remove && (
         <CatalogAction
@@ -1160,7 +1465,30 @@ export function ImageActions({
 }
 
 const styles = StyleSheet.create({
+  heading: { gap: tokens.spacing.sm },
+  progress: { flexDirection: 'row', gap: tokens.spacing.xs },
+  segment: {
+    flex: 1,
+    height: tokens.spacing.xs,
+    borderRadius: tokens.radii.field,
+    backgroundColor: tokens.colors.border,
+  },
+  segmentComplete: { backgroundColor: tokens.colors.primary },
+  panel: {
+    gap: tokens.spacing.sm,
+    backgroundColor: tokens.colors.surface,
+    borderRadius: tokens.radii.card,
+    padding: tokens.spacing.md,
+  },
+  mediaPlaceholder: {
+    gap: tokens.spacing.sm,
+    backgroundColor: tokens.colors.card,
+    borderRadius: tokens.radii.field,
+    padding: tokens.spacing.lg,
+    alignItems: 'center',
+  },
   note: { ...tokens.typography.body, color: tokens.colors.textPrimary },
+  logoImage: { width: 96, aspectRatio: 1 },
   image: {
     width: '100%',
     aspectRatio: 2,

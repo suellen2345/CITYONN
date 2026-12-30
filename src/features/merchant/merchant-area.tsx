@@ -336,7 +336,9 @@ export function MerchantAreaScreen({
         {!home && merchant?.status === 'suspended' && (
           <CatalogEmpty message="Alterações e publicações estão bloqueadas neste cadastro." />
         )}
-        {section === 'cadastro' && reason && <CatalogEmpty message={reason} />}
+        {(section === 'cadastro' || section === 'perfil') && reason && (
+          <CatalogEmpty message={reason} />
+        )}
         {home ? (
           <MerchantHome merchant={merchant} reason={reason} />
         ) : section === 'configuracoes' ? (
@@ -364,6 +366,7 @@ export function MerchantAreaScreen({
             <CommercialProfile
               key={merchant.id + (initialStep ?? '')}
               initialStep={initialStep}
+              management={section === 'perfil'}
               advertiser={merchant.id}
               onSubmitted={markSubmitted}
             />
